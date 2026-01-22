@@ -40,13 +40,13 @@ class AjaxController
         $instruction = (new InstructionRegistry())->getInstruction($assumedIdentifier);
 
         if ($instruction === null) {
-             return $this->generateAndLogErrorResponse(
+            return $this->generateAndLogErrorResponse(
                 'No instruction with identifier "' . $assumedIdentifier . '" found.',
                 $request,
                 null,
                 null,
                 404
-             );
+            );
         }
 
         if (!($instruction instanceof AjaxControllerFacet)) {

@@ -2,16 +2,12 @@
 
 declare(strict_types=1);
 
-
 namespace Mabolek\Highlevel\Instruction;
-
 
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 use TYPO3\CMS\Core\Package\PackageInterface;
 use TYPO3\CMS\Core\Package\PackageManager;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\StringUtility;
 
 class InstructionLoader
 {

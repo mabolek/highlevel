@@ -14,12 +14,12 @@ abstract class AbstractInstruction extends GenericCallback
      * and the instruction file name separated by an underscore. If both parts are the same, the identifier is only the
      * first part.
      */
-    readonly private string $identifier;
+    private readonly string $identifier;
 
     /**
      * The extension/package the instruction belongs to.
      */
-    readonly private Package $package;
+    private readonly Package $package;
 
     public function setIdentifier(string $identifier): void
     {

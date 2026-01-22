@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Instruction\Callback;
 
 use Mabolek\Highlevel\Instruction\AbstractInstruction;
-use Mabolek\Highlevel\Instruction\InstructionCompositeTypeException;
 
 /**
  * The most basic callable class for instructions. All callbacks should extend this class.

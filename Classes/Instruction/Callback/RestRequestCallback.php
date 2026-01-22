@@ -19,7 +19,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class RestRequestCallback extends GenericStringToStringCallback
 {
-
     /**
      * @param string|array|\Closure|GenericToStringCallback $url The URL to send the request to.
      * @param string|\Closure|GenericToStringCallback $requestStructure The structure of the JSON data to send in the request. A dot-delimited string that is expanded to a multidimensional associative array. The invoked value is inserted as the value of the leaf key.
@@ -84,7 +83,7 @@ class RestRequestCallback extends GenericStringToStringCallback
             }
 
             try {
-                return ArrayUtility::getValueByPath($jsonResponse, $this->getResponseValuePath(),'.');
+                return ArrayUtility::getValueByPath($jsonResponse, $this->getResponseValuePath(), '.');
             } catch (\RuntimeException|MissingArrayPathException) {
                 return '';
             }

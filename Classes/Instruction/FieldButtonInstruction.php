@@ -124,7 +124,7 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
             $iconIdentifier => [
                 'provider' => $iconProvider,
                 'source' => $icon,
-            ]
+            ],
         ];
     }
 

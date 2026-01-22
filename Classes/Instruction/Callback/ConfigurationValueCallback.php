@@ -21,9 +21,9 @@ class ConfigurationValueCallback extends GenericToStringCallback
 
     public function __invoke(): string
     {
-         return getenv()['HIGHLEVEL_' . strtoupper($this->getInstruction()->getPackage()->getPackageKey() . '_' . $this->key)]
-            ?? (new ExtensionConfiguration())->get($this->getInstruction()->getPackage()->getPackageKey())[$this->key]
-            ?? $this->defaultValue;
+        return getenv()['HIGHLEVEL_' . strtoupper($this->getInstruction()->getPackage()->getPackageKey() . '_' . $this->key)]
+           ?? (new ExtensionConfiguration())->get($this->getInstruction()->getPackage()->getPackageKey())[$this->key]
+           ?? $this->defaultValue;
     }
 
 }

@@ -12,7 +12,7 @@ final class InstructionRegistry
 
     public function register(AbstractInstruction $instruction): void
     {
-        if (key_exists($instruction->getIdentifier(), self::$instructions[self::BY_ID_KEY] ?? [])) {
+        if (array_key_exists($instruction->getIdentifier(), self::$instructions[self::BY_ID_KEY] ?? [])) {
             return;
         }
 

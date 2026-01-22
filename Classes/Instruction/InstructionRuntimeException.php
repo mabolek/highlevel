@@ -7,5 +7,4 @@ namespace Mabolek\Highlevel\Instruction;
 /**
  * An unrecoverable exception thrown in an instruction execution context.
  */
-class InstructionRuntimeException extends \RuntimeException
-{}
+class InstructionRuntimeException extends \RuntimeException {}

@@ -79,7 +79,7 @@ class AjaxController
             }
 
             return $this->generateAndLogErrorResponse(
-                $e->getMessage() . ' (' . get_class($e) . ')',
+                $e->getMessage() . ' (' . $e::class . ')',
                 $request,
                 $instruction,
                 $e,

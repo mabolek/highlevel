@@ -18,7 +18,7 @@ final class InstructionRegistry
 
         self::$instructions[self::BY_ID_KEY][$instruction->getIdentifier()] = $instruction;
 
-        foreach ([get_class($instruction), ...class_parents($instruction), ...class_implements($instruction)] as $fqcn) {
+        foreach ([$instruction::class, ...class_parents($instruction), ...class_implements($instruction)] as $fqcn) {
             self::$instructions[$fqcn][] = $instruction;
         }
     }

@@ -85,7 +85,7 @@ class RestRequestCallback extends GenericStringToStringCallback
 
             try {
                 return ArrayUtility::getValueByPath($jsonResponse, $this->getResponseValuePath(),'.');
-            } catch (\RuntimeException|MissingArrayPathException $e) {
+            } catch (\RuntimeException|MissingArrayPathException) {
                 return '';
             }
         }
@@ -101,7 +101,7 @@ class RestRequestCallback extends GenericStringToStringCallback
                     $errorMessagePath,
                     '.'
                 );
-            } catch (MissingArrayPathException $e) {
+            } catch (MissingArrayPathException) {
                 $responseErrorMessage = 'Request failed. No error message found at error message path. (Status code: ' . $response->getStatusCode() . ')';
             }
 

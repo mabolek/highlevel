@@ -1,7 +1,6 @@
 {
 	"name": "mabolek/highlevel",
 	"description": "",
-	"minimum-stability": "stable",
 	"license": "GPL-2.0-or-later",
 	"type": "typo3-cms-extension",
 	"authors": [
@@ -42,15 +41,10 @@
 		"typo3/testing-framework": "8.2.7",
 		"webmozart/assert": "^1.12.1"
 	},
+	"minimum-stability": "stable",
 	"autoload": {
 		"psr-4": {
 			"Mabolek\\Highlevel\\": "Classes/"
-		}
-	},
-	"extra": {
-		"typo3/cms": {
-			"extension-key": "highlevel",
-			"web-dir": ".Build/public"
 		}
 	},
 	"config": {
@@ -67,6 +61,12 @@
 		},
 		"sort-packages": true,
 		"vendor-dir": ".Build/vendor"
+	},
+	"extra": {
+		"typo3/cms": {
+			"extension-key": "highlevel",
+			"web-dir": ".Build/public"
+		}
 	},
 	"scripts": {
 		"check:composer:normalize": "@composer normalize --no-check-lock --dry-run",

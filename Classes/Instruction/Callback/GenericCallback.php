@@ -15,7 +15,7 @@ class GenericCallback
     /**
      * The originating instruction of this callback.
      */
-    private ?AbstractInstruction $instruction;
+    private ?AbstractInstruction $instruction = null;
 
     private array $invokedArguments;
 

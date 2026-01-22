@@ -56,9 +56,7 @@ class InstructionLoader
 
     protected function loadSingle(SplFileInfo $file): ?AbstractInstruction
     {
-        $scopedReturnRequire = static function (string $filename) {
-            return require $filename;
-        };
+        $scopedReturnRequire = (static fn(string $filename) => require $filename);
 
         return $scopedReturnRequire($file->getPathname());
     }

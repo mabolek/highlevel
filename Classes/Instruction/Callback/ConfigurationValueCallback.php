@@ -15,8 +15,8 @@ use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 class ConfigurationValueCallback extends GenericToStringCallback
 {
     public function __construct(
-        private string $key,
-        private string $defaultValue = ''
+        private readonly string $key,
+        private readonly string $defaultValue = ''
     ) {}
 
     public function __invoke(): string

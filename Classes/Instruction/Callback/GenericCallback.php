@@ -144,7 +144,7 @@ abstract class GenericCallback
 
         if (!is_callable($closure)) {
             throw new \UnexpectedValueException(
-                'The given object of class ' . get_class($closure) . ' is an instance of '
+                'The given object of class ' . $closure::class . ' is an instance of '
                 . GenericCallback::class . ' but is not callable.',
                 1769101164695
             );
@@ -201,7 +201,7 @@ abstract class GenericCallback
                 && is_callable($candidate)
                 && !(new \ReflectionFunction($candidate))->isUserDefined()
             );
-        } catch (\ReflectionException $e) {
+        } catch (\ReflectionException) {
             $isNonUserDefinedFunctionName = false;
         }
         return $isNonUserDefinedFunctionName;

@@ -19,7 +19,7 @@ class Base64DecodeCallback extends GenericStringToStringCallback
 
         if ($decodedString === false) {
             throw new InstructionRuntimeException(
-                'Failed to decode base64 string. Input contains character from outside the base64 alphabet.',
+                'Failed to decode base64 string. Input contains character from outside the base64 alphabet.', 1399527885,
             );
         }
 

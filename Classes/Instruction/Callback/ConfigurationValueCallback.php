@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Instruction\Callback;
 
-use Mabolek\Highlevel\Instruction\InstructionRuntimeException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 
 /**

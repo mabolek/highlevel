@@ -153,14 +153,15 @@ class RestRequestCallback extends GenericStringToStringCallback
     /**
      * @return mixed[]
      */
-    protected function prepareRequestOptions(): array {
-       $requestOptions = [
-           RequestOptions::HEADERS => array_merge(
+    protected function prepareRequestOptions(): array
+    {
+        $requestOptions = [
+            RequestOptions::HEADERS => array_merge(
                 // @phpstan-ignore-next-line offsetAccess.nonOffsetAccessible
-               $GLOBALS['TYPO3_CONF_VARS']['HTTP']['headers'] ?? [],
-               $this->getHeaders()
-           )
-       ];
+                $GLOBALS['TYPO3_CONF_VARS']['HTTP']['headers'] ?? [],
+                $this->getHeaders()
+            ),
+        ];
 
         $requestStructure = $this->getRequestStructure();
         $additionalRequestStructure = $this->getAdditionalRequestStructure();

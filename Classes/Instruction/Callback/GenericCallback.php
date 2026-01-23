@@ -97,7 +97,7 @@ abstract class GenericCallback
 
         if ($this->isNonCallableAndNonUserDefinedFunctionName($candidate)) {
             // Non-callable values and non-user-defined function names are considered scalars.
-            $candidate = fn (...$arguments) => $candidate;
+            $candidate = fn(...$arguments) => $candidate;
         }
 
         return $this->strictBind($candidate); // @phpstan-ignore argument.type
@@ -160,7 +160,8 @@ abstract class GenericCallback
      * @param callable|string $closure
      * @return callable
      */
-    protected function sanitizeCallable(callable|string $closure
+    protected function sanitizeCallable(
+        callable|string $closure
     ): callable {
         if ($this->isNonUserDefinedFunctionName($closure)) {
             return fn(...$arguments) => $closure;

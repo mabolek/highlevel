@@ -72,11 +72,11 @@ abstract class GenericCallback
      */
     protected function strictBind(string|callable|\Closure|GenericCallback $closure): \Closure|GenericCallback
     {
+        $closure = $this->sanitizeCallable($closure);
+
         if ($closure instanceof GenericCallback) {
             return $this->prepareGenericCallback($closure);
         }
-
-        $closure = $this->sanitizeCallable($closure);
 
         if (!$closure instanceof \Closure) {
             $closure = \Closure::fromCallable($closure);
@@ -165,6 +165,10 @@ abstract class GenericCallback
     ): callable {
         if ($this->isNonUserDefinedFunctionName($closure)) {
             return fn(...$arguments) => $closure;
+        }
+
+        if (is_string($closure) && class_exists($closure)) {
+            $closure = new $closure();
         }
 
         if (is_callable($closure)) {

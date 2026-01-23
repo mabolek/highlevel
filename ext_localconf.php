@@ -1,5 +1,6 @@
 <?php
 
+use Mabolek\Highlevel\Instruction\AbstractInstruction;
 use Mabolek\Highlevel\Instruction\ImplementationFacet\ExtLocalconfFacet;
 use Mabolek\Highlevel\Instruction\InstructionLoader;
 use Mabolek\Highlevel\Instruction\InstructionRegistry;
@@ -9,9 +10,10 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 (static function ():void {
     (new InstructionLoader(GeneralUtility::makeInstance(PackageManager::class)))->load();
 
-    foreach (
-        (new InstructionRegistry())->getInstructionsByClassOrInterface(ExtLocalconfFacet::class) as $instruction
-    ) {
-        $instruction->extLocalconfFacet();
+    $instructionRegistry = (new InstructionRegistry());
+
+    /** @var AbstractInstruction&ExtLocalconfFacet $instance **/
+    foreach ($instructionRegistry->getInstructionsByClassOrInterface(ExtLocalconfFacet::class) as $instance) {
+        $instance->extLocalconfFacet();
     }
 })();

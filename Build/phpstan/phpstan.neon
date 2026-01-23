@@ -6,7 +6,8 @@ includes:
   - ../../.Build/vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
 
 parameters:
-  phpVersion: 80100
+  phpVersion: 80200
+  reportUnmatchedIgnoredErrors: false
 
   parallel:
     # Don't be overly greedy on machines with more CPU's to be a good neighbor especially on CI
@@ -24,6 +25,8 @@ parameters:
     return_type: 100
     param_type: 100
     property_type: 95
+    # For PHP 8.2 support
+    constant: 0
 
   cognitive_complexity:
     class: 10
@@ -67,3 +70,6 @@ parameters:
     -
       message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) .* will always evaluate to#'
       path: '../../Tests/'
+    -
+      message: '#^Trying to invoke .*Mabolek\\Highlevel\\Instruction\\Callback\\GenericCallback.* but it might not be a callable.#'
+      path: '../../Classes/'

@@ -30,31 +30,16 @@ class InstructionLoader
             foreach ($files as $file) {
                 $instruction = $this->loadSingle($file);
 
-                if ($instruction === null) {
-                    continue;
-                }
-
-                $packageKey = strtolower(str_replace('_', '', $package->getPackageKey()));
-                $fileName = strtolower($file->getFilenameWithoutExtension());
-
-                if ($packageKey === $fileName) {
-                    $instruction->setIdentifier($packageKey);
-                } else {
-                    $instruction->setIdentifier($package->getPackageKey() . '_' . $file->getFilenameWithoutExtension());
-                }
-
-                $instruction->setPackage($package);
+                $this->initializeInstruction($package, $file, $instruction);
 
                 $this->instructionRegistry->register($instruction);
             }
         }
     }
 
-    protected function loadSingle(SplFileInfo $file): ?AbstractInstruction
+    protected function loadSingle(SplFileInfo $file): AbstractInstruction
     {
-        $scopedReturnRequire = (static fn(string $filename) => require $filename);
-
-        return $scopedReturnRequire($file->getPathname());
+        return (static fn(string $filename): AbstractInstruction => require $filename)($file->getPathname());
     }
 
     protected function findInPackage(PackageInterface $package): ?Finder
@@ -66,5 +51,19 @@ class InstructionLoader
         }
 
         return (new Finder())->files()->ignoreUnreadableDirs()->depth(0)->name('*.php')->in($instructionPath);
+    }
+
+    protected function initializeInstruction(PackageInterface $package, SplFileInfo $file, AbstractInstruction $instruction): void
+    {
+        $packageKey = strtolower(str_replace('_', '', $package->getPackageKey()));
+        $fileName = strtolower($file->getFilenameWithoutExtension());
+
+        if ($packageKey === $fileName) {
+            $instruction->setIdentifier($packageKey);
+        } else {
+            $instruction->setIdentifier($package->getPackageKey() . '_' . $file->getFilenameWithoutExtension());
+        }
+
+        $instruction->setPackage($package);
     }
 }

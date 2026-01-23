@@ -8,6 +8,9 @@ final class InstructionRegistry
 {
     private const BY_ID_KEY = '_byId';
 
+    /**
+     * @var array<string, AbstractInstruction[]>
+     */
     private static array $instructions = [];
 
     public function register(AbstractInstruction $instruction): void
@@ -23,6 +26,10 @@ final class InstructionRegistry
         }
     }
 
+    /**
+     * @param class-string $fqcn
+     * @return AbstractInstruction[]
+     */
     public function getInstructionsByClassOrInterface(string $fqcn): array
     {
         return self::$instructions[$fqcn] ?? [];
@@ -38,6 +45,9 @@ final class InstructionRegistry
         return self::$instructions[self::BY_ID_KEY][$identifier] ?? null;
     }
 
+    /**
+     * @return AbstractInstruction[]
+     */
     public function getAllInstructions(): array
     {
         return self::$instructions[self::BY_ID_KEY];

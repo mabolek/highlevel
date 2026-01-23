@@ -6,7 +6,9 @@ namespace Mabolek\Highlevel\Controller\Ajax;
 
 use Mabolek\Highlevel\Instruction\AbstractInstruction;
 use Mabolek\Highlevel\Instruction\ImplementationFacet\AjaxControllerFacet;
+use Mabolek\Highlevel\Instruction\IncompatibleInstructionException;
 use Mabolek\Highlevel\Instruction\InstructionRegistry;
+use Mabolek\Highlevel\Instruction\UnknownInstructionException;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Backend\Attribute\AsController;
@@ -22,10 +24,7 @@ class AjaxController
 
     public function __invoke(ServerRequestInterface $request): JsonResponse
     {
-        if (
-            preg_match('#\/([a-z0-9_]+)$#', $request->getUri()->getPath(), $matches) === false
-            || !isset($matches[1])
-        ) {
+        if (preg_match('#\/([a-z0-9_]+)$#', $request->getUri()->getPath(), $matches) === false) {
             return $this->generateAndLogErrorResponse(
                 'Invalid request URI format "' . $request->getUri()->getPath() . '".',
                 $request,
@@ -35,32 +34,10 @@ class AjaxController
             );
         }
 
-        $assumedIdentifier = $matches[1];
-
-        $instruction = (new InstructionRegistry())->getInstruction($assumedIdentifier);
-
-        if ($instruction === null) {
-            return $this->generateAndLogErrorResponse(
-                'No instruction with identifier "' . $assumedIdentifier . '" found.',
-                $request,
-                null,
-                null,
-                404
-            );
-        }
-
-        if (!($instruction instanceof AjaxControllerFacet)) {
-            return $this->generateAndLogErrorResponse(
-                'Instruction with identifier "' . $assumedIdentifier . '" does not implement AjaxControllerFacet.',
-                $request,
-                $instruction,
-                null,
-                400
-            );
-        }
+        $instruction = $this->getInstruction($matches[1]);
 
         try {
-            $jsonData = json_decode($request->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+            $jsonData = (array)json_decode($request->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             return $this->generateAndLogErrorResponse(
                 'Invalid JSON received.',
@@ -133,5 +110,32 @@ class AjaxController
             ],
             $httpStatusCode
         );
+    }
+
+    /**
+     * @param string $assumedIdentifier
+     * @return AbstractInstruction&AjaxControllerFacet
+     */
+    protected function getInstruction(string $assumedIdentifier): AbstractInstruction&AjaxControllerFacet
+    {
+        $instructionRegistry = new InstructionRegistry();
+
+        if (!$instructionRegistry->hasInstruction($assumedIdentifier)) {
+            throw new UnknownInstructionException(
+                'No instruction with identifier "' . $assumedIdentifier . '" found.',
+                1769095421028
+            );
+        }
+
+        $instruction = $instructionRegistry->getInstruction($assumedIdentifier);
+
+        if (!($instruction instanceof AjaxControllerFacet)) {
+            throw new IncompatibleInstructionException(
+                'Instruction with identifier "' . $assumedIdentifier . '" does not implement ' . AjaxControllerFacet::class . '.',
+                1769095361692
+            );
+        }
+
+        return $instruction;
     }
 }

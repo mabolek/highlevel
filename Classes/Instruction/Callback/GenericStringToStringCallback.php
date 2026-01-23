@@ -21,6 +21,6 @@ class GenericStringToStringCallback extends GenericCallback
      */
     public function getInvokedValue(): string
     {
-        return $this->getInvokedArguments()[0];
+        return $this->getInvokedArguments()[0]; // @phpstan-ignore return.type
     }
 }

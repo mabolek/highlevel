@@ -6,5 +6,9 @@ namespace Mabolek\Highlevel\Instruction\ImplementationFacet;
 
 interface AbstractNodeRenderFacet
 {
+    /**
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
     public function abstractNodeRenderFacet(array $data): array;
 }

@@ -18,6 +18,11 @@ use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
+/**
+ * Instruction to add a button next to a field in a backend form.
+ *
+ * @phpstan-ignore complexity.classLike
+ */
 final class FieldButtonInstruction extends AbstractInstruction implements ExtLocalconfFacet, IconsFacet, TcaOverridesFacet, AjaxControllerFacet, AbstractNodeRenderFacet
 {
     private ?string $iconIdentifier = null;
@@ -25,10 +30,10 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
     /**
      * @param string|\Closure|GenericToStringCallback $label The title for the button.
      * @param string|\Closure|GenericToStringCallback $icon Path to the icon file or icon identifier for the icon shown on the button.
-     * @param string|array|callable-string|\Closure():string[]|GenericToArrayOfStringsCallback $table Table(s) to apply the button to.
-     * @param string|array|callable-string|\Closure():string[]|GenericToArrayOfStringsCallback $sourceField The field to pick the value from.
-     * @param string|array|\Closure|GenericStringToStringCallback $callback The callback function. Processes the supplied input value.
-     * @param string|array|callable-string|\Closure():string[]|GenericToArrayOfStringsCallback|null $targetField Optional field to show the button next to and write the value to. Otherwise, the source field is used.
+     * @param string|string[]|callable-string|\Closure():string[]|GenericToArrayOfStringsCallback $table Table(s) to apply the button to.
+     * @param string|string[]|callable-string|\Closure():string[]|GenericToArrayOfStringsCallback $sourceField The field to pick the value from.
+     * @param callable-string|callable-string[]|\Closure|GenericStringToStringCallback $callback The callback function. Processes the supplied input value.
+     * @param string|string[]|\Closure|GenericStringToStringCallback|null $targetField Optional field to show the button next to and write the value to. Otherwise, the source field is used.
      */
     public function __construct(
         protected string|\Closure|GenericToStringCallback $label,
@@ -48,7 +53,7 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
         }
 
         foreach ($callbackChain as $callback) {
-            $value = ($this->initializeCallable($callback))($value);
+            $value = ($this->strictBind($callback))($value);
         }
 
         return $value;
@@ -94,8 +99,10 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
 
     public function extLocalconfFacet(): void
     {
+        // @phpstan-ignore-next-line
         $nextRegistrySlot = max(array_keys($GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'])) + 1;
 
+        // @phpstan-ignore-next-line
         $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][$nextRegistrySlot] = [
             'nodeName' => $this->getIdentifier(),
             'priority' => 30,
@@ -128,10 +135,15 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
         ];
     }
 
+    /**
+     * @phpstan-ignore complexity.functionLike
+     */
     public function tcaOverridesFacet(): void
     {
         foreach ($this->getTables() as $table) {
-            $instanceWithSingleTable = new self(
+            $identifier = $this->getIdentifier();
+
+            $instance = new self(
                 label: $this->label,
                 icon: $this->icon,
                 table: $table,
@@ -139,28 +151,40 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
                 callback: $this->callback,
                 targetField: $this->targetField,
             );
-            $instanceWithSingleTable->setIdentifier($this->getIdentifier());
-            $instanceWithSingleTable->setPackage($this->getPackage());
 
-            foreach ($instanceWithSingleTable->getTargetFields() as $field) {
-                if (!isset($GLOBALS['TCA'][$table]['columns'][$field])) {
-                    continue;
+            $instance->setIdentifier($identifier);
+            $instance->setPackage($this->getPackage());
+
+            foreach ($instance->getTargetFields() as $field) {
+                // @phpstan-ignore-next-line offsetAccess.nonOffsetAccessible
+                if (isset($GLOBALS['TCA'][$table]['columns'][$field])) {
+                    // @phpstan-ignore-next-line offsetAccess.nonOffsetAccessible
+                    $GLOBALS['TCA'][$table]['columns'][$field]['config']['fieldControl'][$identifier] = [
+                        'renderType' => $identifier,
+                    ];
                 }
-
-                $GLOBALS['TCA'][$table]['columns'][$field]['config']['fieldControl'][
-                $instanceWithSingleTable->getIdentifier()
-                ] = [
-                    'renderType' => $instanceWithSingleTable->getIdentifier(),
-                ];
             }
         }
 
         // TODO: Consider caching at this point.
     }
 
+    /**
+     * @param array<int|string, mixed> $data
+     * @return array<string, mixed>
+     */
     public function ajaxControllerFacet(array $data): array
     {
-        $value = $this($data['value']);
+        $value = $data['value'] ?? null;
+
+        if (!is_string($value)) {
+            throw new InstructionRuntimeException(
+                'Expected $data[value] to contain string, but received ' . gettype($value) . '.',
+                1769162993085
+            );
+        }
+
+        $value = $this($value);
 
         return [
             'value' => $value,
@@ -169,13 +193,16 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
 
     public function abstractNodeRenderFacet(array $data): array
     {
+        // @phpstan-ignore-next-line binaryOp.invalid
+        $sourceName = '[' . $data['tableName'] . '][' . $data['vanillaUid'] . '][' . $this->getSourceFields()[0] . ']';
+
         return [
             'iconIdentifier' => $this->getIconIdentifier(),
             'title' => $this->getLabel(),
             'linkAttributes' => [
                 'class' => 'highlevelFieldButton ',
                 'data-highlevel-identifier' => $this->getIdentifier(),
-                'data-highlevel-source-name' => '[' . $data['tableName'] . '][' . $data['vanillaUid'] . '][' . $this->getSourceFields()[0] . ']',
+                'data-highlevel-source-name' => $sourceName,
                 'data-highlevel-target-name' => $data['elementBaseName'],
             ],
             'javaScriptModules' => [JavaScriptModuleInstruction::create('@mabolek/highlevel/FieldButton.js')],
@@ -202,6 +229,8 @@ final class FieldButtonInstruction extends AbstractInstruction implements ExtLoc
             return $icon;
         }
 
-        return $this->getIdentifier();
+        $this->iconIdentifier = $this->getIdentifier();
+
+        return $this->iconIdentifier;
     }
 }

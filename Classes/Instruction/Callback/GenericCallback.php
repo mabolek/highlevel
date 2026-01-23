@@ -8,14 +8,22 @@ use Mabolek\Highlevel\Instruction\AbstractInstruction;
 
 /**
  * The most basic callable class for instructions. All callbacks should extend this class.
+ *
+ * @phpstan-ignore complexity.classLike
  */
-class GenericCallback
+abstract class GenericCallback
 {
     /**
      * The originating instruction of this callback.
      */
-    private ?AbstractInstruction $instruction = null;
+    private AbstractInstruction $instruction;
 
+    /**
+     * The arguments passed to the callback during invocation.
+     *
+     * @var mixed[]
+     * @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection
+     */
     private array $invokedArguments;
 
     /**
@@ -34,11 +42,23 @@ class GenericCallback
         $this->instruction = $instruction;
     }
 
+    /**
+     * Returns the arguments passed to the callback during invocation.
+     *
+     * @return mixed[]
+     * @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection
+     */
     public function getInvokedArguments(): array
     {
         return $this->invokedArguments;
     }
 
+    /**
+     * Sets the arguments passed to the callback during invocation.
+     *
+     * @param mixed[] $invokedArguments
+     * @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection
+     */
     public function setInvokedArguments(array $invokedArguments): void
     {
         $this->invokedArguments = $invokedArguments;
@@ -48,62 +68,39 @@ class GenericCallback
      * Returns the given closure bound to this callback and with $this as the context.
      *
      * @param string|callable|\Closure|GenericCallback $closure The user-defined closure to bind and set the context for.
-     * @return callable
+     * @return \Closure|GenericCallback
      */
-    protected function strictBind(string|callable|\Closure|GenericCallback $closure): callable
+    protected function strictBind(string|callable|\Closure|GenericCallback $closure): \Closure|GenericCallback
     {
         if ($closure instanceof GenericCallback) {
-            $closure->setInstruction($this->getInstruction());
-
-            return $closure;
+            return $this->prepareGenericCallback($closure);
         }
 
-        if (
-            is_string($closure)
-            && is_callable($closure)
-            && !(new \ReflectionFunction($closure))->isUserDefined()
-        ) {
-            // Wrap strings that could be non-user-defined function names in an anonymous function, so they won't be
-            // executed as function names. Only user-defined function names are allowed.
-            $closure = fn(...$arguments) => $closure;
+        $closure = $this->sanitizeCallable($closure);
+
+        if (!$closure instanceof \Closure) {
+            $closure = \Closure::fromCallable($closure);
         }
 
-        return \Closure::fromCallable($closure)->bindTo($this, $this);
+        return $closure->bindTo($this, $this);
     }
 
     /**
      * Like self::strictBind(), but also allows scalars and arrays by wrapping them in closures that return the scalar value.
      *
      * @param mixed $candidate A user-defined closure to bind and set the context for.
-     * @return callable
+     * @return \Closure|GenericCallback
      */
-    protected function forgivingBind(mixed $candidate): callable
+    protected function forgivingBind(mixed $candidate): \Closure|GenericCallback
     {
         $candidate = $this->forgivingInvokableObjectFromClassName($candidate) ?? $candidate;
 
-        if (
-            (
-                is_scalar($candidate)
-                && !is_string($candidate)
-            )
-            || (
-                (
-                    is_string($candidate)
-                    || is_array($candidate)
-                )
-                && !is_callable($candidate)
-            )
-            || (
-                is_string($candidate)
-                && is_callable($candidate)
-                && !(new \ReflectionFunction($candidate))->isUserDefined()
-            )
-        ) {
+        if ($this->isNonCallableAndNonUserDefinedFunctionName($candidate)) {
             // Non-callable values and non-user-defined function names are considered scalars.
-            $candidate = fn(...$arguments) => $candidate;
+            $candidate = fn (...$arguments) => $candidate;
         }
 
-        return $this->strictBind($candidate);
+        return $this->strictBind($candidate); // @phpstan-ignore argument.type
     }
 
     /**
@@ -137,23 +134,76 @@ class GenericCallback
         return $this->invokableObjectFromClassName($fqcn);
     }
 
-    protected function initializeCallable(string|callable $callableOrInvokableFqcn): ?callable
+    /**
+     * @param GenericCallback $closure
+     * @return GenericCallback
+     */
+    protected function prepareGenericCallback(GenericCallback $closure): GenericCallback
     {
-        $callable = $this->forgivingInvokableObjectFromClassName($callableOrInvokableFqcn) ?? $callableOrInvokableFqcn;
+        $closure->setInstruction($this->getInstruction());
 
-        if (
-            is_string($callable)
-            && is_callable($callable)
-            && !(new \ReflectionFunction($callable))->isUserDefined()
-        ) {
-            // Non-callable values and non-user-defined function names are considered scalars.
-            $callable = fn(...$arguments) => $callable;
+        if (!is_callable($closure)) {
+            throw new \UnexpectedValueException(
+                'The given object of class ' . get_class($closure) . ' is an instance of '
+                . GenericCallback::class . ' but is not callable.',
+                1769101164695
+            );
         }
 
-        if ($callable instanceof GenericCallback) {
-            $callable->setInstruction($this->getInstruction());
+        return $closure;
+    }
+
+    /**
+     * Wrap strings that could be non-user-defined function names in an anonymous function, so they won't be executed as
+     * function names. Only user-defined function names are allowed.
+     *
+     * @param callable|string $closure
+     * @return callable
+     */
+    protected function sanitizeCallable(callable|string $closure
+    ): callable {
+        if ($this->isNonUserDefinedFunctionName($closure)) {
+            return fn(...$arguments) => $closure;
         }
 
-        return $callable;
+        if (is_callable($closure)) {
+            return $closure;
+        }
+
+        throw new \UnexpectedValueException(
+            'The given value is not a callable.',
+            1769101747028
+        );
+    }
+
+    /**
+     * @param mixed $candidate
+     * @return bool
+     */
+    protected function isNonCallableAndNonUserDefinedFunctionName(mixed $candidate): bool
+    {
+        $isNonStringScalar = is_scalar($candidate) && !is_string($candidate);
+
+        $isNonCallableStringOrArray = (is_string($candidate) || is_array($candidate)) && !is_callable($candidate);
+
+        return $isNonStringScalar || $isNonCallableStringOrArray || $this->isNonUserDefinedFunctionName($candidate);
+    }
+
+    /**
+     * @param mixed $candidate
+     * @return bool
+     */
+    protected function isNonUserDefinedFunctionName(mixed $candidate): bool
+    {
+        try {
+            $isNonUserDefinedFunctionName = (
+                is_string($candidate)
+                && is_callable($candidate)
+                && !(new \ReflectionFunction($candidate))->isUserDefined()
+            );
+        } catch (\ReflectionException $e) {
+            $isNonUserDefinedFunctionName = false;
+        }
+        return $isNonUserDefinedFunctionName;
     }
 }

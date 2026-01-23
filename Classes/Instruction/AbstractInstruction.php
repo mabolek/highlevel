@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Instruction;
 
 use Mabolek\Highlevel\Instruction\Callback\GenericCallback;
-use TYPO3\CMS\Core\Package\Package;
+use TYPO3\CMS\Core\Package\PackageInterface;
 
 abstract class AbstractInstruction extends GenericCallback
 {
@@ -14,16 +14,23 @@ abstract class AbstractInstruction extends GenericCallback
      * and the instruction file name separated by an underscore. If both parts are the same, the identifier is only the
      * first part.
      */
-    private readonly string $identifier;
+    private string $identifier;
 
     /**
      * The extension/package the instruction belongs to.
      */
-    private readonly Package $package;
+    private PackageInterface $package;
 
     public function setIdentifier(string $identifier): void
     {
-        $this->identifier = preg_replace('/[^a-z0-9_]/', '', strtolower($identifier));
+        if (isset($this->identifier)) {
+            throw new \UnexpectedValueException(
+                'Identifier cannot be set twice.',
+                1769096140387
+            );
+        }
+
+        $this->identifier = (string)preg_replace('/[^a-z0-9_]/', '', strtolower($identifier));
     }
 
     public function getIdentifier(): string
@@ -44,12 +51,19 @@ abstract class AbstractInstruction extends GenericCallback
         return $this;
     }
 
-    public function setPackage(Package $package): void
+    public function setPackage(PackageInterface $package): void
     {
+        if (isset($this->package)) {
+            throw new \UnexpectedValueException(
+                'Package cannot be set twice.',
+                1769096183829
+            );
+        }
+
         $this->package = $package;
     }
 
-    public function getPackage(): Package
+    public function getPackage(): PackageInterface
     {
         return $this->package;
     }

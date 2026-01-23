@@ -8,7 +8,7 @@ $routes = [];
 
 foreach ((new InstructionRegistry())->getInstructionsByClassOrInterface(AjaxControllerFacet::class) as $instance) {
     $routes['highlevel_' . $instance->getIdentifier()] = [
-        'path' => '/highlevel/' . strtolower((string)$instance->getIdentifier()),
+        'path' => '/highlevel/' . strtolower($instance->getIdentifier()),
         'target' => AjaxController::class,
     ];
 }

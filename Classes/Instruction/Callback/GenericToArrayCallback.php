@@ -10,7 +10,7 @@ namespace Mabolek\Highlevel\Instruction\Callback;
 class GenericToArrayCallback extends GenericCallback
 {
     /**
-     * @return array
+     * @return mixed[]
      */
     public function __invoke(): array
     {

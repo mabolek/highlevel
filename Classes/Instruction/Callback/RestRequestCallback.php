@@ -6,6 +6,7 @@ namespace Mabolek\Highlevel\Instruction\Callback;
 
 use GuzzleHttp\RequestOptions;
 use Mabolek\Highlevel\Instruction\InstructionRuntimeException;
+use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\Exception\MissingArrayPathException;
@@ -16,18 +17,20 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * the response.
  *
  * During invocation, $this->getInvokedValue contains the value passed to the callback.
+ *
+ * @phpstan-ignore complexity.classLike
  */
 class RestRequestCallback extends GenericStringToStringCallback
 {
     /**
-     * @param string|array|\Closure|GenericToStringCallback $url The URL to send the request to.
+     * @param string|mixed[]|\Closure|GenericToStringCallback $url The URL to send the request to.
      * @param string|\Closure|GenericToStringCallback $requestStructure The structure of the JSON data to send in the request. A dot-delimited string that is expanded to a multidimensional associative array. The invoked value is inserted as the value of the leaf key.
      * @param string|\Closure|GenericToStringCallback $responseValuePath A dot-delimited path to the value to return from the JSON response.
      * @param string|\Closure|GenericToStringCallback $httpMethod The HTTP method to use.
-     * @param array|\Closure():array|GenericToStringCallback $headers The headers to send with the request as an associative array as used with Guzzle.
-     * @param int|array|\Closure():int[]|GenericToArrayOfIntegersCallback $successResponse The HTTP status codes that indicate success. Used to determine whether to return $responseValue or trigger an exception with the $responseErrorMessage.
+     * @param array<string, string>|\Closure():array<string, string>|GenericToStringCallback $headers The headers to send with the request as an associative array as used with Guzzle.
+     * @param int|int[]|\Closure():int[]|GenericToArrayOfIntegersCallback $successResponse The HTTP status codes that indicate success. Used to determine whether to return $responseValue or trigger an exception with the $responseErrorMessage.
      * @param string|\Closure|GenericToStringCallback $errorMessagePath A dot-delimited path to the error message to return from the response. If the path does not exist or the string is empty, a generic message is used.
-     * @param array|\Closure|GenericToArrayCallback $additionalRequestStructure A multidimensional array of additional data to send in the request. Is merged with the array generated from $requestStructure.
+     * @param mixed[]|\Closure|GenericToArrayCallback $additionalRequestStructure A multidimensional array of additional data to send in the request. Is merged with the array generated from $requestStructure.
      */
     public function __construct(
         protected string|array|\Closure|GenericToStringCallback $url,
@@ -44,83 +47,27 @@ class RestRequestCallback extends GenericStringToStringCallback
     {
         parent::__invoke($value);
 
-        $httpMethod = strtoupper($this->getHttpMethod());
-
-        $requestOptions = [];
-
-        $requestStructure = $this->getRequestStructure();
-        $additionalRequestStructure = $this->getAdditionalRequestStructure();
-
-        // Only send JSON data if the request method is GET or the request structure is provided.
-        if ($httpMethod !== 'GET' || !($requestStructure === '' || $additionalRequestStructure === [])) {
-            $requestDataArray = null;
-            foreach (array_reverse(explode('.', $requestStructure)) as $key) {
-                $requestDataArray = [$key => $requestDataArray ?? $value];
-            }
-
-            ArrayUtility::mergeRecursiveWithOverrule($requestDataArray, $additionalRequestStructure);
-
-            $requestOptions[RequestOptions::JSON] = $requestDataArray;
-        }
-
-        $requestOptions[RequestOptions::HEADERS] = array_merge(
-            $GLOBALS['TYPO3_CONF_VARS']['HTTP']['headers'] ?? [],
-            $this->getHeaders()
-        );
+        $requestOptions = $this->prepareRequestOptions();
 
         $response = GeneralUtility::makeInstance(RequestFactory::class)->request(
             $this->getUrl(),
-            $httpMethod,
+            strtoupper($this->getHttpMethod()),
             $requestOptions
         );
 
-        if (in_array($response->getStatusCode(), $this->getSuccessResponses(), true)) {
-            $responseValuePath = $this->getResponseValuePath();
-            $jsonResponse = json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
-
-            if ($responseValuePath === '') {
-                return $jsonResponse;
-            }
-
-            try {
-                return ArrayUtility::getValueByPath($jsonResponse, $this->getResponseValuePath(), '.');
-            } catch (\RuntimeException|MissingArrayPathException) {
-                return '';
-            }
-        }
-
-        $errorMessagePath = $this->getErrorMessagePath();
-
-        if ($errorMessagePath === '') {
-            $responseErrorMessage = 'Request failed. (Status code: ' . $response->getStatusCode() . ')';
-        } else {
-            try {
-                $responseErrorMessage = ArrayUtility::getValueByPath(
-                    json_decode((string)$response->getBody(), true),
-                    $errorMessagePath,
-                    '.'
-                );
-            } catch (MissingArrayPathException) {
-                $responseErrorMessage = 'Request failed. No error message found at error message path. (Status code: ' . $response->getStatusCode() . ')';
-            }
-
-            if ($responseErrorMessage === '') {
-                $responseErrorMessage = 'Request failed with empty error message. (Status code: ' . $response->getStatusCode() . ')';
-            }
-        }
-
-        throw new InstructionRuntimeException(
-            $responseErrorMessage,
-            1752746698551
-        );
+        return $this->handleResponse($response);
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getHeaders(): array
     {
         $headers = $this->headers;
 
-        array_walk_recursive($headers, function (&$value) {
-            $value = $this->forgivingBind($value)();
+        /** @var array<string, string> $headers */
+        array_walk_recursive($headers, function (mixed &$value): void {
+            $value = (string)$this->forgivingBind($value)();
         });
 
         return $headers;
@@ -163,11 +110,17 @@ class RestRequestCallback extends GenericStringToStringCallback
         return $this->forgivingBind($this->responseValuePath)();
     }
 
+    /**
+     * @return int[]
+     */
     public function getSuccessResponses(): array
     {
         return (array)$this->forgivingBind($this->successResponse)();
     }
 
+    /**
+     * @return mixed[]
+     */
     public function getAdditionalRequestStructure(): array
     {
         if (!is_array($this->additionalRequestStructure)) {
@@ -176,10 +129,115 @@ class RestRequestCallback extends GenericStringToStringCallback
 
         $additionalRequestStructure = $this->additionalRequestStructure;
 
-        array_walk_recursive($additionalRequestStructure, function (&$value) {
+        array_walk_recursive($additionalRequestStructure, function (mixed &$value): void {
             $value = $this->forgivingBind($value)();
         });
 
         return $additionalRequestStructure;
+    }
+
+    /**
+     * @param mixed $jsonResponse
+     * @return string
+     */
+    protected function toStringLiteral(mixed $jsonResponse): string
+    {
+        return match (gettype($jsonResponse)) {
+            'string' => $jsonResponse,
+            'boolean' => $jsonResponse ? 'true' : 'false',
+            'integer', 'double' => (string)$jsonResponse,
+            default => '',
+        };
+    }
+
+    /**
+     * @return mixed[]
+     */
+    protected function prepareRequestOptions(): array {
+       $requestOptions = [
+           RequestOptions::HEADERS => array_merge(
+                // @phpstan-ignore-next-line offsetAccess.nonOffsetAccessible
+               $GLOBALS['TYPO3_CONF_VARS']['HTTP']['headers'] ?? [],
+               $this->getHeaders()
+           )
+       ];
+
+        $requestStructure = $this->getRequestStructure();
+        $additionalRequestStructure = $this->getAdditionalRequestStructure();
+
+        // Only send JSON data if the request method is GET or the request structure is provided.
+        if (
+            strtoupper($this->getHttpMethod()) !== 'GET'
+            || !($requestStructure === '' || $additionalRequestStructure === [])
+        ) {
+            $requestDataArray = null;
+            foreach (array_reverse(explode('.', $requestStructure)) as $key) {
+                $requestDataArray = [$key => $requestDataArray ?? $this->getInvokedValue()];
+            }
+
+            ArrayUtility::mergeRecursiveWithOverrule($requestDataArray, $additionalRequestStructure);
+
+            $requestOptions[RequestOptions::JSON] = $requestDataArray;
+        }
+
+        return $requestOptions;
+    }
+
+    /**
+     * @param ResponseInterface $response
+     * @return string
+     * @phpstan-ignore complexity.functionLike
+     */
+    protected function handleResponse(ResponseInterface $response): string
+    {
+        $responseBody = (string)$response->getBody();
+        $statusCode = $response->getStatusCode();
+        $isSuccess = in_array($statusCode, $this->getSuccessResponses(), true);
+        $responseValuePath = $this->getResponseValuePath();
+
+        if ($isSuccess && $responseValuePath === '') {
+            return $responseBody;
+        }
+
+        $jsonResponse = json_decode($responseBody, true, 512, JSON_THROW_ON_ERROR);
+
+        if ($isSuccess) {
+            if (!is_array($jsonResponse)) {
+                return $this->toStringLiteral($jsonResponse);
+            }
+
+            try {
+                return $this->toStringLiteral(
+                    ArrayUtility::getValueByPath($jsonResponse, $responseValuePath, '.')
+                );
+            } catch (\RuntimeException|MissingArrayPathException) {
+                return '';
+            }
+        }
+
+        $errorMessagePath = $this->getErrorMessagePath();
+
+        if ($errorMessagePath === '') {
+            $responseErrorMessage = 'Request failed. (Status code: ' . $statusCode . ')';
+        } elseif (!is_array($jsonResponse)) {
+            $responseErrorMessage = $this->toStringLiteral($jsonResponse);
+        } else {
+            try {
+                $responseErrorMessage = $this->toStringLiteral(
+                    ArrayUtility::getValueByPath($jsonResponse, $errorMessagePath, '.')
+                );
+            } catch (MissingArrayPathException) {
+                $responseErrorMessage = 'Request failed. No error message found at error message path. (Status code: ' . $statusCode . ')';
+            }
+        }
+
+        if ($responseErrorMessage === '') {
+            $responseErrorMessage = 'Request failed with empty error message. (Status code: ' . $statusCode . ')';
+        }
+
+        throw new InstructionRuntimeException(
+            $responseErrorMessage,
+            1752746698551
+        );
     }
 }

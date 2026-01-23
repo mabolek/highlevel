@@ -12,7 +12,7 @@ use TYPO3\CMS\Core\Imaging\Icon;
 interface IconsFacet
 {
     /**
-     * @return array of icon registrations as defined in https://docs.typo3.org/permalink/t3coreapi:icon-registration
+     * @return array<string, array<string, mixed>> of icon registrations as defined in https://docs.typo3.org/permalink/t3coreapi:icon-registration
      */
     public function iconsFacet(): array;
 }

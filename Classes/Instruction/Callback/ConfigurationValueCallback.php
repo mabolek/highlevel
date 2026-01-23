@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Instruction\Callback;
 
+use Mabolek\Highlevel\Instruction\InstructionRuntimeException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 
 /**
@@ -21,9 +22,28 @@ class ConfigurationValueCallback extends GenericToStringCallback
 
     public function __invoke(): string
     {
-        return getenv()['HIGHLEVEL_' . strtoupper($this->getInstruction()->getPackage()->getPackageKey() . '_' . $this->key)]
-           ?? (new ExtensionConfiguration())->get($this->getInstruction()->getPackage()->getPackageKey())[$this->key]
-           ?? $this->defaultValue;
+        $packageKey = $this->getInstruction()->getPackage()->getPackageKey();
+        $envKey = 'HIGHLEVEL_' . strtoupper($packageKey . '_' . $this->key);
+
+        $env = getenv();
+        $extensionConfig = (new ExtensionConfiguration())->get($packageKey);
+
+        if (!is_array($extensionConfig)) {
+            $extensionConfig = [];
+        }
+
+        $value = $env[$envKey]
+            ?? $extensionConfig[$this->key]
+            ?? $this->defaultValue;
+
+        if (!is_string($value)) {
+            throw new \UnexpectedValueException(
+                'Configuration value for key "' . $this->key . '" did not return a string.',
+                1769096957874
+            );
+        }
+
+        return $value;
     }
 
 }

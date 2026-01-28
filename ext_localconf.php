@@ -1,7 +1,7 @@
 <?php
 
-use Mabolek\Highlevel\Instruction\AbstractInstruction;
-use Mabolek\Highlevel\Instruction\ImplementationFacet\ExtLocalconfFacet;
+use Mabolek\Highlevel\Instruction\Implementation\AbstractImplementation;
+use Mabolek\Highlevel\Instruction\Implementation\Facet\ExtLocalconfFacet;
 use Mabolek\Highlevel\Instruction\InstructionLoader;
 use Mabolek\Highlevel\Instruction\InstructionRegistry;
 use TYPO3\CMS\Core\Package\PackageManager;
@@ -12,7 +12,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
     $instructionRegistry = (new InstructionRegistry());
 
-    /** @var AbstractInstruction&ExtLocalconfFacet $instance **/
+    /** @var AbstractImplementation&ExtLocalconfFacet $instance **/
     foreach ($instructionRegistry->getInstructionsByClassOrInterface(ExtLocalconfFacet::class) as $instance) {
         $instance->extLocalconfFacet();
     }

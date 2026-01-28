@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Instruction;
 
+use Mabolek\Highlevel\Instruction\Implementation\AbstractImplementation;
+
 final class InstructionRegistry
 {
     private const BY_ID_KEY = '_byId';
 
     /**
-     * @var array<string, AbstractInstruction[]>
+     * @var array<string, AbstractImplementation[]>
      */
     private static array $instructions = [];
 
-    public function register(AbstractInstruction $instruction): void
+    public function register(AbstractImplementation $instruction): void
     {
         if (array_key_exists($instruction->getIdentifier(), self::$instructions[self::BY_ID_KEY] ?? [])) {
             return;
@@ -28,7 +30,7 @@ final class InstructionRegistry
 
     /**
      * @param class-string $fqcn
-     * @return AbstractInstruction[]
+     * @return AbstractImplementation[]
      */
     public function getInstructionsByClassOrInterface(string $fqcn): array
     {
@@ -40,13 +42,13 @@ final class InstructionRegistry
         return self::getInstruction($identifier) !== null;
     }
 
-    public function getInstruction(string $identifier): ?AbstractInstruction
+    public function getInstruction(string $identifier): ?AbstractImplementation
     {
         return self::$instructions[self::BY_ID_KEY][$identifier] ?? null;
     }
 
     /**
-     * @return AbstractInstruction[]
+     * @return AbstractImplementation[]
      */
     public function getAllInstructions(): array
     {

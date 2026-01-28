@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Instruction;
 
+use Mabolek\Highlevel\Instruction\Configuration\AbstractInstructionConfiguration;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 use TYPO3\CMS\Core\Package\PackageInterface;
@@ -28,18 +29,16 @@ class InstructionLoader
 
             /** @var SplFileInfo $file */
             foreach ($files as $file) {
-                $instruction = $this->loadSingle($file);
+                $configuration = $this->loadSingle($file);
 
-                $this->initializeInstruction($package, $file, $instruction);
-
-                $this->instructionRegistry->register($instruction);
+                $this->initializeInstruction($package, $file, $configuration);
             }
         }
     }
 
-    protected function loadSingle(SplFileInfo $file): AbstractInstruction
+    protected function loadSingle(SplFileInfo $file): AbstractInstructionConfiguration
     {
-        return (static fn(string $filename): AbstractInstruction => require $filename)($file->getPathname());
+        return (static fn(string $filename): AbstractInstructionConfiguration => require $filename)($file->getPathname());
     }
 
     protected function findInPackage(PackageInterface $package): ?Finder
@@ -53,17 +52,29 @@ class InstructionLoader
         return (new Finder())->files()->ignoreUnreadableDirs()->depth(0)->name('*.php')->in($instructionPath);
     }
 
-    protected function initializeInstruction(PackageInterface $package, SplFileInfo $file, AbstractInstruction $instruction): void
+    protected function initializeInstruction(PackageInterface $package, SplFileInfo $file, AbstractInstructionConfiguration $configuration): void
     {
         $packageKey = strtolower(str_replace('_', '', $package->getPackageKey()));
         $fileName = strtolower($file->getFilenameWithoutExtension());
 
-        if ($packageKey === $fileName) {
-            $instruction->setIdentifier($packageKey);
-        } else {
-            $instruction->setIdentifier($package->getPackageKey() . '_' . $file->getFilenameWithoutExtension());
+        $identifier = $packageKey;
+
+        if ($packageKey !== $fileName) {
+            $identifier .= '_' . $file->getFilenameWithoutExtension();
         }
 
-        $instruction->setPackage($package);
+        $identifier = (string)preg_replace('/[^a-z0-9_]/', '', $identifier);
+
+        $counter = 0;
+        foreach ($configuration->getWithDistinctTargets() as $distinctlyTargetedConfiguration) {
+            $instructionClassName = $distinctlyTargetedConfiguration->getInstructionClassName();
+            $instruction = new $instructionClassName(
+                $identifier . $counter++,
+                $distinctlyTargetedConfiguration,
+                new InstructionContext(package: $package)
+            );
+
+            $this->instructionRegistry->register($instruction);
+        }
     }
 }

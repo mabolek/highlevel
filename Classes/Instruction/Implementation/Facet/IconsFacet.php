@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Instruction\ImplementationFacet;
-
-use TYPO3\CMS\Core\Imaging\Icon;
+namespace Mabolek\Highlevel\Instruction\Implementation\Facet;
 
 /**
  * Implementation facet for code to be executed in Configuration/Icons.php.

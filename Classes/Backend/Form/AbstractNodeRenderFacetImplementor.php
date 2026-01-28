@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Backend\Form;
 
-use Mabolek\Highlevel\Instruction\ImplementationFacet\AbstractNodeRenderFacet;
+use Mabolek\Highlevel\Instruction\Implementation\Facet\AbstractNodeRenderFacet;
 use Mabolek\Highlevel\Instruction\IncompatibleInstructionException;
 use Mabolek\Highlevel\Instruction\InstructionRegistry;
 use Mabolek\Highlevel\Instruction\UnknownInstructionException;

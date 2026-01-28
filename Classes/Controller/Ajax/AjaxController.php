@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Controller\Ajax;
 
-use Mabolek\Highlevel\Instruction\AbstractInstruction;
-use Mabolek\Highlevel\Instruction\ImplementationFacet\AjaxControllerFacet;
+use Mabolek\Highlevel\Instruction\Implementation\AbstractImplementation;
+use Mabolek\Highlevel\Instruction\Implementation\Facet\AjaxControllerFacet;
 use Mabolek\Highlevel\Instruction\IncompatibleInstructionException;
 use Mabolek\Highlevel\Instruction\InstructionRegistry;
 use Mabolek\Highlevel\Instruction\UnknownInstructionException;
@@ -83,14 +83,14 @@ class AjaxController
      * @param string $message
      * @param ServerRequestInterface $request
      * @param int $httpStatusCode
-     * @param AbstractInstruction|null $instruction
+     * @param AbstractImplementation|null $instruction
      * @param \Exception|\Error|null $exception
      * @return JsonResponse
      */
     protected function generateAndLogErrorResponse(
         string $message,
         ServerRequestInterface $request,
-        ?AbstractInstruction $instruction,
+        ?AbstractImplementation $instruction,
         \Exception|\Error|null $exception,
         int $httpStatusCode,
     ): JsonResponse {
@@ -114,9 +114,9 @@ class AjaxController
 
     /**
      * @param string $assumedIdentifier
-     * @return AbstractInstruction&AjaxControllerFacet
+     * @return AbstractImplementation&AjaxControllerFacet
      */
-    protected function getInstruction(string $assumedIdentifier): AbstractInstruction&AjaxControllerFacet
+    protected function getInstruction(string $assumedIdentifier): AbstractImplementation&AjaxControllerFacet
     {
         $instructionRegistry = new InstructionRegistry();
 

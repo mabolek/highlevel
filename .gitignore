@@ -1,15 +1,8 @@
 /*.idea
-.idea
 /.Build/*
-/.cache
-/.fleet
 /.php-cs-fixer.cache
 /.phpunit.result.cache
 /Documentation-GENERATED-temp/
 /composer.lock
-/generate-documentation.sh
 /nbproject
-/node_modules/
 /var
-/yarn-error.log
-/yarn.lock

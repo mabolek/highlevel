@@ -1,0 +1,21 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+
+<f:section name="Main">
+    <f:if condition="{error}">
+        <f:then>
+            <p>The events are not available right now.</p>
+        </f:then>
+        <f:else if="{items}">
+            <ul>
+                <f:for each="{items}" as="event">
+                    <li><a href="{event._detailUri}">{event.name}</a></li>
+                </f:for>
+            </ul>
+        </f:else>
+        <f:else>
+            <p>There are no events in {input.city}.</p>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

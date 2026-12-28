@@ -1,0 +1,16 @@
+contentElements:
+  news:
+    label: 'News'
+    fields:
+      itemsPerPage:
+        label: 'News Items per Page'
+        type: number
+        default: 5
+    data: !RestRequest
+      url: 'https://news.example.com/news'
+      timeout: 5
+      cache: { lifetime: 900, stale: 86400 }
+    pagination:
+      itemsPerPage: !Input { name: itemsPerPage }
+    detail:
+      title: title

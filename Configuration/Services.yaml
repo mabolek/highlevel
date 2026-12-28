@@ -6,3 +6,13 @@ services:
 
   Mabolek\Highlevel\:
     resource: '../Classes/*'
+    exclude: '../Classes/{Attribute,DependencyInjection}'
+
+  # Used in ext_localconf.php
+  Mabolek\Highlevel\Registry\ContentElementRegistry:
+    public: true
+
+  cache.highlevel:
+    class: TYPO3\CMS\Core\Cache\Frontend\FrontendInterface
+    factory: ['@TYPO3\CMS\Core\Cache\CacheManager', 'getCache']
+    arguments: ['highlevel']

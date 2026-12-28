@@ -1,0 +1,10 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+
+<f:section name="Main">
+    <f:for each="{items}" as="newsItem">
+        <span class="item">{newsItem.title}</span>
+    </f:for>
+    <f:render partial="Highlevel/Pagination" arguments="{pagination: pagination}" />
+</f:section>
+</html>

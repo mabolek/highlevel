@@ -1,0 +1,21 @@
+fieldButtons:
+  generateAltText:
+    field:
+      - sys_file_metadata.alternative
+      - sys_file_reference.alternative
+    label: 'Generate Text Alternative'
+    icon: 'EXT:my_extension/Resources/Public/Icons/AltText.svg'
+    action: !Steps
+      - !FileContent
+      - !Base64Encode
+      - !RestRequest
+        method: POST
+        url: 'https://alttext.ai/api/v1/images'
+        headers:
+          X-API-Key: !Setting { extension: my_extension, name: apiKey }
+        json:
+          image:
+            raw: !Previous
+          overwrite: true
+        responsePath: alt_text
+        errorPath: error

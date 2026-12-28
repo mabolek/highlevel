@@ -1,0 +1,31 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:if condition="{pagination.lastPage} > 1">
+    <nav class="pagination-nav" aria-label="{f:translate(key: 'LLL:EXT:highlevel/Resources/Private/Language/locallang.xlf:pagination.label')}">
+        <ul class="pagination">
+            <f:if condition="{pagination.previousUri}">
+                <li class="page-item">
+                    <a class="page-link" href="{pagination.previousUri}" rel="prev"><f:translate key="LLL:EXT:highlevel/Resources/Private/Language/locallang.xlf:pagination.previous" /></a>
+                </li>
+            </f:if>
+            <f:for each="{pagination.pages}" as="page">
+                <f:if condition="{page.isAfterGap}">
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                </f:if>
+                <f:if condition="{page.isCurrent}">
+                    <f:then>
+                        <li class="page-item active"><span class="page-link" aria-current="page">{page.number}</span></li>
+                    </f:then>
+                    <f:else>
+                        <li class="page-item"><a class="page-link" href="{page.uri}">{page.number}</a></li>
+                    </f:else>
+                </f:if>
+            </f:for>
+            <f:if condition="{pagination.nextUri}">
+                <li class="page-item">
+                    <a class="page-link" href="{pagination.nextUri}" rel="next"><f:translate key="LLL:EXT:highlevel/Resources/Private/Language/locallang.xlf:pagination.next" /></a>
+                </li>
+            </f:if>
+        </ul>
+    </nav>
+</f:if>
+</html>

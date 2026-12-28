@@ -1,0 +1,6 @@
+"pages"
+,"uid","pid","title","slug","is_siteroot","perms_userid","perms_groupid","perms_user","perms_group","perms_everybody"
+,1,0,"Root","/",1,1,1,31,31,31
+,2,1,"Events","/events",0,1,1,31,31,31
+,3,1,"Second","/second",0,1,1,31,31,0
+,4,1,"Forbidden","/forbidden",0,1,0,31,0,0

@@ -1,0 +1,4 @@
+# cat=basic; type=string; label=API Key
+apiKey = secret-key
+# cat=basic; type=string; label=Fields
+fields = pages.title, *.subheader

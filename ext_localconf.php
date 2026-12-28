@@ -1,19 +1,28 @@
 <?php
 
-use Mabolek\Highlevel\Instruction\Implementation\AbstractImplementation;
-use Mabolek\Highlevel\Instruction\Implementation\Facet\ExtLocalconfFacet;
-use Mabolek\Highlevel\Instruction\InstructionLoader;
-use Mabolek\Highlevel\Instruction\InstructionRegistry;
-use TYPO3\CMS\Core\Package\PackageManager;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+defined('TYPO3') or die();
 
-(static function ():void {
-    (new InstructionLoader(GeneralUtility::makeInstance(PackageManager::class)))->load();
+// The backend and other options can be changed in the system configuration, as for any other cache.
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['highlevel'] ??= [];
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['highlevel']['groups'] ??= ['pages'];
 
-    $instructionRegistry = (new InstructionRegistry());
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1767267757] = [
+    'nodeName' => 'highlevelFieldButton',
+    'priority' => 40,
+    'class' => \Mabolek\Highlevel\Backend\FieldButtonControl::class,
+];
 
-    /** @var AbstractImplementation&ExtLocalconfFacet $instance **/
-    foreach ($instructionRegistry->getInstructionsByClassOrInterface(ExtLocalconfFacet::class) as $instance) {
-        $instance->extLocalconfFacet();
+(static function (): void {
+    $container = \TYPO3\CMS\Core\Utility\GeneralUtility::getContainer();
+
+    // In classic mode, this file is also loaded while the extension is being activated, before its services exist.
+    if (!$container->has(\Mabolek\Highlevel\Registry\ContentElementRegistry::class)) {
+        return;
+    }
+
+    foreach (array_keys($container->get(\Mabolek\Highlevel\Registry\ContentElementRegistry::class)->all()) as $contentType) {
+        \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addTypoScriptSetup(
+            'tt_content.' . $contentType . ' = HIGHLEVEL_ELEMENT' . LF . 'tt_content.' . $contentType . '.element = ' . $contentType
+        );
     }
 })();

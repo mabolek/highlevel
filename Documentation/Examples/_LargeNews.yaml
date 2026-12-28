@@ -1,0 +1,22 @@
+contentElements:
+  news:
+    label: 'News'
+    data: !RestRequest
+      url: 'https://news.example.com/news'
+      query:
+        offset: !PageOffset
+        limit: !ItemsPerPage
+      timeout: 5
+      cache: { lifetime: 900, stale: 86400 }
+    pagination:
+      itemsPerPage: 5
+      items: data
+      total: meta.total
+    detail:
+      title: title
+      data: !RestRequest
+        url: 'https://news.example.com/news/{id}'
+        urlVariables:
+          id: !ItemId
+        timeout: 5
+        cache: { lifetime: 900, stale: 86400 }

@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
+
+use Mabolek\Highlevel\Cache\WholeContext;
+use Mabolek\Highlevel\Value\Cache;
+use Mabolek\Highlevel\Value\FieldValue;
+use Mabolek\Highlevel\Value\FileContent;
+use Mabolek\Highlevel\Value\Input;
+use Mabolek\Highlevel\Value\ItemId;
+use Mabolek\Highlevel\Value\PageOffset;
+use Mabolek\Highlevel\Value\Previous;
+use Mabolek\Highlevel\Value\RestRequest;
+use Mabolek\Highlevel\Value\Setting;
+use Mabolek\Highlevel\Value\Steps;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\DependencyInjection\Definition;
+
+/**
+ * A missing dependency means that somebody gets the cached result of somebody else.
+ */
+final class YamlPassCacheTest extends YamlPassTestCase
+{
+    public static function buttonDependenciesDataProvider(): array
+    {
+        return [
+            'nothing' => ["!RestRequest { url: 'https://example.com' }", []],
+            'field value' => ['!Base64Encode { value: !FieldValue }', [FieldValue::class]],
+            'file' => ['!Base64Encode { value: !FileContent }', [FileContent::class]],
+            'setting deep in a request' => [
+                "!RestRequest { url: 'https://example.com', method: POST, "
+                    . 'json: { a: { b: !Setting { extension: a, name: b } } } }',
+                [Setting::class],
+            ],
+            'request in a request' => [
+                "!RestRequest { url: 'https://example.com', query: { a: "
+                    . "!RestRequest { url: 'https://example.org', query: { b: !FieldValue } } } }",
+                [FieldValue::class],
+            ],
+            'cache in a cache' => [
+                '!Cache { lifetime: 5, value: !Base64Encode { value: !FieldValue } }',
+                [FieldValue::class],
+            ],
+            'first step reads the field' => ['!Steps [ !Base64Encode, !Base64Encode ]', [Previous::class]],
+            'later steps only depend on earlier ones' => [
+                '!Steps [ !FileContent, !Base64Encode, !Base64Encode ]',
+                [FileContent::class],
+            ],
+            'later step reads something else' => [
+                '!Steps [ !FileContent, !StdWrap { ifEmpty: !FieldValue } ]',
+                [FileContent::class, FieldValue::class],
+            ],
+            'nested steps' => [
+                '!Steps [ !FileContent, !Steps [ !Base64Encode, !Base64Encode ] ]',
+                [FileContent::class],
+            ],
+            'class with text parameter' => ['!UpperCase { value: !FieldValue }', [FieldValue::class]],
+            'class with file parameter' => ['!FileName', [FileContent::class]],
+            'class with context parameter' => ['!FieldInformation', [WholeContext::class]],
+            'unknown value provider' => ['!CustomValue', [WholeContext::class]],
+            'stdWrap that can read the record' => [
+                '!StdWrap { value: !FieldValue, ifEmpty: { field: header } }',
+                [FieldValue::class, WholeContext::class],
+            ],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('buttonDependenciesDataProvider')]
+    public function cacheOfButtonKnowsWhatTheValueReads(string $value, array $expected): void
+    {
+        self::assertSame($expected, $this->getDependencies($this->getButtonCache($value)));
+    }
+
+    public static function elementDependenciesDataProvider(): array
+    {
+        $request = "!RestRequest { url: 'https://example.com', cache: { lifetime: 5 }, query: { a: %s } }";
+
+        return [
+            'input' => [sprintf($request, '!Input { name: city }'), [Input::class]],
+            'two inputs' => [
+                sprintf($request, '[ !Input { name: city }, !Input { name: limit } ]'),
+                [Input::class, Input::class],
+            ],
+            'class with context parameter' => ['!Cache { lifetime: 5, value: !ElementData }', [WholeContext::class]],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('elementDependenciesDataProvider')]
+    public function cacheOfContentElementKnowsWhatTheDataReads(string $data, array $expected): void
+    {
+        $definition = $this->processData($data)->getDefinition('highlevel.my_extension.element.test');
+
+        self::assertSame(Cache::class, $definition->getClass());
+        self::assertSame($expected, $this->getDependencies($definition));
+    }
+
+    #[Test]
+    public function cacheKnowsPageAndItem(): void
+    {
+        $container = $this->process(<<<'YAML'
+            contentElements:
+              test:
+                label: 'Test'
+                data: !RestRequest { url: 'https://example.com', query: { a: !PageOffset }, cache: { lifetime: 5 } }
+                pagination: { items: data, total: total }
+                detail:
+                  data: !RestRequest
+                    url: 'https://example.com/{id}'
+                    urlVariables: { id: !ItemId }
+                    cache: { lifetime: 5 }
+            YAML);
+
+        self::assertSame(
+            [PageOffset::class],
+            $this->getDependencies($container->getDefinition('highlevel.my_extension.element.test'))
+        );
+        self::assertSame(
+            [ItemId::class],
+            $this->getDependencies($container->getDefinition('highlevel.my_extension.element.test.detail'))
+        );
+    }
+
+    #[Test]
+    public function sameValueSharesCacheRegardlessOfLifetime(): void
+    {
+        self::assertSame(
+            $this->getButtonCache('!Base64Encode { value: !FieldValue }')->getArgument('$configuration'),
+            $this->getButtonCache('!Base64Encode { value: !FieldValue }', 10)->getArgument('$configuration')
+        );
+    }
+
+    #[Test]
+    public function differentConfigurationHasDifferentCache(): void
+    {
+        $configurations = array_map(
+            fn(string $value): string => $this->getButtonCache($value)->getArgument('$configuration'),
+            [
+                "!RestRequest { url: 'https://example.com' }",
+                "!RestRequest { url: 'https://example.org' }",
+                "!RestRequest { url: 'https://example.com', method: POST }",
+                "!RestRequest { url: 'https://example.com', query: { a: !FieldValue } }",
+                "!RestRequest { url: 'https://example.com', query: { b: !FieldValue } }",
+                '!UpperCase { value: !FieldValue }',
+                "!UpperCase { value: !FieldValue, suffix: '!' }",
+            ]
+        );
+
+        self::assertSame($configurations, array_unique($configurations));
+    }
+
+    #[Test]
+    public function cacheStepTakesThePlaceOfAllStepsBeforeIt(): void
+    {
+        $steps = $this->getAction(
+            '!Steps [ !FieldValue, !Base64Encode, !Cache { lifetime: 5, stale: 6 }, !Base64Encode ]'
+        )->getArgument('$steps');
+
+        self::assertCount(2, $steps);
+        self::assertSame(Cache::class, $steps[0]->getClass());
+        self::assertSame([5, 6], [$steps[0]->getArgument('$lifetime'), $steps[0]->getArgument('$stale')]);
+        self::assertSame(Steps::class, $steps[0]->getArgument('$value')->getClass());
+        self::assertCount(2, $steps[0]->getArgument('$value')->getArgument('$steps'));
+    }
+
+    #[Test]
+    public function cacheOfRequestWrapsRequest(): void
+    {
+        $cache = $this->getAction("!RestRequest { url: 'https://example.com', cache: { lifetime: 5, stale: 6 } }");
+
+        self::assertSame(Cache::class, $cache->getClass());
+        self::assertSame(RestRequest::class, $cache->getArgument('$value')->getClass());
+        self::assertArrayNotHasKey('$cache', $cache->getArgument('$value')->getArguments());
+    }
+
+    private function getButtonCache(string $value, int $lifetime = 5): Definition
+    {
+        return $this->getAction('!Cache { lifetime: ' . $lifetime . ', value: ' . $value . ' }');
+    }
+
+    private function getAction(string $action): Definition
+    {
+        return $this->processAction($action)
+            ->getDefinition('highlevel.my_extension.test')
+            ->getArgument('$value');
+    }
+
+    /**
+     * @return list<string> Class names
+     */
+    private function getDependencies(Definition $cache): array
+    {
+        return array_map(
+            static fn(Definition $dependency): string => (string)$dependency->getClass(),
+            $cache->getArgument('$dependencies')
+        );
+    }
+}

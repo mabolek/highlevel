@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:highlevel/Resources/Private/Language/locallang.xlf" date="2026-12-28T12:00:00Z" product-name="highlevel">
+        <body>
+            <trans-unit id="pagination.label">
+                <source>Pages</source>
+            </trans-unit>
+            <trans-unit id="pagination.previous">
+                <source>Previous</source>
+            </trans-unit>
+            <trans-unit id="pagination.next">
+                <source>Next</source>
+            </trans-unit>
+            <trans-unit id="detailPage">
+                <source>Single view page</source>
+            </trans-unit>
+            <trans-unit id="detailPage.description">
+                <source>A page with this same content element. Leave empty to show single items on this page.</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

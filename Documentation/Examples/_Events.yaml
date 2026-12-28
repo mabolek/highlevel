@@ -1,0 +1,30 @@
+contentElements:
+  events:
+    label: 'Events'
+    description: 'Upcoming events from the events service'
+    fields:
+      city:
+        label: 'City'
+        type: input
+        required: true
+      limit:
+        label: 'Number of Events'
+        type: number
+        default: 5
+    data: !RestRequest
+      url: 'https://api.example.com/events'
+      query:
+        city: !Input { name: city }
+        limit: !Input { name: limit }
+      responsePath: events
+      timeout: 5
+      cache: { lifetime: 900, stale: 86400 }
+    detail:
+      identifier: id
+      title: name
+      data: !RestRequest
+        url: 'https://api.example.com/events/{id}'
+        urlVariables:
+          id: !ItemId
+        timeout: 5
+        cache: { lifetime: 900, stale: 86400 }

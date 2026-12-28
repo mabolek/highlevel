@@ -1,0 +1,40 @@
+contentElements:
+  products:
+    label: 'Products'
+    icon: 'EXT:my_extension/Resources/Public/Icons/Products.svg'
+    fields:
+      category:
+        label: 'Category'
+        type: select
+        renderType: selectSingle
+        default: books
+        items:
+          - { label: 'Books', value: books }
+          - { label: 'Music', value: music }
+      inStock:
+        label: 'Only Products in Stock'
+        type: check
+        renderType: checkboxToggle
+    data: !RestRequest
+      url: 'https://shop.example.com/api/products/{category}'
+      urlVariables:
+        category: !Input { name: category }
+      query:
+        inStock: !Input { name: inStock }
+      headers:
+        Authorization: !StdWrap
+          noTrimWrap: '|Bearer ||'
+          value: !RestRequest
+            method: POST
+            url: 'https://shop.example.com/oauth/token'
+            json:
+              client_id: !Setting { extension: my_extension, name: clientId }
+              client_secret: !Setting { extension: my_extension, name: clientSecret }
+              grant_type: client_credentials
+            responsePath: access_token
+            cache: { lifetime: 3000 }
+      responsePath: data.products
+      cache: { lifetime: 600, stale: 86400 }
+    detail:
+      identifier: sku
+      title: name

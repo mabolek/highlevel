@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
+
+use Mabolek\Highlevel\DependencyInjection\InvokableSignature;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FileName;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\NotInvokable;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\WrongParameter;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\WrongReturnType;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Resource\File;
+use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
+
+final class InvokableSignatureTest extends UnitTestCase
+{
+    #[Test]
+    public function parameterTypesAreReturned(): void
+    {
+        self::assertSame(
+            ['string'],
+            InvokableSignature::parameters(UpperCase::class, InvokableSignature::FIELD_BUTTON, ['string'])
+        );
+        self::assertSame(
+            [File::class],
+            InvokableSignature::parameters(FileName::class, InvokableSignature::FIELD_BUTTON, ['string'])
+        );
+    }
+
+    public static function invalidClassDataProvider(): array
+    {
+        return [
+            'no __invoke()' => [NotInvokable::class, 1767267802],
+            'wrong return type' => [WrongReturnType::class, 1767267803],
+            'wrong parameter' => [WrongParameter::class, 1767267804],
+            'class for content elements' => [ElementData::class, 1767267803],
+        ];
+    }
+
+    /**
+     * @param class-string $class
+     */
+    #[Test]
+    #[DataProvider('invalidClassDataProvider')]
+    public function invalidClassThrowsException(string $class, int $expectedCode): void
+    {
+        $this->expectExceptionCode($expectedCode);
+
+        InvokableSignature::parameters($class, InvokableSignature::FIELD_BUTTON, ['string']);
+    }
+}

@@ -1,0 +1,30 @@
+fieldButtons:
+  generateNorwegianAltText:
+    field: sys_file_metadata.alternative
+    label: 'Generate Norwegian Text Alternative'
+    action: !Steps
+      - !FileContent
+      - !Base64Encode
+      - !RestRequest
+        method: POST
+        url: 'https://alttext.ai/api/v1/images'
+        headers:
+          X-API-Key: !Setting { extension: my_extension, name: apiKey }
+        json:
+          image:
+            raw: !Previous
+          overwrite: true
+        responsePath: alt_text
+
+      # The three steps above only run once per image in 30 days.
+      - !Cache { lifetime: 2592000 }
+
+      - !RestRequest
+        url: 'https://translate.example/v1/translate'
+        query:
+          target: nb
+          text: !Previous
+        responsePath: result
+
+      # Keep the current text if the service returns nothing.
+      - !StdWrap { ifEmpty: !FieldValue, crop: '125|…|1' }

@@ -1,0 +1,7 @@
+contentElements:
+  latestPages:
+    label: 'Latest Pages'
+    list: true
+    data: !Cache
+      lifetime: 300
+      value: !my:LatestPages { limit: 3 }

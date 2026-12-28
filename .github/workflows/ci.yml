@@ -1,0 +1,237 @@
+---
+# This GitHub Actions workflow uses the same development tools that are also installed locally
+# via Composer and calls them using the Composer scripts.
+name: CI with Composer scripts
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: '15 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  php-lint:
+    name: "PHP linter"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+      - name: "Install PHP"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "${{ matrix.php-version }}"
+          coverage: none
+          tools: composer:v2
+      - name: "Run PHP lint"
+        run: "composer ci:php:lint"
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version:
+          - 8.2
+          - 8.3
+          - 8.4
+          - 8.5
+  code-quality:
+    name: "Code quality checks"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+      - name: "Install PHP"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "${{ matrix.php-version }}"
+          coverage: none
+          tools: composer:v2
+      - name: "Show Composer version"
+        run: composer --version
+      - name: "Cache dependencies installed with composer"
+        uses: actions/cache@v6
+        with:
+          key: "php${{ matrix.php-version }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: ~/.cache/composer
+          restore-keys: "php${{ matrix.php-version }}-composer-\n"
+      - name: "Install Composer dependencies"
+        run: "composer install --no-progress"
+      - name: "Run command"
+        run: "composer ci:${{ matrix.command }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        command:
+          - "composer:normalize"
+          - "json:lint"
+          - "php:cs-fixer"
+          - "php:sniff"
+          - "php:stan"
+          - "yaml:lint"
+        # The lowest supported PHP version.
+        php-version:
+          - 8.2
+  unit-tests:
+    name: "Unit tests"
+    runs-on: ubuntu-latest
+    needs: php-lint
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+      - name: "Install PHP"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "${{ matrix.php-version }}"
+          coverage: none
+          tools: composer:v2
+      - name: "Show Composer version"
+        run: composer --version
+      - name: "Cache dependencies installed with composer"
+        uses: actions/cache@v6
+        with:
+          key: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: ~/.cache/composer
+          restore-keys: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: "Install TYPO3 Core"
+        env:
+          TYPO3: "${{ matrix.typo3-version }}"
+        run: |
+          composer require --no-ansi --no-interaction --no-progress --no-install --dev typo3/minimal:"$TYPO3"
+          composer show
+      - name: "Install lowest dependencies with composer"
+        if: "matrix.composer-dependencies == 'lowest'"
+        run: |
+          composer update --no-ansi --no-interaction --no-progress --with-dependencies --prefer-lowest
+          composer show
+      - name: "Install highest dependencies with composer"
+        if: "matrix.composer-dependencies == 'highest'"
+        run: |
+          composer update --no-ansi --no-interaction --no-progress --with-dependencies
+          composer show
+      - name: "Run unit tests"
+        run: "composer ci:tests:unit"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - typo3-version: ^14.0
+            php-version: 8.2
+            composer-dependencies: highest
+          - typo3-version: ^14.0
+            php-version: 8.2
+            composer-dependencies: lowest
+          - typo3-version: ^14.0
+            php-version: 8.3
+            composer-dependencies: highest
+          - typo3-version: ^14.0
+            php-version: 8.3
+            composer-dependencies: lowest
+          - typo3-version: ^14.0
+            php-version: 8.4
+            composer-dependencies: highest
+          - typo3-version: ^14.0
+            php-version: 8.4
+            composer-dependencies: lowest
+          - typo3-version: ^14.0
+            php-version: 8.5
+            composer-dependencies: highest
+          - typo3-version: ^14.0
+            php-version: 8.5
+            composer-dependencies: lowest
+  functional-tests:
+    name: "Functional tests"
+    runs-on: ubuntu-latest
+    needs: php-lint
+    services:
+      # Not started if "database-image" is empty, i.e. for SQLite.
+      database:
+        image: "${{ matrix.database-image }}"
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MYSQL_ROOT_PASSWORD: root
+          POSTGRES_PASSWORD: root
+          POSTGRES_USER: root
+        ports:
+          - 3306:3306
+          - 5432:5432
+        options: >-
+          --health-cmd "${{ matrix.database-health-command }}"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+      - name: "Install PHP"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "${{ matrix.php-version }}"
+          tools: composer:v2
+          extensions: mysqli, pdo_pgsql, pdo_sqlite
+          coverage: none
+      - name: "Show Composer version"
+        run: composer --version
+      - name: "Cache dependencies installed with composer"
+        uses: actions/cache@v6
+        with:
+          key: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: ~/.cache/composer
+          restore-keys: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: "Install TYPO3 Core"
+        env:
+          TYPO3: "${{ matrix.typo3-version }}"
+        run: |
+          composer require --no-ansi --no-interaction --no-progress --no-install --dev typo3/minimal:"$TYPO3"
+          composer show
+      - name: "Install lowest dependencies with composer"
+        if: "matrix.composer-dependencies == 'lowest'"
+        run: |
+          composer update --no-ansi --no-interaction --no-progress --with-dependencies --prefer-lowest
+          composer show
+      - name: "Install highest dependencies with composer"
+        if: "matrix.composer-dependencies == 'highest'"
+        run: |
+          composer update --no-ansi --no-interaction --no-progress --with-dependencies
+          composer show
+      - name: "Run functional tests"
+        env:
+          typo3DatabaseDriver: "${{ matrix.database-driver }}"
+          typo3DatabaseName: typo3
+          typo3DatabaseHost: 127.0.0.1
+          typo3DatabaseUsername: root
+          typo3DatabasePassword: root
+        run: "composer ci:tests:functional"
+    strategy:
+      fail-fast: false
+      matrix:
+        typo3-version:
+          - ^14.0
+        # The lowest and highest supported PHP versions.
+        php-version:
+          - 8.2
+          - 8.5
+        composer-dependencies:
+          - highest
+          - lowest
+        database-driver:
+          - pdo_sqlite
+        include:
+          - typo3-version: ^14.0
+            php-version: 8.5
+            composer-dependencies: highest
+            database-driver: mysqli
+            database-image: "mysql:8.4"
+            database-health-command: "mysqladmin ping -h 127.0.0.1"
+          - typo3-version: ^14.0
+            php-version: 8.5
+            composer-dependencies: highest
+            database-driver: mysqli
+            database-image: "mariadb:10.11"
+            database-health-command: "healthcheck.sh --connect --innodb_initialized"
+          - typo3-version: ^14.0
+            php-version: 8.5
+            composer-dependencies: highest
+            database-driver: pdo_pgsql
+            database-image: "postgres:16"
+            database-health-command: "pg_isready -h 127.0.0.1"

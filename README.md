@@ -1,0 +1,35 @@
+# Highlevel
+
+Build TYPO3 integrations from a single file. A PHP class with an attribute, or a few lines of YAML, adds a button to a backend field or a content element with data from a web service.
+
+```yaml
+# Configuration/Highlevel.yaml in your extension
+fieldButtons:
+  upperCase:
+    field: tt_content.header
+    label: 'Convert to Uppercase'
+    action: !StdWrap { value: !FieldValue, case: upper }
+```
+
+This is a prototype for TYPO3 v14.3.11 or later. The full documentation with examples is in the [Documentation](Documentation/Index.rst) folder.
+
+## Run the Tests
+
+```bash
+ddev start
+ddev composer install
+
+# All static checks
+ddev composer ci:static
+
+# Tests
+ddev composer ci:tests:unit
+ddev composer ci:tests:functional
+
+# Fix formatting automatically
+ddev composer fix:php
+```
+
+The functional tests use SQLite and need no database server. They never contact a real web service: all answers come from the `highlevel_test` fixture extension in `Tests/Functional/Fixtures/Extensions`.
+
+GitHub Actions runs the same commands for every pull request, with different versions of PHP, different databases, and both the highest and lowest versions of the dependencies.

@@ -8,12 +8,12 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * The identifier of the item a single view page shows.
  */
-#[YamlObject('ItemId')]
+#[YamlValue('ItemId')]
 final readonly class ItemId implements ValueProvider, CacheKeyPart
 {
     public function resolve(Context $context): string

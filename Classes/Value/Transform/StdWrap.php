@@ -7,7 +7,7 @@ namespace Mabolek\Highlevel\Value\Transform;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\TypoScript\TypoScriptService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
@@ -19,7 +19,7 @@ use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
  * their content, such as insertData and dataWrap: the content comes from editors and remote services, and
  * "{DB:be_users:1:password}" would be replaced with the actual database value.
  */
-#[YamlObject('StdWrap')]
+#[YamlValue('StdWrap')]
 final readonly class StdWrap implements ValueProvider
 {
     /**

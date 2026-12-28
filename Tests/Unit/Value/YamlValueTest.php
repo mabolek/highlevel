@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\Value;
 
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
-final class YamlObjectTest extends UnitTestCase
+final class YamlValueTest extends UnitTestCase
 {
     public static function validNameDataProvider(): array
     {
@@ -20,7 +20,7 @@ final class YamlObjectTest extends UnitTestCase
     #[DataProvider('validNameDataProvider')]
     public function validNameIsAccepted(string $name): void
     {
-        self::assertSame($name, (new YamlObject($name))->name);
+        self::assertSame($name, (new YamlValue($name))->name);
     }
 
     public static function invalidNameDataProvider(): array
@@ -34,6 +34,6 @@ final class YamlObjectTest extends UnitTestCase
     {
         $this->expectExceptionCode(1767267821);
 
-        new YamlObject($name);
+        new YamlValue($name);
     }
 }

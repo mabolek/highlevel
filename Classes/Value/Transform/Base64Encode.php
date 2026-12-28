@@ -7,12 +7,12 @@ namespace Mabolek\Highlevel\Value\Transform;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Wraps another value and encodes it.
  */
-#[YamlObject('Base64Encode')]
+#[YamlValue('Base64Encode')]
 final readonly class Base64Encode implements ValueProvider
 {
     public function __construct(

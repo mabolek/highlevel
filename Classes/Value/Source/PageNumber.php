@@ -8,12 +8,12 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * The current page of a list with pagination, for services that split the list themselves.
  */
-#[YamlObject('PageNumber')]
+#[YamlValue('PageNumber')]
 final readonly class PageNumber implements ValueProvider, CacheKeyPart
 {
     /**

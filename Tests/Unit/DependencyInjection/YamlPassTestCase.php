@@ -31,7 +31,7 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 abstract class YamlPassTestCase extends UnitTestCase
 {
-    private const OBJECTS = [
+    private const VALUES = [
         'Base64Encode' => Base64Encode::class,
         'Cache' => Cache::class,
         'FieldValue' => FieldValue::class,
@@ -61,8 +61,8 @@ abstract class YamlPassTestCase extends UnitTestCase
 
         $container = new ContainerBuilder();
 
-        foreach (self::OBJECTS as $name => $class) {
-            $container->register($class)->addTag(YamlPass::TAG, ['object' => $name]);
+        foreach (self::VALUES as $name => $class) {
+            $container->register($class)->addTag(YamlPass::TAG, ['name' => $name]);
         }
 
         try {

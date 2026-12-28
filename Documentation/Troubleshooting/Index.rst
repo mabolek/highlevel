@@ -17,7 +17,7 @@ Messages When Flushing the Cache
         -   Solution
     *   -   Unknown key "…"
         -   The top-level key is not a kind of :ref:`integration <integrations>`. The message lists all of them.
-    *   -   Unknown object "!…"
+    *   -   Unknown value "!…"
         -   The name is misspelled, or the extension that provides the value is not installed. The message lists all available names.
     *   -   … has no argument named "$…"
         -   The key below a tag is misspelled.
@@ -43,7 +43,7 @@ Messages When Flushing the Cache
         -   Write :yaml:`cache: { lifetime: 900 }`, not :yaml:`cache: 900`.
     *   -   … expects "table.field" targets
         -   Check the field names of the button, also in the extension settings.
-    *   -   Both … and … use #[YamlObject(…)]
+    *   -   Both … and … use #[YamlValue(…)]
         -   Two extensions use the same name. Rename one of them.
     *   -   no such table: cache_highlevel
         -   Run :bash:`ddev typo3 extension:setup`.

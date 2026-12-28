@@ -42,7 +42,7 @@ Errors are never cached. If the service says that something does not exist (stat
 Cache Something Else
 --------------------
 
-:yaml:`!Cache` does the same for any other value, for example a PHP class with :php:`#[YamlObject]`:
+:yaml:`!Cache` does the same for any other value, for example a PHP class with :php:`#[YamlValue]`:
 
 ..  code-block:: yaml
 

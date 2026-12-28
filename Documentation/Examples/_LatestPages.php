@@ -7,13 +7,13 @@ namespace MyVendor\MyExtension;
 use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
  * The newest pages, as an example of data that does not come from a REST service.
  */
-#[YamlObject('my:LatestPages')]
+#[YamlValue('my:LatestPages')]
 final readonly class LatestPages implements ValueProvider, CacheKeyPart
 {
     public function __construct(

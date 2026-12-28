@@ -13,13 +13,13 @@ namespace Mabolek\Highlevel\Value;
  * The other YAML keys are constructor arguments.
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
-final readonly class YamlObject
+final readonly class YamlValue
 {
     public function __construct(
         public string $name,
     ) {
         if (preg_match('/^[A-Za-z][\w.:-]*$/', $name) !== 1) {
-            throw new \InvalidArgumentException('"' . $name . '" is not a valid #[YamlObject] name.', 1767267821);
+            throw new \InvalidArgumentException('"' . $name . '" is not a valid #[YamlValue] name.', 1767267821);
         }
     }
 }

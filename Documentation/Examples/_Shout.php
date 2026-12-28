@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace MyVendor\MyExtension;
 
 use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 #[FieldButton('tt_content.subheader', label: 'Shout')]
-#[YamlObject('my:Shout')]
+#[YamlValue('my:Shout')]
 final readonly class Shout
 {
     public function __construct(

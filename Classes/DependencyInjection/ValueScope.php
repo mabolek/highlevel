@@ -11,7 +11,7 @@ final readonly class ValueScope
 {
     /**
      * @param list<string> $parameters What __invoke() of a class can ask for, such as FieldContext::class
-     * @param list<class-string> $unavailable Objects that make no sense here
+     * @param list<class-string> $unavailable Values that make no sense here
      * @param list<string> $inputFields Fields that "!Input" can read
      */
     public function __construct(

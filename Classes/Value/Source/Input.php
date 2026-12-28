@@ -8,12 +8,12 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * What the editor entered in a field of the content element.
  */
-#[YamlObject('Input')]
+#[YamlValue('Input')]
 final readonly class Input implements ValueProvider, CacheKeyPart
 {
     public function __construct(

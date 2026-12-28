@@ -144,17 +144,17 @@ final class YamlPassTest extends YamlPassTestCase
 
         return [
             'missing value for button' => ['~', '"value" must be'],
-            'unknown object' => ['!Unknown', 'Unknown object "!Unknown". Available: !Base64Encode'],
+            'unknown value' => ['!Unknown', 'Unknown value "!Unknown". Available: !Base64Encode'],
             'missing value' => ['!UpperCase', '"!UpperCase" needs a "value"'],
             'list instead of arguments' => ['!Base64Encode [ !FieldValue ]', 'needs named arguments'],
             'value for class without text parameter' => ['!FileName { value: a }', 'does not take a "value"'],
-            'object for content elements' => ['!Input { name: city }', 'cannot be used here'],
+            'value for content elements' => ['!Input { name: city }', 'cannot be used here'],
             'item ID in button' => ['!ItemId', 'cannot be used here'],
             'page number in button' => ['!PageNumber', 'cannot be used here'],
             'class for content elements' => ['!ElementData', 'cannot be used here'],
             'previous outside of steps' => ['!Base64Encode { value: !Previous }', 'only be used inside "!Steps"'],
             'empty steps' => ['!Steps []', 'needs a list'],
-            'step is not an object' => ['!Steps [ !FieldValue, a ]', 'Step 2 is not an object'],
+            'step is plain text' => ['!Steps [ !FieldValue, a ]', 'Step 2 is not a tag'],
             'step ignores result' => [
                 '!Steps [ !FieldValue, !FileContent ]',
                 'Step 2 (!FileContent) does not use the result of step 1',
@@ -173,7 +173,7 @@ final class YamlPassTest extends YamlPassTestCase
             ],
             'cache without value' => ['!Cache { lifetime: 5 }', '"!Cache" needs a "value"'],
             'cache without lifetime' => ['!Cache { value: !FieldValue }', 'needs a "lifetime"'],
-            'cache of plain text' => ['!Cache { value: a, lifetime: 5 }', 'must be an object'],
+            'cache of plain text' => ['!Cache { value: a, lifetime: 5 }', 'must be a tag'],
             'cache as first step' => ['!Steps [ !Cache { lifetime: 5 }, !Base64Encode ]', 'no steps before it'],
         ];
     }
@@ -224,7 +224,7 @@ final class YamlPassTest extends YamlPassTestCase
 
         return [
             'number only' => [$all, '10', '"pagination" needs options'],
-            'wrong object' => [$all, '{ itemsPerPage: !FieldValue }', 'must be a number or "!Input"'],
+            'wrong value' => [$all, '{ itemsPerPage: !FieldValue }', 'must be a number or "!Input"'],
             'offset without total' => [$split, '{ itemsPerPage: 5 }', 'needs "total" and "items"'],
             'total without offset' => [$all, '{ items: a, total: b }', '"total" is for services that split the list'],
         ];

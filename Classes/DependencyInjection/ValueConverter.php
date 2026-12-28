@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Yaml\Tag\TaggedValue;
 
 /**
- * Turns the tagged objects in YAML into service definitions: a tag names a #[YamlObject] class, the keys below it are
+ * Turns the values in YAML into service definitions: a tag names a #[YamlValue] class, the keys below it are
  * the constructor arguments. Arguments that are left out are autowired or use their default value. Inside !Steps, a
  * left-out "value" is the result of the previous step.
  */
@@ -26,7 +26,7 @@ final class ValueConverter
     private readonly CacheDefinitionFactory $cacheFactory;
 
     /**
-     * @param array<string, class-string> $classes #[YamlObject] name => class
+     * @param array<string, class-string> $classes #[YamlValue] name => class
      */
     public function __construct(
         private readonly array $classes,
@@ -40,17 +40,20 @@ final class ValueConverter
     public function convert(mixed $value, ValueScope $scope): Definition
     {
         if (!$value instanceof TaggedValue) {
-            throw new \InvalidArgumentException('"value" must be a class name or a tagged object.', 1767267836);
+            throw new \InvalidArgumentException(
+                '"value" must be a class name or a tag such as "!RestRequest".',
+                1767267836
+            );
         }
 
         return $this->convertAny($value, $scope, false);
     }
 
     /**
-     * Whether an object with one of the names is used anywhere in the value.
+     * Whether one of the names is used anywhere in the value.
      *
      * @param list<string> $names
-     * @param bool $orUnknown Also true for objects of other extensions, which can read the page number themselves
+     * @param bool $orUnknown Also true for values of other extensions, which can read the page number themselves
      */
     public function contains(mixed $value, array $names, bool $orUnknown): bool
     {
@@ -106,7 +109,7 @@ final class ValueConverter
     private function findClass(string $name): string
     {
         return $this->classes[$name] ?? throw new \InvalidArgumentException(
-            'Unknown object "!' . $name . '". Available: !' . implode(', !', array_keys($this->classes)) . '.',
+            'Unknown value "!' . $name . '". Available: !' . implode(', !', array_keys($this->classes)) . '.',
             1767267813
         );
     }
@@ -282,14 +285,17 @@ final class ValueConverter
     private function convertSteps(mixed $steps, ValueScope $scope): Definition
     {
         if (!is_array($steps) || $steps === [] || !array_is_list($steps)) {
-            throw new \InvalidArgumentException('"!Steps" needs a list of objects.', 1767267816);
+            throw new \InvalidArgumentException('"!Steps" needs a list of values.', 1767267816);
         }
 
         $definitions = [];
 
         foreach ($steps as $index => $step) {
             if (!$step instanceof TaggedValue) {
-                throw new \InvalidArgumentException('Step ' . ($index + 1) . ' is not an object.', 1767267817);
+                throw new \InvalidArgumentException(
+                    'Step ' . ($index + 1) . ' is not a tag such as "!StdWrap".',
+                    1767267817
+                );
             }
 
             // A cache of its own takes the place of all steps before it. If it has a result, they are never run.

@@ -6,12 +6,12 @@ namespace Mabolek\Highlevel\Value\Flow;
 
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Runs values from first to last. Each step can read the result of the one before it through Previous.
  */
-#[YamlObject('Steps')]
+#[YamlValue('Steps')]
 final readonly class Steps implements ValueProvider
 {
     /**

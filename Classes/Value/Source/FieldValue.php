@@ -8,9 +8,9 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
-#[YamlObject('FieldValue')]
+#[YamlValue('FieldValue')]
 final readonly class FieldValue implements ValueProvider, CacheKeyPart
 {
     public function resolve(Context $context): string

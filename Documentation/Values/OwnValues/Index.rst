@@ -6,7 +6,7 @@
 Your Own Values
 ===============
 
-With :php:`#[YamlObject]`, a PHP class becomes available in YAML, in your own and in all other extensions.
+With :php:`#[YamlValue]`, a PHP class becomes available in YAML, in your own and in all other extensions.
 
 An Invokable Class
 ------------------

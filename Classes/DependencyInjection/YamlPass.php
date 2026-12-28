@@ -17,7 +17,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class YamlPass implements CompilerPassInterface
 {
-    public const TAG = 'highlevel.yaml_object';
+    public const TAG = 'highlevel.yaml_value';
 
     /** @var array<string, Integration> */
     private readonly array $integrations;
@@ -91,7 +91,7 @@ final class YamlPass implements CompilerPassInterface
     }
 
     /**
-     * @return array<string, class-string> #[YamlObject] name => class
+     * @return array<string, class-string> #[YamlValue] name => class
      * @throws \LogicException
      */
     private function collectClasses(ContainerBuilder $container): array
@@ -100,11 +100,11 @@ final class YamlPass implements CompilerPassInterface
 
         foreach ($container->findTaggedServiceIds(self::TAG) as $id => $tags) {
             $class = $container->getDefinition($id)->getClass() ?? $id;
-            $name = $tags[0]['object'];
+            $name = $tags[0]['name'];
 
             if (isset($classes[$name])) {
                 throw new \LogicException(
-                    sprintf('Both %s and %s use #[YamlObject(\'%s\')].', $classes[$name], $class, $name),
+                    sprintf('Both %s and %s use #[YamlValue(\'%s\')].', $classes[$name], $class, $name),
                     1767267822
                 );
             }

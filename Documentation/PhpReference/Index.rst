@@ -37,7 +37,7 @@ Attributes
     *   -   ``#[ExtensionSetting]``
         -   Constructor parameter, or as ``field`` of a button
         -   Gets a :ref:`setting <settings>`. Arguments: ``extensionKey``, ``setting``
-    *   -   ``#[YamlObject]``
+    *   -   ``#[YamlValue]``
         -   Class
         -   Makes a class available in YAML. See :ref:`own-values`. Argument: ``name``
 
@@ -57,7 +57,7 @@ The namespaces follow the same groups as this documentation. All start with :php
     *   -   ``Integration\ContentElement``
         -   ``ItemContentElement``, ``ListContentElement``, ``SingleView``, ``Pagination``
     *   -   ``Value``
-        -   ``ValueProvider``, ``ValueResolver``, ``YamlObject``
+        -   ``ValueProvider``, ``ValueResolver``, ``YamlValue``
     *   -   ``Value\Source``, ``Value\Transform``, ``Value\Flow``
         -   The :ref:`values <values>` that come with Highlevel
     *   -   ``Context``

@@ -7,7 +7,7 @@ namespace Mabolek\Highlevel\Value;
 use Mabolek\Highlevel\Context\Context;
 
 /**
- * Lets a class with an __invoke() method be used like any other value. Created for #[YamlObject] classes.
+ * Lets a class with an __invoke() method be used like any other value. Created for #[YamlValue] classes.
  */
 final readonly class InvokableValue implements ValueProvider
 {

@@ -8,9 +8,9 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\FileResolver;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
-#[YamlObject('FileContent')]
+#[YamlValue('FileContent')]
 final readonly class FileContent implements ValueProvider, CacheKeyPart
 {
     public function __construct(

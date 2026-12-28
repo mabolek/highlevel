@@ -8,14 +8,14 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Cache\DataCache;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Remembers another value, so that the work behind it is skipped until the lifetime is over.
  *
  * As a step of its own in Steps, it remembers the result of all steps before it.
  */
-#[YamlObject('Cache')]
+#[YamlValue('Cache')]
 final readonly class Cache implements ValueProvider
 {
     /**

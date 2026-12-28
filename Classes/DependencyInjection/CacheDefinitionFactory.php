@@ -22,7 +22,7 @@ use TYPO3\CMS\Core\Resource\File;
  */
 final class CacheDefinitionFactory
 {
-    /** Objects whose result depends on their arguments only */
+    /** Values whose result depends on their arguments only */
     private const PURE = [Base64Encode::class, RestRequest::class, StdWrap::class];
 
     /**
@@ -32,7 +32,7 @@ final class CacheDefinitionFactory
     public function create(mixed $value, array $options): Definition
     {
         if (!$value instanceof Definition) {
-            throw new \InvalidArgumentException('The "value" of "!Cache" must be an object.', 1767267852);
+            throw new \InvalidArgumentException('The "value" of "!Cache" must be a tag, not plain text.', 1767267852);
         }
 
         $unknown = array_diff(array_keys($options), ['lifetime', 'stale']);
@@ -134,7 +134,7 @@ final class CacheDefinitionFactory
     }
 
     /**
-     * What an object reads itself, without its arguments
+     * What a value reads itself, without its arguments
      *
      * @return list<Definition>
      */

@@ -12,7 +12,7 @@ use TYPO3\CMS\Core\Resource\File;
  */
 final class InvokableSignature
 {
-    /** What values in #[YamlObject] can ask for. Which contexts exist depends on the integration. */
+    /** What #[YamlValue] classes can ask for. Which contexts exist depends on the integration. */
     public const VALUE = ['string', File::class, Context::class];
 
     /**

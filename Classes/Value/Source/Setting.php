@@ -8,9 +8,9 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Settings\ExtensionSettings;
 use Mabolek\Highlevel\Value\ValueProvider;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
-#[YamlObject('Setting')]
+#[YamlValue('Setting')]
 final readonly class Setting implements ValueProvider, CacheKeyPart
 {
     public function __construct(

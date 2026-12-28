@@ -8,7 +8,7 @@ use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Http\JsonClient;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
-use Mabolek\Highlevel\Value\YamlObject;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Sends a request and returns the JSON response, or the part of it at $responsePath. $url and any value in
@@ -16,7 +16,7 @@ use Mabolek\Highlevel\Value\YamlObject;
  *
  * In YAML, "cache" with "lifetime" and "stale" can be set as well. YamlPass then wraps the request in a Cache.
  */
-#[YamlObject('RestRequest')]
+#[YamlValue('RestRequest')]
 final readonly class RestRequest implements ValueProvider
 {
     /**

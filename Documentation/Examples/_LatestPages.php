@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace MyVendor\MyExtension;
 
-use Mabolek\Highlevel\Attribute\YamlObject;
 use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\YamlObject;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**

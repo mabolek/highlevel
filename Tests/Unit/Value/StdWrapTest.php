@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\Value;
 
-use Mabolek\Highlevel\Value\StdWrap;
+use Mabolek\Highlevel\Value\Transform\StdWrap;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;

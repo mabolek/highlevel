@@ -6,7 +6,7 @@
         <f:then>ERROR</f:then>
         <f:else>
             <f:for each="{items}" as="event">
-                <a class="item" href="{event._detailUri}">{event.name}</a>
+                <a class="item" href="{event._singleViewUri}">{event.name}</a>
             </f:for>
         </f:else>
     </f:if>

@@ -9,7 +9,7 @@ use TYPO3\CMS\Core\Utility\ArrayUtility;
 final readonly class JsonResult
 {
     public function __construct(
-        public array $data,
+        private array $data,
     ) {
     }
 
@@ -25,7 +25,7 @@ final readonly class JsonResult
      *
      * @throws \RuntimeException
      */
-    public function get(string $path): mixed
+    public function get(string $path = ''): mixed
     {
         if ($path === '') {
             return $this->data;

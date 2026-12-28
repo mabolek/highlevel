@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Mabolek\HighlevelTest;
 
-use Mabolek\Highlevel\Attribute\FieldButton;
-use Mabolek\Highlevel\Attribute\YamlObject;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
+use Mabolek\Highlevel\Value\YamlObject;
 
 #[FieldButton('tt_content.header', label: 'Shout')]
 #[YamlObject('test:Shout')]

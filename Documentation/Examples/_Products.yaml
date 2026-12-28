@@ -1,4 +1,4 @@
-contentElements:
+listContentElements:
   products:
     label: 'Products'
     icon: 'EXT:my_extension/Resources/Public/Icons/Products.svg'
@@ -15,7 +15,7 @@ contentElements:
         label: 'Only Products in Stock'
         type: check
         renderType: checkboxToggle
-    data: !RestRequest
+    value: !RestRequest
       url: 'https://shop.example.com/api/products/{category}'
       urlVariables:
         category: !Input { name: category }
@@ -35,6 +35,6 @@ contentElements:
             cache: { lifetime: 3000 }
       responsePath: data.products
       cache: { lifetime: 600, stale: 86400 }
-    detail:
+    singleView:
       identifier: sku
       title: name

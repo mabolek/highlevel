@@ -15,12 +15,14 @@ Messages When Flushing the Cache
 
     *   -   Message
         -   Solution
+    *   -   Unknown key "…"
+        -   The top-level key is not a kind of :ref:`integration <integrations>`. The message lists all of them.
     *   -   Unknown object "!…"
-        -   The name is misspelled, or the extension that provides the object is not installed. The message lists all available objects.
+        -   The name is misspelled, or the extension that provides the value is not installed. The message lists all available names.
     *   -   … has no argument named "$…"
-        -   The key below an object is misspelled.
+        -   The key below a tag is misspelled.
     *   -   Unknown named parameter $…
-        -   A key of the button or the content element itself is misspelled.
+        -   A key of the integration itself is misspelled, or it belongs to another kind. For example, ``pagination`` is only for lists.
     *   -   "!…" needs a "value"
         -   Outside of steps, there is no previous result. Add ``value``.
     *   -   "!…" cannot be used here
@@ -36,7 +38,7 @@ Messages When Flushing the Cache
     *   -   "!PageNumber" and "!PageOffset" load a part of the list …
         -   Tell Highlevel where the ``items`` and the ``total`` are in the response.
     *   -   With "total", the list never contains all items …
-        -   Add ``data`` to ``detail``, so that every item can be found.
+        -   Add ``value`` to ``singleView``, so that every item can be found.
     *   -   A cache needs a "lifetime" in seconds
         -   Write :yaml:`cache: { lifetime: 900 }`, not :yaml:`cache: 900`.
     *   -   … expects "table.field" targets
@@ -60,7 +62,7 @@ The Content Element Stays Empty
 
 *   Does the template use the right variable? Lists are in ``{items}``, single items in ``{item}``.
 *   Is ``{error}`` set? The reason is in the TYPO3 log.
-*   "The data must be a list. Is "responsePath" missing?" in the log means that the list is deeper in the response.
+*   "The value must be a list. Is "responsePath" missing?" in the log means that the list is deeper in the response.
 *   Does the service expect another method than GET?
 
 The Element Is Not Rendered at All

@@ -5,25 +5,27 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\DependencyInjection\YamlPass;
+use Mabolek\Highlevel\Integration\ContentElement\ContentElementIntegration;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\CustomValue;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FieldInformation;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FileName;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
-use Mabolek\Highlevel\Value\Base64Encode;
-use Mabolek\Highlevel\Value\Cache;
-use Mabolek\Highlevel\Value\FieldValue;
-use Mabolek\Highlevel\Value\FileContent;
-use Mabolek\Highlevel\Value\Input;
-use Mabolek\Highlevel\Value\ItemId;
-use Mabolek\Highlevel\Value\ItemsPerPage;
-use Mabolek\Highlevel\Value\PageNumber;
-use Mabolek\Highlevel\Value\PageOffset;
-use Mabolek\Highlevel\Value\Previous;
-use Mabolek\Highlevel\Value\RestRequest;
-use Mabolek\Highlevel\Value\Setting;
-use Mabolek\Highlevel\Value\StdWrap;
-use Mabolek\Highlevel\Value\Steps;
+use Mabolek\Highlevel\Value\Flow\Cache;
+use Mabolek\Highlevel\Value\Flow\Previous;
+use Mabolek\Highlevel\Value\Flow\Steps;
+use Mabolek\Highlevel\Value\Source\FieldValue;
+use Mabolek\Highlevel\Value\Source\FileContent;
+use Mabolek\Highlevel\Value\Source\Input;
+use Mabolek\Highlevel\Value\Source\ItemId;
+use Mabolek\Highlevel\Value\Source\ItemsPerPage;
+use Mabolek\Highlevel\Value\Source\PageNumber;
+use Mabolek\Highlevel\Value\Source\PageOffset;
+use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Source\Setting;
+use Mabolek\Highlevel\Value\Transform\Base64Encode;
+use Mabolek\Highlevel\Value\Transform\StdWrap;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -64,7 +66,10 @@ abstract class YamlPassTestCase extends UnitTestCase
         }
 
         try {
-            (new YamlPass(['my_extension' => $file]))->process($container);
+            (new YamlPass(
+                ['my_extension' => $file],
+                [new FieldButtonIntegration(), new ContentElementIntegration()]
+            ))->process($container);
         } finally {
             unlink($file);
         }
@@ -72,23 +77,23 @@ abstract class YamlPassTestCase extends UnitTestCase
         return $container;
     }
 
-    protected function processAction(string $action): ContainerBuilder
+    protected function processFieldButton(string $value): ContainerBuilder
     {
         return $this->process(
-            "fieldButtons:\n  test:\n    field: tt_content.header\n    label: 'Test'\n    action: " . $action
+            "fieldButtons:\n  test:\n    field: tt_content.header\n    label: 'Test'\n    value: " . $value
         );
     }
 
-    protected function processData(string $data): ContainerBuilder
+    protected function processContentElement(string $value): ContainerBuilder
     {
         return $this->process(<<<YAML
-            contentElements:
+            listContentElements:
               test:
                 label: 'Test'
                 fields:
                   city: { label: 'City', type: input }
                   limit: { label: 'Limit', type: number }
-                data: {$data}
+                value: {$value}
             YAML);
     }
 }

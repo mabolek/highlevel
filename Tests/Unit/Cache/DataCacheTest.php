@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\Cache;
 
 use Mabolek\Highlevel\Cache\DataCache;
-use Mabolek\Highlevel\Context\ElementContext;
+use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Http\HttpStatusException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -147,7 +147,7 @@ final class DataCacheTest extends UnitTestCase
     public function pageIsNotCachedLongerThanNewResult(): void
     {
         $lifetime = $this->getPageLifetime(
-            fn(ElementContext $context): mixed => $this->subject
+            fn(ContentElementContext $context): mixed => $this->subject
                 ->remember('key', 60, $this->create(...), context: $context)
         );
 
@@ -160,7 +160,7 @@ final class DataCacheTest extends UnitTestCase
         $this->store('fresh', freshFor: 20, usableFor: 100);
 
         $lifetime = $this->getPageLifetime(
-            fn(ElementContext $context): mixed => $this->subject
+            fn(ContentElementContext $context): mixed => $this->subject
                 ->remember('key', 3600, $this->create(...), context: $context)
         );
 
@@ -174,7 +174,7 @@ final class DataCacheTest extends UnitTestCase
         $this->store('old', freshFor: -1, usableFor: 86400);
 
         $lifetime = $this->getPageLifetime(
-            fn(ElementContext $context): mixed => $this->subject
+            fn(ContentElementContext $context): mixed => $this->subject
                 ->remember('key', 3600, $this->fail500(...), 86400, $context)
         );
 
@@ -208,7 +208,7 @@ final class DataCacheTest extends UnitTestCase
         $collector = new CacheDataCollector();
         $request = (new ServerRequest())->withAttribute('frontend.cache.collector', $collector);
 
-        $callback(new ElementContext('tt_content', [], $request, []));
+        $callback(new ContentElementContext('tt_content', [], $request, []));
 
         return $collector->resolveLifetime();
     }

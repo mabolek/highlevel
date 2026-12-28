@@ -13,9 +13,9 @@ final readonly class FieldContext extends Context
 {
     public function __construct(
         string $table,
-        public string $field,
-        public string $uid,
-        public string $value,
+        protected string $field,
+        protected string $uid,
+        protected string $value,
         array $record,
         ServerRequestInterface $request,
         mixed $previous = null,
@@ -26,5 +26,26 @@ final readonly class FieldContext extends Context
     public function withPrevious(mixed $previous): self
     {
         return new self(...[...get_object_vars($this), 'previous' => $previous]);
+    }
+
+    public function getField(): string
+    {
+        return $this->field;
+    }
+
+    /**
+     * @return string The ID of the record. Starts with "NEW" for new records.
+     */
+    public function getUid(): string
+    {
+        return $this->uid;
+    }
+
+    /**
+     * @return string The current value of the field, including changes that have not been saved
+     */
+    public function getValue(): string
+    {
+        return $this->value;
     }
 }

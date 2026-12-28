@@ -12,8 +12,6 @@ PHP Reference
 Attributes
 ----------
 
-All are in the namespace :php:`Mabolek\Highlevel\Attribute`.
-
 ..  list-table::
     :header-rows: 1
     :widths: 25 25 50
@@ -24,74 +22,105 @@ All are in the namespace :php:`Mabolek\Highlevel\Attribute`.
     *   -   ``#[FieldButton]``
         -   Class
         -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``
-    *   -   ``#[ContentElement]``
+    *   -   ``#[ItemContentElement]``
         -   Class
-        -   Creates a :ref:`content element <content-elements>`. Arguments: ``name``, ``label``, ``description``, ``icon``, ``group``, ``fields``, ``list``, ``detail``, ``pagination``, ``template``, ``cacheLifetime``
-    *   -   ``Detail``
-        -   In ``#[ContentElement]``
-        -   Creates :ref:`single view pages <single-view>`. Arguments: ``identifier``, ``title``, ``data``, ``template``
+        -   Creates an :ref:`item content element <item-content-elements>`. Arguments: ``name``, ``label``, ``description``, ``icon``, ``group``, ``fields``, ``template``, ``cacheLifetime``
+    *   -   ``#[ListContentElement]``
+        -   Class
+        -   Creates a :ref:`list content element <list-content-elements>`. Same arguments, and also ``singleView`` and ``pagination``
+    *   -   ``SingleView``
+        -   In ``#[ListContentElement]``
+        -   Creates :ref:`single view pages <single-view>`. Arguments: ``identifier``, ``title``, ``value``, ``template``
     *   -   ``Pagination``
-        -   In ``#[ContentElement]``
+        -   In ``#[ListContentElement]``
         -   Splits a list into :ref:`pages <pagination>`. Arguments: ``itemsPerPage``, ``items``, ``total``
     *   -   ``#[ExtensionSetting]``
         -   Constructor parameter, or as ``field`` of a button
         -   Gets a :ref:`setting <settings>`. Arguments: ``extensionKey``, ``setting``
     *   -   ``#[YamlObject]``
         -   Class
-        -   Makes a class available in YAML. See :ref:`own-objects`. Argument: ``name``
+        -   Makes a class available in YAML. See :ref:`own-values`. Argument: ``name``
+
+Namespaces
+----------
+
+The namespaces follow the same groups as this documentation. All start with :php:`Mabolek\Highlevel`:
+
+..  list-table::
+    :header-rows: 1
+    :widths: 40 60
+
+    *   -   Namespace
+        -   Content
+    *   -   ``Integration\FieldButton``
+        -   ``FieldButton``
+    *   -   ``Integration\ContentElement``
+        -   ``ItemContentElement``, ``ListContentElement``, ``SingleView``, ``Pagination``
+    *   -   ``Value``
+        -   ``ValueProvider``, ``ValueResolver``, ``YamlObject``
+    *   -   ``Value\Source``, ``Value\Transform``, ``Value\Flow``
+        -   The :ref:`values <values>` that come with Highlevel
+    *   -   ``Context``
+        -   ``Context``, ``FieldContext``, ``ContentElementContext``
+    *   -   ``Cache``
+        -   ``DataCache``, ``CacheKeyPart``
+    *   -   ``Http``
+        -   ``JsonClient``, ``JsonResult``, ``HttpStatusException``
+    *   -   ``Settings``
+        -   ``ExtensionSetting``
 
 ..  _contexts:
 
 Contexts
 --------
 
-A context tells your class where it is used. Both are in :php:`Mabolek\Highlevel\Context` and have these properties:
+A context tells your class where it is used. All contexts extend :php:`Context` and have these methods:
 
 ..  list-table::
     :header-rows: 1
     :widths: 25 75
 
-    *   -   Property
-        -   Content
-    *   -   ``$table``
+    *   -   Method
+        -   Returns
+    *   -   ``getTable()``
         -   The table of the record
-    *   -   ``$record``
+    *   -   ``getRecord()``
         -   The record from the database. Empty if it has not been saved.
-    *   -   ``$request``
+    *   -   ``getRequest()``
         -   The current request
-    *   -   ``$previous``
+    *   -   ``getPrevious()``
         -   The result of the previous step, or ``null``
 
-:php:`FieldContext` for buttons also has:
+:php:`FieldContext` for field buttons also has:
 
 ..  list-table::
     :header-rows: 1
     :widths: 25 75
 
-    *   -   Property
-        -   Content
-    *   -   ``$field``
+    *   -   Method
+        -   Returns
+    *   -   ``getField()``
         -   The name of the field
-    *   -   ``$uid``
+    *   -   ``getUid()``
         -   The UID of the record, or an identifier starting with ``NEW``
-    *   -   ``$value``
+    *   -   ``getValue()``
         -   The current value of the field
 
-:php:`ElementContext` for content elements also has:
+:php:`ContentElementContext` for content elements also has:
 
 ..  list-table::
     :header-rows: 1
     :widths: 25 75
 
-    *   -   Property
-        -   Content
-    *   -   ``$input``
+    *   -   Method
+        -   Returns
+    *   -   ``getInput()``
         -   What the editor entered, by field name
-    *   -   ``$itemId``
+    *   -   ``getItemId()``
         -   The identifier of the item on a single view page. It comes from the visitor.
-    *   -   ``$page``
+    *   -   ``getPageNumber()``
         -   The current page of a list with pagination, starting with 1
-    *   -   ``$itemsPerPage``
+    *   -   ``getItemsPerPage()``
         -   The number of items per page, or 0 without pagination
 
 JsonClient
@@ -122,7 +151,7 @@ The result is a :php:`JsonResult`:
 
     *   -   Use
         -   Description
-    *   -   ``$result->data``
+    *   -   ``$result->get()``
         -   The whole response as an array
     *   -   ``$result->get('data.events')``
         -   The value at a path. Throws an exception if there is nothing.

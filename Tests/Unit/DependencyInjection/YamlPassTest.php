@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
-use Mabolek\Highlevel\DependencyInjection\ContentElementPass;
-use Mabolek\Highlevel\DependencyInjection\FieldButtonPass;
+use Mabolek\Highlevel\Integration\ContentElement\ContentElementPass;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonPass;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonValue;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
-use Mabolek\Highlevel\Value\FieldValue;
+use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\InvokableValue;
-use Mabolek\Highlevel\Value\Previous;
-use Mabolek\Highlevel\Value\RestRequest;
-use Mabolek\Highlevel\Value\StdWrap;
-use Mabolek\Highlevel\Value\ValueAction;
+use Mabolek\Highlevel\Value\Source\FieldValue;
+use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Transform\StdWrap;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -23,9 +23,9 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function fieldButtonIsCreated(): void
     {
-        $definition = $this->processAction('!FieldValue')->getDefinition('highlevel.my_extension.test');
+        $definition = $this->processFieldButton('!FieldValue')->getDefinition('highlevel.my_extension.test');
 
-        self::assertSame(ValueAction::class, $definition->getClass());
+        self::assertSame(FieldButtonValue::class, $definition->getClass());
         self::assertSame(FieldValue::class, $definition->getArgument('$value')->getClass());
         self::assertSame(
             [['fields' => ['tt_content.header'], 'setting' => [], 'label' => 'Test', 'icon' => 'actions-bolt']],
@@ -41,16 +41,16 @@ final class YamlPassTest extends YamlPassTestCase
               test:
                 field: !Setting { extension: my_extension, name: fields }
                 label: 'Test'
-                action: !FieldValue
+                value: !FieldValue
             YAML)->getDefinition('highlevel.my_extension.test');
 
         self::assertSame(['my_extension', 'fields'], $definition->getTag(FieldButtonPass::TAG)[0]['setting']);
     }
 
     #[Test]
-    public function actionCanBeClassName(): void
+    public function valueCanBeClassName(): void
     {
-        $container = $this->processAction(UpperCase::class);
+        $container = $this->processFieldButton(UpperCase::class);
 
         self::assertSame(UpperCase::class, $container->getDefinition('highlevel.my_extension.test')->getClass());
     }
@@ -58,7 +58,7 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function argumentsBecomeConstructorArguments(): void
     {
-        $value = $this->getActionValue("!RestRequest { url: 'https://example.com', query: { q: !FieldValue } }");
+        $value = $this->getButtonValue("!RestRequest { url: 'https://example.com', query: { q: !FieldValue } }");
 
         self::assertSame(RestRequest::class, $value->getClass());
         self::assertSame('https://example.com', $value->getArgument('$url'));
@@ -68,7 +68,7 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function invokableClassGetsValueAndConstructorArguments(): void
     {
-        $value = $this->getActionValue("!UpperCase { value: !FieldValue, suffix: '!' }");
+        $value = $this->getButtonValue("!UpperCase { value: !FieldValue, suffix: '!' }");
 
         self::assertSame(InvokableValue::class, $value->getClass());
         self::assertSame(FieldValue::class, $value->getArgument('$value')->getClass());
@@ -79,7 +79,7 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function stepsUsePreviousResultAsDefaultValue(): void
     {
-        $steps = $this->getActionValue('!Steps [ !FieldValue, !Base64Encode, !UpperCase ]')->getArgument('$steps');
+        $steps = $this->getButtonValue('!Steps [ !FieldValue, !Base64Encode, !UpperCase ]')->getArgument('$steps');
 
         self::assertSame(Previous::class, $steps[1]->getArgument('$value')->getClass());
         self::assertSame(Previous::class, $steps[2]->getArgument('$value')->getClass());
@@ -88,7 +88,7 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function stdWrapFunctionsAreSeparatedFromValue(): void
     {
-        $value = $this->getActionValue('!StdWrap { value: !FieldValue, trim: true, case: upper }');
+        $value = $this->getButtonValue('!StdWrap { value: !FieldValue, trim: true, case: upper }');
 
         self::assertSame(StdWrap::class, $value->getClass());
         self::assertSame(['trim' => true, 'case' => 'upper'], $value->getArgument('$functions'));
@@ -98,51 +98,52 @@ final class YamlPassTest extends YamlPassTestCase
     public function contentElementIsCreated(): void
     {
         $container = $this->process(<<<'YAML'
-            contentElements:
+            listContentElements:
               events:
                 label: 'Events'
                 fields:
                   limit: { label: 'Limit', type: number }
-                data: !RestRequest { url: 'https://example.com', query: { offset: !PageOffset } }
+                value: !RestRequest { url: 'https://example.com', query: { offset: !PageOffset } }
                 pagination: { itemsPerPage: !Input { name: limit }, items: data, total: total }
-                detail:
+                singleView:
                   title: name
-                  data: !RestRequest { url: 'https://example.com/{id}', urlVariables: { id: !ItemId } }
+                  value: !RestRequest { url: 'https://example.com/{id}', urlVariables: { id: !ItemId } }
             YAML);
-        $tag = $container->getDefinition('highlevel.my_extension.element.events')->getTag(ContentElementPass::TAG)[0];
+        $id = 'highlevel.my_extension.contentElement.events';
+        $tag = $container->getDefinition($id)->getTag(ContentElementPass::TAG)[0];
 
         self::assertSame('my_extension', $tag['extension']);
         self::assertSame('Events', $tag['configuration']['template']);
         self::assertSame('limit', $tag['configuration']['pagination']['itemsPerPageField']);
-        self::assertSame('highlevel.my_extension.element.events.detail', $tag['configuration']['detail']['data']);
-        self::assertTrue($container->hasDefinition('highlevel.my_extension.element.events.detail'));
+        self::assertSame($id . '.singleView', $tag['configuration']['singleView']['value']);
+        self::assertTrue($container->hasDefinition($id . '.singleView'));
     }
 
     #[Test]
     public function paginationWithCustomObjectNeedsNoPageObject(): void
     {
         $container = $this->process(<<<'YAML'
-            contentElements:
+            listContentElements:
               all:
                 label: 'All'
-                data: !CustomValue
+                value: !CustomValue
                 pagination: { itemsPerPage: 5 }
               split:
                 label: 'Split'
-                data: !CustomValue
+                value: !CustomValue
                 pagination: { itemsPerPage: 5, items: items, total: total }
             YAML);
 
-        self::assertTrue($container->hasDefinition('highlevel.my_extension.element.all'));
-        self::assertTrue($container->hasDefinition('highlevel.my_extension.element.split'));
+        self::assertTrue($container->hasDefinition('highlevel.my_extension.contentElement.all'));
+        self::assertTrue($container->hasDefinition('highlevel.my_extension.contentElement.split'));
     }
 
-    public static function invalidActionDataProvider(): array
+    public static function invalidButtonValueDataProvider(): array
     {
         $request = "!RestRequest { url: 'https://example.com', %s }";
 
         return [
-            'missing action' => ['~', '"action" must be'],
+            'missing value for button' => ['~', '"value" must be'],
             'unknown object' => ['!Unknown', 'Unknown object "!Unknown". Available: !Base64Encode'],
             'missing value' => ['!UpperCase', '"!UpperCase" needs a "value"'],
             'list instead of arguments' => ['!Base64Encode [ !FieldValue ]', 'needs named arguments'],
@@ -178,21 +179,23 @@ final class YamlPassTest extends YamlPassTestCase
     }
 
     #[Test]
-    #[DataProvider('invalidActionDataProvider')]
-    public function invalidActionThrowsExceptionWithExplanation(string $action, string $expectedMessage): void
-    {
+    #[DataProvider('invalidButtonValueDataProvider')]
+    public function invalidButtonValueThrowsExceptionWithExplanation(
+        string $value,
+        string $expectedMessage
+    ): void {
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage($expectedMessage);
 
-        $this->processAction($action);
+        $this->processFieldButton($value);
     }
 
-    public static function invalidDataDataProvider(): array
+    public static function invalidContentElementValueDataProvider(): array
     {
         $request = "!RestRequest { url: 'https://example.com', query: { a: %s } }";
 
         return [
-            'missing data' => ['~', '"data" must be'],
+            'missing value' => ['~', '"value" must be'],
             'unknown input field' => [sprintf($request, '!Input { name: town }'), 'Available: city, limit'],
             'input without name' => [sprintf($request, '!Input'), 'needs the "name" of a field'],
             'item ID in list' => [sprintf($request, '!ItemId'), 'cannot be used here'],
@@ -203,13 +206,15 @@ final class YamlPassTest extends YamlPassTestCase
     }
 
     #[Test]
-    #[DataProvider('invalidDataDataProvider')]
-    public function invalidDataThrowsExceptionWithExplanation(string $data, string $expectedMessage): void
-    {
+    #[DataProvider('invalidContentElementValueDataProvider')]
+    public function invalidContentElementValueThrowsExceptionWithExplanation(
+        string $value,
+        string $expectedMessage
+    ): void {
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage($expectedMessage);
 
-        $this->processData($data);
+        $this->processContentElement($value);
     }
 
     public static function invalidPaginationDataProvider(): array
@@ -228,14 +233,14 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     #[DataProvider('invalidPaginationDataProvider')]
     public function invalidPaginationThrowsExceptionWithExplanation(
-        string $data,
+        string $value,
         string $pagination,
         string $expectedMessage
     ): void {
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage($expectedMessage);
 
-        $this->processData($data . "\n    pagination: " . $pagination);
+        $this->processContentElement($value . "\n    pagination: " . $pagination);
     }
 
     #[Test]
@@ -244,7 +249,31 @@ final class YamlPassTest extends YamlPassTestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Invalid field button "test"');
 
-        $this->process("fieldButtons:\n  test:\n    feild: pages.title\n    label: 'Test'\n    action: !FieldValue");
+        $this->process("fieldButtons:\n  test:\n    feild: pages.title\n    label: 'Test'\n    value: !FieldValue");
+    }
+
+    #[Test]
+    public function unknownTopLevelKeyIsExplained(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Available: fieldButtons, itemContentElements, listContentElements');
+
+        $this->process("contentElements:\n  test:\n    label: 'Test'");
+    }
+
+    #[Test]
+    public function paginationIsOnlyForLists(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Unknown named parameter $pagination');
+
+        $this->process(<<<'YAML'
+            itemContentElements:
+              test:
+                label: 'Test'
+                value: !CustomValue
+                pagination: { itemsPerPage: 5 }
+            YAML);
     }
 
     #[Test]
@@ -256,14 +285,14 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function stepsWithoutCacheAreNotWrapped(): void
     {
-        $steps = $this->getActionValue('!Steps [ !FieldValue, !Base64Encode, !Base64Encode ]');
+        $steps = $this->getButtonValue('!Steps [ !FieldValue, !Base64Encode, !Base64Encode ]');
 
         self::assertCount(3, $steps->getArgument('$steps'));
     }
 
-    private function getActionValue(string $action): Definition
+    private function getButtonValue(string $value): Definition
     {
-        return $this->getValue($this->processAction($action));
+        return $this->getValue($this->processFieldButton($value));
     }
 
     private function getValue(ContainerBuilder $container): Definition

@@ -20,7 +20,7 @@ final class JsonClientTest extends UnitTestCase
         $result = $this->createJsonClient(new Response(200, [], '{"a":1}'))
             ->get('https://api.example.com/events', ['city' => 'Accra & Tema'], ['X-API-Key' => 'secret']);
 
-        self::assertSame(['a' => 1], $result->data);
+        self::assertSame(['a' => 1], $result->get());
         self::assertSame('GET', $this->getSentRequest()->getMethod());
         self::assertSame('city=Accra%20%26%20Tema', $this->getSentRequest()->getUri()->getQuery());
         self::assertSame('secret', $this->getSentRequest()->getHeaderLine('X-API-Key'));

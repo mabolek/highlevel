@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\MyExtension;
 
-use Mabolek\Highlevel\Attribute\FieldButton;
-use Mabolek\Highlevel\Attribute\YamlObject;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
+use Mabolek\Highlevel\Value\YamlObject;
 
 #[FieldButton('tt_content.subheader', label: 'Shout')]
 #[YamlObject('my:Shout')]

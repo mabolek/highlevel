@@ -7,7 +7,7 @@ namespace Mabolek\Highlevel\Value;
 use Mabolek\Highlevel\Context\Context;
 
 /**
- * A value that is only known when the button is clicked.
+ * A value that is only known when it is used, such as when a button is clicked or a page is rendered.
  */
 interface ValueProvider
 {

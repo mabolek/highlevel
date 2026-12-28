@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace MyVendor\MyExtension;
 
-use Mabolek\Highlevel\Attribute\ExtensionSetting;
-use Mabolek\Highlevel\Attribute\FieldButton;
 use Mabolek\Highlevel\Http\JsonClient;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
+use Mabolek\Highlevel\Settings\ExtensionSetting;
 use TYPO3\CMS\Core\Resource\File;
 
 #[FieldButton(

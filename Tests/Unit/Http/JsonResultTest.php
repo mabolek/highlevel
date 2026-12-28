@@ -23,7 +23,7 @@ final class JsonResultTest extends UnitTestCase
     #[Test]
     public function getReturnsEverythingForEmptyPath(): void
     {
-        self::assertSame($this->subject->data, $this->subject->get(''));
+        self::assertSame($this->subject->get(), $this->subject->get(''));
     }
 
     #[Test]

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace MyVendor\MyExtension;
 
-use Mabolek\Highlevel\Attribute\ContentElement;
 use Mabolek\Highlevel\Cache\DataCache;
-use Mabolek\Highlevel\Context\ElementContext;
+use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Http\JsonClient;
+use Mabolek\Highlevel\Integration\ContentElement\ItemContentElement;
 
-#[ContentElement(
+#[ItemContentElement(
     'weather',
     label: 'Weather',
     description: 'The current weather in a city',
@@ -25,14 +25,14 @@ final readonly class Weather
         private DataCache $cache,
     ) {}
 
-    public function __invoke(ElementContext $context): array
+    public function __invoke(ContentElementContext $context): array
     {
-        $city = $context->input['city'];
+        $city = $context->getInput()['city'];
 
         return $this->cache->remember(
             'weather-' . $city,
             600,
-            fn(): array => $this->http->get('https://api.example.com/weather', ['city' => $city], timeout: 5)->data,
+            fn(): array => $this->http->get('https://api.example.com/weather', ['city' => $city], timeout: 5)->get(),
             stale: 7200,
             context: $context,
         );

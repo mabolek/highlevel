@@ -62,9 +62,9 @@ Events With Single View Pages
     :language: html
     :caption: EXT:my_extension/Resources/Private/ContentElements/Events.fluid.html
 
-..  literalinclude:: /Examples/_EventsDetail.fluid.html
+..  literalinclude:: /Examples/_EventsSingleView.fluid.html
     :language: html
-    :caption: EXT:my_extension/Resources/Private/ContentElements/EventsDetail.fluid.html
+    :caption: EXT:my_extension/Resources/Private/ContentElements/EventsSingleView.fluid.html
 
 News With Pagination
 --------------------
@@ -97,7 +97,7 @@ and has its own cache, so it is only sent when the token is about to expire:
 
 *   :typoscript:`noTrimWrap` keeps the space after "Bearer".
 *   The ``lifetime`` of the token should be a bit shorter than the time for which the service accepts it.
-*   There is no ``detail.data``, so the single view takes the product from the list.
+*   There is no ``singleView.value``, so the single view takes the product from the list.
 
 ..  note::
     This example sends the client data as JSON. Some services only accept form data. In that case, get the token in a PHP
@@ -116,7 +116,7 @@ The Weather as a PHP Class
 Data From the Database
 ----------------------
 
-Data does not have to come from a service. This object returns the newest pages:
+Data does not have to come from a service. This value returns the newest pages:
 
 ..  literalinclude:: /Examples/_LatestPages.php
     :language: php

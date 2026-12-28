@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\Value;
 
-use Mabolek\Highlevel\Value\Input;
-use Mabolek\Highlevel\Value\ItemId;
-use Mabolek\Highlevel\Value\ItemsPerPage;
-use Mabolek\Highlevel\Value\PageNumber;
-use Mabolek\Highlevel\Value\PageOffset;
+use Mabolek\Highlevel\Value\Source\Input;
+use Mabolek\Highlevel\Value\Source\ItemId;
+use Mabolek\Highlevel\Value\Source\ItemsPerPage;
+use Mabolek\Highlevel\Value\Source\PageNumber;
+use Mabolek\Highlevel\Value\Source\PageOffset;
 use Mabolek\Highlevel\Value\ValueProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

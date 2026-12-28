@@ -22,7 +22,7 @@ Your First Button
           tidyUp:
             field: tt_content.header
             label: 'Tidy Up'
-            action: !StdWrap { value: !FieldValue, trim: true, stripHtml: true }
+            value: !StdWrap { value: !FieldValue, trim: true, stripHtml: true }
 
 
 2.  Flush the caches
@@ -47,12 +47,12 @@ Your First Content Element
     ..  code-block:: yaml
         :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-        contentElements:
+        itemContentElements:
           weather:
             label: 'Weather'
             fields:
               city: { label: 'City', type: input, required: true }
-            data: !RestRequest
+            value: !RestRequest
               url: 'https://api.example.com/weather'
               query:
                 city: !Input { name: city }

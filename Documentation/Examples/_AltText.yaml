@@ -5,7 +5,7 @@ fieldButtons:
       - sys_file_reference.alternative
     label: 'Generate Text Alternative'
     icon: 'EXT:my_extension/Resources/Public/Icons/AltText.svg'
-    action: !Steps
+    value: !Steps
       - !FileContent
       - !Base64Encode
       - !RestRequest

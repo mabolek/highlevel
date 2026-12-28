@@ -3,17 +3,17 @@ fieldButtons:
     field: tt_content.header
     label: 'Steps'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
-    action: !Steps
+    value: !Steps
       - !StdWrap { trim: true, stripHtml: true }
       - !test:Shout { suffix: '!!' }
   fromSetting:
     field: !Setting { extension: highlevel_test, name: fields }
     label: 'From Setting'
-    action: !StdWrap { value: !FieldValue, wrap: '[|]' }
+    value: !StdWrap { value: !FieldValue, wrap: '[|]' }
   describe:
     field: [sys_file_metadata.alternative, sys_file_reference.alternative]
     label: 'Describe'
-    action: !Steps
+    value: !Steps
       - !FileContent
       - !Base64Encode
       - !RestRequest
@@ -28,20 +28,21 @@ fieldButtons:
       - !Cache { lifetime: 3600 }
       - !StdWrap { crop: '100|…|1' }
 
-contentElements:
+listContentElements:
   events:
     label: 'Events'
+    icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
     fields:
       city: { label: 'City', type: input }
-    data: !RestRequest
+    value: !RestRequest
       url: 'https://service.example.com/events'
       query:
         city: !Input { name: city }
       responsePath: events
       cache: { lifetime: 900, stale: 86400 }
-    detail:
+    singleView:
       title: name
-      data: !RestRequest
+      value: !RestRequest
         url: 'https://service.example.com/events/{id}'
         urlVariables: { id: !ItemId }
         cache: { lifetime: 900, stale: 86400 }
@@ -50,20 +51,19 @@ contentElements:
     label: 'Concerts'
     fields:
       city: { label: 'City', type: input }
-    data: !RestRequest
+    value: !RestRequest
       url: 'https://service.example.com/concerts'
       query:
         city: !Input { name: city }
       responsePath: events
       cache: { lifetime: 900 }
-    list: true
     template: Events
 
   # No request for single items, and nothing is cached except for the page
   simple:
     label: 'Simple'
-    data: !RestRequest { url: 'https://service.example.com/simple' }
-    detail:
+    value: !RestRequest { url: 'https://service.example.com/simple' }
+    singleView:
       identifier: sku
     template: Events
     cacheLifetime: 600
@@ -72,13 +72,13 @@ contentElements:
     label: 'News'
     fields:
       perPage: { label: 'Items per Page', type: number, default: 2 }
-    data: !RestRequest { url: 'https://service.example.com/news', cache: { lifetime: 900 } }
+    value: !RestRequest { url: 'https://service.example.com/news', cache: { lifetime: 900 } }
     pagination:
       itemsPerPage: !Input { name: perPage }
 
   splitNews:
     label: 'Split News'
-    data: !RestRequest
+    value: !RestRequest
       url: 'https://service.example.com/split'
       query: { offset: !PageOffset, limit: !ItemsPerPage }
       cache: { lifetime: 900 }

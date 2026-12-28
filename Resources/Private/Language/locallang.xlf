@@ -11,10 +11,10 @@
             <trans-unit id="pagination.next">
                 <source>Next</source>
             </trans-unit>
-            <trans-unit id="detailPage">
+            <trans-unit id="singleViewPage">
                 <source>Single view page</source>
             </trans-unit>
-            <trans-unit id="detailPage.description">
+            <trans-unit id="singleViewPage.description">
                 <source>A page with this same content element. Leave empty to show single items on this page.</source>
             </trans-unit>
         </body>

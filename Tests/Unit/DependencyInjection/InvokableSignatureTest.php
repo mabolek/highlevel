@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\DependencyInjection\InvokableSignature;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FileName;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\NotInvokable;
@@ -23,11 +24,11 @@ final class InvokableSignatureTest extends UnitTestCase
     {
         self::assertSame(
             ['string'],
-            InvokableSignature::parameters(UpperCase::class, InvokableSignature::FIELD_BUTTON, ['string'])
+            InvokableSignature::parameters(UpperCase::class, FieldButtonIntegration::PARAMETERS, ['string'])
         );
         self::assertSame(
             [File::class],
-            InvokableSignature::parameters(FileName::class, InvokableSignature::FIELD_BUTTON, ['string'])
+            InvokableSignature::parameters(FileName::class, FieldButtonIntegration::PARAMETERS, ['string'])
         );
     }
 
@@ -50,6 +51,6 @@ final class InvokableSignatureTest extends UnitTestCase
     {
         $this->expectExceptionCode($expectedCode);
 
-        InvokableSignature::parameters($class, InvokableSignature::FIELD_BUTTON, ['string']);
+        InvokableSignature::parameters($class, FieldButtonIntegration::PARAMETERS, ['string']);
     }
 }

@@ -1,4 +1,4 @@
-contentElements:
+listContentElements:
   news:
     label: 'News'
     fields:
@@ -6,11 +6,11 @@ contentElements:
         label: 'News Items per Page'
         type: number
         default: 5
-    data: !RestRequest
+    value: !RestRequest
       url: 'https://news.example.com/news'
       timeout: 5
       cache: { lifetime: 900, stale: 86400 }
     pagination:
       itemsPerPage: !Input { name: itemsPerPage }
-    detail:
+    singleView:
       title: title

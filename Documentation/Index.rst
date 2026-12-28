@@ -29,29 +29,55 @@ class, and Highlevel takes care of TCA, icons, Ajax routes, JavaScript, TypoScri
 ..  note::
     This documentation describes a prototype for TYPO3 v14.3. Details can still change.
 
-It creates two things:
+Highlevel has two building blocks:
 
-:ref:`Field buttons <field-buttons>`
-    A button next to a field in a backend form, for example to generate a text alternative for an image.
+:ref:`Integrations <integrations>`
+    *Where* something appears in TYPO3: a :ref:`button next to a backend field <field-buttons>`, or a content element that
+    shows :ref:`one item <item-content-elements>` or :ref:`a list <list-content-elements>`.
 
-:ref:`Content elements <content-elements>`
-    A content element that gets data from somewhere else, such as a REST service, and renders it with a Fluid
-    template. It can show a single item or a list with single view pages.
+:ref:`Values <values>`
+    *What* appears there: the response of a REST service, an extension setting, or the content of a file, formatted,
+    combined, and cached as you need it. Most values work in all integrations.
 
 ..  toctree::
+    :caption: Getting Started
     :hidden:
     :titlesonly:
 
     Introduction/Index
     Installation/Index
     QuickStart/Index
-    FieldButtons/Index
-    ContentElements/Index
-    Steps/Index
-    Caching/Index
+
+..  toctree::
+    :caption: Integrations
+    :hidden:
+    :titlesonly:
+
+    Overview <Integrations/Index>
+    Integrations/FieldButtons/Index
+    Integrations/ContentElements/Index
+    Integrations/ItemContentElements/Index
+    Integrations/ListContentElements/Index
+
+..  toctree::
+    :caption: Values
+    :hidden:
+    :titlesonly:
+
+    Overview <Values/Index>
+    Values/Sources/Index
+    Values/Transforming/Index
+    Values/Steps/Index
+    Values/Caching/Index
+    Values/OwnValues/Index
+
+..  toctree::
+    :caption: Reference and Help
+    :hidden:
+    :titlesonly:
+
     YamlReference/Index
     PhpReference/Index
-    OwnObjects/Index
     Examples/Index
     Security/Index
     Troubleshooting/Index

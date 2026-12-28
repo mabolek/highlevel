@@ -92,6 +92,6 @@ final readonly class DataCache
 
     private function limitPageCache(?Context $context, int $lifetime): void
     {
-        $context?->request->getAttribute('frontend.cache.collector')?->restrictMaximumLifetime($lifetime);
+        $context?->getRequest()->getAttribute('frontend.cache.collector')?->restrictMaximumLifetime($lifetime);
     }
 }

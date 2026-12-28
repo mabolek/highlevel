@@ -6,9 +6,9 @@ namespace Mabolek\Highlevel\Tests\Unit\Value;
 
 use GuzzleHttp\Psr7\Response;
 use Mabolek\Highlevel\Tests\Unit\Http\JsonClientTestTrait;
-use Mabolek\Highlevel\Value\Input;
-use Mabolek\Highlevel\Value\ItemId;
-use Mabolek\Highlevel\Value\RestRequest;
+use Mabolek\Highlevel\Value\Source\Input;
+use Mabolek\Highlevel\Value\Source\ItemId;
+use Mabolek\Highlevel\Value\Source\RestRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;

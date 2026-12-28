@@ -10,6 +10,6 @@ final readonly class FieldInformation
 {
     public function __invoke(FieldContext $context): string
     {
-        return $context->field;
+        return $context->getField();
     }
 }

@@ -11,6 +11,6 @@ final readonly class CustomValue implements ValueProvider
 {
     public function resolve(Context $context): string
     {
-        return $context->table;
+        return $context->getTable();
     }
 }

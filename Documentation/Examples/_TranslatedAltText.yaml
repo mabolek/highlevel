@@ -2,7 +2,7 @@ fieldButtons:
   generateNorwegianAltText:
     field: sys_file_metadata.alternative
     label: 'Generate Norwegian Text Alternative'
-    action: !Steps
+    value: !Steps
       - !FileContent
       - !Base64Encode
       - !RestRequest

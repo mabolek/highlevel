@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\Cache\WholeContext;
-use Mabolek\Highlevel\Value\Cache;
-use Mabolek\Highlevel\Value\FieldValue;
-use Mabolek\Highlevel\Value\FileContent;
-use Mabolek\Highlevel\Value\Input;
-use Mabolek\Highlevel\Value\ItemId;
-use Mabolek\Highlevel\Value\PageOffset;
-use Mabolek\Highlevel\Value\Previous;
-use Mabolek\Highlevel\Value\RestRequest;
-use Mabolek\Highlevel\Value\Setting;
-use Mabolek\Highlevel\Value\Steps;
+use Mabolek\Highlevel\Value\Flow\Cache;
+use Mabolek\Highlevel\Value\Flow\Previous;
+use Mabolek\Highlevel\Value\Flow\Steps;
+use Mabolek\Highlevel\Value\Source\FieldValue;
+use Mabolek\Highlevel\Value\Source\FileContent;
+use Mabolek\Highlevel\Value\Source\Input;
+use Mabolek\Highlevel\Value\Source\ItemId;
+use Mabolek\Highlevel\Value\Source\PageOffset;
+use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Source\Setting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DependencyInjection\Definition;
@@ -91,9 +91,9 @@ final class YamlPassCacheTest extends YamlPassTestCase
 
     #[Test]
     #[DataProvider('elementDependenciesDataProvider')]
-    public function cacheOfContentElementKnowsWhatTheDataReads(string $data, array $expected): void
+    public function cacheOfContentElementKnowsWhatTheDataReads(string $value, array $expected): void
     {
-        $definition = $this->processData($data)->getDefinition('highlevel.my_extension.element.test');
+        $definition = $this->processContentElement($value)->getDefinition('highlevel.my_extension.contentElement.test');
 
         self::assertSame(Cache::class, $definition->getClass());
         self::assertSame($expected, $this->getDependencies($definition));
@@ -103,13 +103,13 @@ final class YamlPassCacheTest extends YamlPassTestCase
     public function cacheKnowsPageAndItem(): void
     {
         $container = $this->process(<<<'YAML'
-            contentElements:
+            listContentElements:
               test:
                 label: 'Test'
-                data: !RestRequest { url: 'https://example.com', query: { a: !PageOffset }, cache: { lifetime: 5 } }
+                value: !RestRequest { url: 'https://example.com', query: { a: !PageOffset }, cache: { lifetime: 5 } }
                 pagination: { items: data, total: total }
-                detail:
-                  data: !RestRequest
+                singleView:
+                  value: !RestRequest
                     url: 'https://example.com/{id}'
                     urlVariables: { id: !ItemId }
                     cache: { lifetime: 5 }
@@ -117,11 +117,11 @@ final class YamlPassCacheTest extends YamlPassTestCase
 
         self::assertSame(
             [PageOffset::class],
-            $this->getDependencies($container->getDefinition('highlevel.my_extension.element.test'))
+            $this->getDependencies($container->getDefinition('highlevel.my_extension.contentElement.test'))
         );
         self::assertSame(
             [ItemId::class],
-            $this->getDependencies($container->getDefinition('highlevel.my_extension.element.test.detail'))
+            $this->getDependencies($container->getDefinition('highlevel.my_extension.contentElement.test.singleView'))
         );
     }
 
@@ -182,9 +182,9 @@ final class YamlPassCacheTest extends YamlPassTestCase
         return $this->getAction('!Cache { lifetime: ' . $lifetime . ', value: ' . $value . ' }');
     }
 
-    private function getAction(string $action): Definition
+    private function getAction(string $value): Definition
     {
-        return $this->processAction($action)
+        return $this->processFieldButton($value)
             ->getDefinition('highlevel.my_extension.test')
             ->getArgument('$value');
     }

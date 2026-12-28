@@ -1,4 +1,4 @@
-contentElements:
+listContentElements:
   events:
     label: 'Events'
     description: 'Upcoming events from the events service'
@@ -11,7 +11,7 @@ contentElements:
         label: 'Number of Events'
         type: number
         default: 5
-    data: !RestRequest
+    value: !RestRequest
       url: 'https://api.example.com/events'
       query:
         city: !Input { name: city }
@@ -19,10 +19,10 @@ contentElements:
       responsePath: events
       timeout: 5
       cache: { lifetime: 900, stale: 86400 }
-    detail:
+    singleView:
       identifier: id
       title: name
-      data: !RestRequest
+      value: !RestRequest
         url: 'https://api.example.com/events/{id}'
         urlVariables:
           id: !ItemId

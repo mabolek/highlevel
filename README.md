@@ -8,7 +8,7 @@ fieldButtons:
   upperCase:
     field: tt_content.header
     label: 'Convert to Uppercase'
-    action: !StdWrap { value: !FieldValue, case: upper }
+    value: !StdWrap { value: !FieldValue, case: upper }
 ```
 
 This is a prototype for TYPO3 v14.3.11 or later. The full documentation with examples is in the [Documentation](Documentation/Index.rst) folder.

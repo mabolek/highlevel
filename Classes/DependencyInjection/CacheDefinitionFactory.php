@@ -6,16 +6,14 @@ namespace Mabolek\Highlevel\DependencyInjection;
 
 use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Cache\WholeContext;
-use Mabolek\Highlevel\Context\ElementContext;
-use Mabolek\Highlevel\Context\FieldContext;
-use Mabolek\Highlevel\Value\Base64Encode;
-use Mabolek\Highlevel\Value\Cache;
-use Mabolek\Highlevel\Value\FileContent;
+use Mabolek\Highlevel\Value\Flow\Cache;
+use Mabolek\Highlevel\Value\Flow\Previous;
+use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\InvokableValue;
-use Mabolek\Highlevel\Value\Previous;
-use Mabolek\Highlevel\Value\RestRequest;
-use Mabolek\Highlevel\Value\StdWrap;
-use Mabolek\Highlevel\Value\Steps;
+use Mabolek\Highlevel\Value\Source\FileContent;
+use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Transform\Base64Encode;
+use Mabolek\Highlevel\Value\Transform\StdWrap;
 use Symfony\Component\DependencyInjection\Definition;
 use TYPO3\CMS\Core\Resource\File;
 
@@ -128,7 +126,7 @@ final class CacheDefinitionFactory
             $dependencies[] = DefinitionFactory::create(FileContent::class);
         }
 
-        if (array_intersect([FieldContext::class, ElementContext::class], $arguments['$parameters']) !== []) {
+        if (InvokableSignature::usesContext($arguments['$parameters'])) {
             $dependencies[] = DefinitionFactory::create(WholeContext::class);
         }
 

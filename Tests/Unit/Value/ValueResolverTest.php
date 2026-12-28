@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\Value;
 
-use Mabolek\Highlevel\Value\FieldValue;
-use Mabolek\Highlevel\Value\Input;
+use Mabolek\Highlevel\Value\Source\FieldValue;
+use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\ValueResolver;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\Value;
 
-use Mabolek\Highlevel\Value\Base64Encode;
-use Mabolek\Highlevel\Value\FieldValue;
-use Mabolek\Highlevel\Value\Previous;
-use Mabolek\Highlevel\Value\Steps;
+use Mabolek\Highlevel\Value\Flow\Previous;
+use Mabolek\Highlevel\Value\Flow\Steps;
+use Mabolek\Highlevel\Value\Source\FieldValue;
+use Mabolek\Highlevel\Value\Transform\Base64Encode;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 

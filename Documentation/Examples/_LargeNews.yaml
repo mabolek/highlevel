@@ -1,7 +1,7 @@
-contentElements:
+listContentElements:
   news:
     label: 'News'
-    data: !RestRequest
+    value: !RestRequest
       url: 'https://news.example.com/news'
       query:
         offset: !PageOffset
@@ -12,9 +12,9 @@ contentElements:
       itemsPerPage: 5
       items: data
       total: meta.total
-    detail:
+    singleView:
       title: title
-      data: !RestRequest
+      value: !RestRequest
         url: 'https://news.example.com/news/{id}'
         urlVariables:
           id: !ItemId

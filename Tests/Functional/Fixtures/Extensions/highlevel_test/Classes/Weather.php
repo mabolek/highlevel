@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Mabolek\HighlevelTest;
 
-use Mabolek\Highlevel\Attribute\ContentElement;
 use Mabolek\Highlevel\Cache\DataCache;
-use Mabolek\Highlevel\Context\ElementContext;
+use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Http\JsonClient;
+use Mabolek\Highlevel\Integration\ContentElement\ItemContentElement;
 
-#[ContentElement('weather', label: 'Weather', fields: ['city' => ['label' => 'City', 'type' => 'input']])]
+#[ItemContentElement('weather', label: 'Weather', fields: ['city' => ['label' => 'City', 'type' => 'input']])]
 final readonly class Weather
 {
     public function __construct(
@@ -18,14 +18,14 @@ final readonly class Weather
     ) {
     }
 
-    public function __invoke(ElementContext $context): array
+    public function __invoke(ContentElementContext $context): array
     {
-        $city = $context->input['city'];
+        $city = $context->getInput()['city'];
 
         return $this->cache->remember(
             'highlevel-test-weather-' . $city,
             300,
-            fn(): array => $this->http->get('https://service.example.com/weather', ['city' => $city])->data,
+            fn(): array => $this->http->get('https://service.example.com/weather', ['city' => $city])->get(),
             context: $context,
         );
     }

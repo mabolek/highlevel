@@ -9,7 +9,7 @@
         <f:else if="{items}">
             <ul>
                 <f:for each="{items}" as="event">
-                    <li><a href="{event._detailUri}">{event.name}</a></li>
+                    <li><a href="{event._singleViewUri}">{event.name}</a></li>
                 </f:for>
             </ul>
         </f:else>

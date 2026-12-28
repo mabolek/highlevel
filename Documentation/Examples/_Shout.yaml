@@ -2,6 +2,6 @@ fieldButtons:
   shoutLouder:
     field: tt_content.header
     label: 'Shout Louder'
-    action: !Steps
+    value: !Steps
       - !StdWrap { trim: true }
       - !my:Shout { exclamationMarks: 3 }

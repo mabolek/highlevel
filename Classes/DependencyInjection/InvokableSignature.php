@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\DependencyInjection;
 
-use Mabolek\Highlevel\Context\ElementContext;
-use Mabolek\Highlevel\Context\FieldContext;
+use Mabolek\Highlevel\Context\Context;
 use TYPO3\CMS\Core\Resource\File;
 
 /**
@@ -13,12 +12,11 @@ use TYPO3\CMS\Core\Resource\File;
  */
 final class InvokableSignature
 {
-    public const FIELD_BUTTON = ['string', File::class, FieldContext::class];
-    public const CONTENT_ELEMENT = [ElementContext::class];
-    public const VALUE = ['string', File::class, FieldContext::class, ElementContext::class];
+    /** What values in #[YamlObject] can ask for. Which contexts exist depends on the integration. */
+    public const VALUE = ['string', File::class, Context::class];
 
     /**
-     * @param list<string> $allowedParameters
+     * @param list<string> $allowedParameters Context::class stands for all contexts
      * @param list<string> $allowedReturnTypes
      * @return list<string> The parameter types
      * @throws \LogicException
@@ -42,8 +40,9 @@ final class InvokableSignature
 
         foreach ($method->getParameters() as $parameter) {
             $type = (string)$parameter->getType();
+            $isAnyContext = in_array(Context::class, $allowedParameters, true) && self::usesContext([$type]);
 
-            if (!in_array($type, $allowedParameters, true)) {
+            if (!$isAnyContext && !in_array($type, $allowedParameters, true)) {
                 throw new \LogicException(sprintf(
                     '%s::__invoke() parameter $%s has type "%s". Supported here: %s.',
                     $class,
@@ -57,5 +56,16 @@ final class InvokableSignature
         }
 
         return $types;
+    }
+
+    /**
+     * @param list<string> $parameters
+     */
+    public static function usesContext(array $parameters): bool
+    {
+        return array_filter(
+            $parameters,
+            static fn(string $parameter): bool => is_a($parameter, Context::class, true)
+        ) !== [];
     }
 }

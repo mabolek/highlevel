@@ -2,24 +2,26 @@
 
 declare(strict_types=1);
 
-use Mabolek\Highlevel\Attribute\ContentElement;
-use Mabolek\Highlevel\Attribute\FieldButton;
-use Mabolek\Highlevel\Attribute\YamlObject;
 use Mabolek\Highlevel\DependencyInjection\ConsumerServices;
-use Mabolek\Highlevel\DependencyInjection\ContentElementPass;
-use Mabolek\Highlevel\DependencyInjection\FieldButtonPass;
 use Mabolek\Highlevel\DependencyInjection\YamlPass;
+use Mabolek\Highlevel\Integration\ContentElement\ContentElementIntegration;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
+use Mabolek\Highlevel\Value\YamlObject;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    $builder->registerAttributeForAutoconfiguration(
-        FieldButton::class,
-        static function (ChildDefinition $definition, FieldButton $attribute): void {
-            $definition->addTag(FieldButtonPass::TAG, $attribute->toArray());
-        }
-    );
+    [$yamlFiles, $namespaces] = ConsumerServices::register($container);
+
+    $integrations = [
+        new FieldButtonIntegration(),
+        new ContentElementIntegration($namespaces),
+    ];
+
+    foreach ($integrations as $integration) {
+        $integration->register($builder);
+    }
 
     $builder->registerAttributeForAutoconfiguration(
         YamlObject::class,
@@ -28,17 +30,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         }
     );
 
-    $builder->registerAttributeForAutoconfiguration(
-        ContentElement::class,
-        static function (ChildDefinition $definition, ContentElement $attribute): void {
-            $definition->addTag(ContentElementPass::TAG, ['configuration' => $attribute->toArray()]);
-        }
-    );
-
-    // YamlPass creates field buttons and content elements, so it needs a higher priority than the other two.
-    [$yamlFiles, $namespaces] = ConsumerServices::register($container);
-
-    $builder->addCompilerPass(new YamlPass($yamlFiles), priority: 10);
-    $builder->addCompilerPass(new FieldButtonPass());
-    $builder->addCompilerPass(new ContentElementPass($namespaces));
+    // Creates services for the integrations, so it needs a higher priority than their own compiler passes.
+    $builder->addCompilerPass(new YamlPass($yamlFiles, $integrations), priority: 10);
 };

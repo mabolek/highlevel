@@ -3,7 +3,7 @@ fieldButtons:
     field: [tt_content.header, pages.title]
     label: 'Clean Up Heading'
     icon: actions-brand-typo3
-    action: !Steps
+    value: !Steps
       - !StdWrap { trim: true, stripHtml: true }
       - !StdWrap
         replacement:

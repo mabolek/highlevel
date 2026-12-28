@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\Value;
 
-use Mabolek\Highlevel\Context\ElementContext;
+use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\FieldContext;
 use TYPO3\CMS\Core\Http\ServerRequest;
 
@@ -18,16 +18,16 @@ trait ContextTestTrait
     private function createElementContext(
         array $input = [],
         string $itemId = '',
-        int $page = 1,
+        int $pageNumber = 1,
         int $itemsPerPage = 0,
-    ): ElementContext {
-        return new ElementContext(
+    ): ContentElementContext {
+        return new ContentElementContext(
             'tt_content',
             ['uid' => 1],
             new ServerRequest(),
             $input,
             $itemId,
-            $page,
+            $pageNumber,
             $itemsPerPage
         );
     }

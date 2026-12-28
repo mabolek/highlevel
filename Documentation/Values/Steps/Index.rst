@@ -1,0 +1,51 @@
+..  include:: /Includes.rst.txt
+
+..  _steps:
+
+=====
+Steps
+=====
+
+:yaml:`!Steps` runs values from top to bottom. The result of the last one is the result of all:
+
+..  code-block:: yaml
+
+    value: !Steps
+      - !FileContent
+      - !Base64Encode
+      - !RestRequest
+        method: POST
+        url: 'https://alttext.ai/api/v1/images'
+        json:
+          image:
+            raw: !Previous
+        responsePath: alt_text
+      - !StdWrap { crop: '125|…|1' }
+
+*   :yaml:`!Previous` is the result of the step before.
+*   Values with a ``value`` argument, such as :yaml:`!Base64Encode` and :yaml:`!StdWrap`, use the previous result if you leave
+    ``value`` out.
+*   In the first step, :yaml:`!Previous` is the current value of the field. In a content element, it is empty.
+*   Every step must use the result of the step before, or :bash:`cache:flush` fails. This prevents work that nobody
+    sees.
+*   Only the step directly before is available. If you need an earlier result, use :ref:`wrapping <wrapping>` or a PHP class.
+
+:yaml:`!Cache` can be a step of its own. See :ref:`cache-step`.
+
+Steps or Wrapping?
+------------------
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Use
+        -   For
+    *   -   **Steps**
+        -   A sequence, where each step works with the result of the one before
+    *   -   :ref:`Wrapping <wrapping>`
+        -   A small conversion inside an argument, or several values in one request
+    *   -   **A PHP class**
+        -   Conditions, loops, or combining several earlier results
+
+You can mix them.

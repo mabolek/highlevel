@@ -4,6 +4,6 @@ return [
     'highlevel_field_button' => [
         'path' => '/highlevel/field-button',
         'methods' => ['POST'],
-        'target' => \Mabolek\Highlevel\Backend\FieldButtonController::class,
+        'target' => \Mabolek\Highlevel\Integration\FieldButton\FieldButtonController::class,
     ],
 ];

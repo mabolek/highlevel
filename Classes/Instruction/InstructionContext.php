@@ -15,7 +15,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 class InstructionContext
 {
     public function __construct(
-        private readonly ?Package $package = null,
+        private readonly Package $package,
         private readonly ?Record $record = null,
         private readonly ?Page $page = null,
         private readonly ?Site $site = null,
@@ -34,10 +34,10 @@ class InstructionContext
 
     public function hasPackage(): bool
     {
-        return $this->package !== null;
+        return true;
     }
 
-    public function getPackage(): ?Package
+    public function getPackage(): Package
     {
         return $this->package;
     }

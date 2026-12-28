@@ -19,11 +19,11 @@ trait CompositeTypeTrait
      */
     protected function strictBind(string|callable|\Closure|GenericCallback $closure): \Closure|GenericCallback
     {
-        $closure = $this->sanitizeCallable($closure);
-
         if ($closure instanceof GenericCallback) {
             return $this->prepareGenericCallback($closure);
         }
+
+        $closure = $this->sanitizeCallable($closure);
 
         if (!$closure instanceof \Closure) {
             $closure = \Closure::fromCallable($closure);
@@ -87,8 +87,6 @@ trait CompositeTypeTrait
      */
     protected function prepareGenericCallback(GenericCallback $closure): GenericCallback
     {
-        $closure->setInstruction($this->getInstruction());
-
         if (!is_callable($closure)) {
             throw new \UnexpectedValueException(
                 'The given object of class ' . $closure::class . ' is an instance of '
@@ -96,6 +94,8 @@ trait CompositeTypeTrait
                 1769101164695
             );
         }
+
+        $closure->setInstruction($this->getInstruction());
 
         return $closure;
     }
@@ -107,9 +107,7 @@ trait CompositeTypeTrait
      * @param callable|string $closure
      * @return callable
      */
-    protected function sanitizeCallable(
-        callable|string $closure
-    ): callable {
+    protected function sanitizeCallable(callable|string $closure): callable {
         if ($this->isNonUserDefinedFunctionName($closure)) {
             return fn(...$arguments) => $closure;
         }

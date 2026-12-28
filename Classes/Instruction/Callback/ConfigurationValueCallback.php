@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Instruction\Callback;
 
+use Mabolek\Highlevel\Instruction\InstructionRuntimeException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 
 /**
@@ -21,7 +22,7 @@ class ConfigurationValueCallback extends GenericToStringCallback
 
     public function __invoke(): string
     {
-        $packageKey = $this->getInstruction()->getPackage()->getPackageKey();
+        $packageKey = $this->getInstruction()->getContext()->getPackage()->getPackageKey();
         $envKey = 'HIGHLEVEL_' . strtoupper($packageKey . '_' . $this->key);
 
         $env = getenv();

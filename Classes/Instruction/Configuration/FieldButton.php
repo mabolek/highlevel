@@ -12,13 +12,13 @@ use Mabolek\Highlevel\Instruction\TargetRepresentation\TargetTableSourceAndField
 class FieldButton extends AbstractInstructionConfiguration
 {
     /**
-     * @param string|string[]|TargetTableSourceAndField|TargetTableSourceAndField[] $target Table(s) to apply the button to.
+     * @param string|string[]|\Closure|GenericToStringCallback|\Closure[]|GenericToStringCallback[]|TargetTableSourceAndField|TargetTableSourceAndField[] $target Table(s) to apply the button to.
      * @param string|\Closure|GenericToStringCallback $label The title for the button.
      * @param string|\Closure|GenericToStringCallback $icon Path to the icon file or icon identifier for the icon shown on the button.
      * @param callable-string|callable-string[]|\Closure|GenericStringToStringCallback $callback The callback function. Processes the supplied input value.
      */
     public function __construct(
-        string|array|TargetTableSourceAndField $target,
+        string|array|\Closure|GenericToStringCallback|TargetTableSourceAndField $target,
         protected readonly string|\Closure|GenericToStringCallback $label,
         protected readonly string|\Closure|GenericToStringCallback $icon,
         protected readonly string|array|\Closure|GenericStringToStringCallback $callback,

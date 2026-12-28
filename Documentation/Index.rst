@@ -55,4 +55,3 @@ It creates two things:
     Examples/Index
     Security/Index
     Troubleshooting/Index
-    Migration/Index

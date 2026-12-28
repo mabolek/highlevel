@@ -28,30 +28,30 @@ All objects that you can use in :file:`Configuration/Highlevel.yaml`. Other exte
     *   -   :ref:`!FieldValue <yaml-fieldvalue>`
         -   The value of the field
         -   ✓
-        -
+        -   
     *   -   :ref:`!FileContent <yaml-filecontent>`
         -   The content of the file
         -   ✓
-        -
+        -   
     *   -   :ref:`!Input <yaml-input>`
         -   What the editor entered
-        -
+        -   
         -   ✓
     *   -   :ref:`!ItemId <yaml-itemid>`
         -   The identifier of the item
-        -
+        -   
         -   Only in ``detail.data``
     *   -   :ref:`!ItemsPerPage <yaml-pagination>`
         -   The number of items per page
-        -
+        -   
         -   With ``pagination``
     *   -   :ref:`!PageNumber <yaml-pagination>`
         -   The current page of a list
-        -
+        -   
         -   With ``pagination``
     *   -   :ref:`!PageOffset <yaml-pagination>`
         -   The number of items to skip
-        -
+        -   
         -   With ``pagination``
     *   -   :ref:`!Previous <yaml-previous>`
         -   The result of the step before

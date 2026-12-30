@@ -6,6 +6,7 @@ namespace Mabolek\Highlevel\Integration\FieldButton;
 
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Value\ArgumentResolver;
+use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -50,7 +51,7 @@ final readonly class FieldButtonController
                 ['button' => $identifier, 'exception' => $exception]
             );
 
-            return $this->error($exception->getMessage(), 500);
+            return $this->error($this->getMessage($exception), 500);
         }
     }
 
@@ -94,6 +95,17 @@ final readonly class FieldButtonController
 
         return $pid === 0
             || BackendUtility::readPageAccess($pid, $user->getPagePermsClause(Permission::CONTENT_EDIT)) !== false;
+    }
+
+    /**
+     * Only messages that were written for people. Those of HTTP clients contain the address, which can include a key,
+     * and errors in the code mean nothing to an editor.
+     */
+    private function getMessage(\Throwable $exception): string
+    {
+        return $exception instanceof \Error || $exception instanceof ClientExceptionInterface
+            ? 'Something went wrong. The reason is in the TYPO3 log.'
+            : $exception->getMessage();
     }
 
     private function error(string $message, int $status): JsonResponse

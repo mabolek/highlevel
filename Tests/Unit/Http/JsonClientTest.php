@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\Http;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Mabolek\Highlevel\Http\ConnectionException;
 use Mabolek\Highlevel\Http\HttpStatusException;
+use Mabolek\Highlevel\Http\InvalidResponseException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -76,5 +80,76 @@ final class JsonClientTest extends UnitTestCase
         $this->expectExceptionMessage($expectedMessage);
 
         $this->createJsonClient(new Response(422, [], $body))->get('https://api.example.com/', errorPath: $errorPath);
+    }
+
+    #[Test]
+    public function addressIsNeitherShownNorLoggedIfThereIsNoAnswer(): void
+    {
+        $url = 'https://user:password@api.example.com/events?key=secret';
+        $this->logger = new TestLogger();
+        $client = $this->createJsonClient(new ConnectException(
+            'cURL error 7: Failed to connect for ' . $url,
+            new Request('GET', $url),
+            null,
+            ['errno' => 7, 'error' => 'Failed to connect']
+        ));
+
+        try {
+            $client->get($url);
+            self::fail('There should be an exception.');
+        } catch (ConnectionException $exception) {
+            self::assertSame('The service could not be reached.', $exception->getMessage());
+            self::assertNull($exception->getPrevious());
+        }
+
+        self::assertSame(
+            [['No answer from {host}: {reason}', ['host' => 'api.example.com', 'reason' => 'Failed to connect']]],
+            $this->logger->records
+        );
+    }
+
+    #[Test]
+    public function invalidAddressIsNotShown(): void
+    {
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('The service could not be reached.');
+
+        $this->createJsonClient(new Response())->get('https:///?key=secret');
+    }
+
+    public static function invalidResponseDataProvider(): array
+    {
+        return [
+            'maintenance page' => ['GET', '<html>Maintenance</html>'],
+            'incomplete JSON' => ['GET', '{"events": ['],
+            'nothing' => ['GET', ''],
+            'text after sending data' => ['POST', 'OK'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidResponseDataProvider')]
+    public function responseThatIsNotJsonThrowsException(string $method, string $body): void
+    {
+        $this->expectException(InvalidResponseException::class);
+
+        $this->createJsonClient(new Response(200, [], $body))->request($method, 'https://api.example.com/');
+    }
+
+    public static function emptyResponseDataProvider(): array
+    {
+        return [
+            'no content' => ['GET', 204],
+            'nothing to say after sending data' => ['POST', 201],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('emptyResponseDataProvider')]
+    public function responseCanBeEmpty(string $method, int $status): void
+    {
+        $result = $this->createJsonClient(new Response($status))->request($method, 'https://api.example.com/');
+
+        self::assertSame([], $result->get());
     }
 }

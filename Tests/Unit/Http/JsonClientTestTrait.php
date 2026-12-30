@@ -11,6 +11,8 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use Mabolek\Highlevel\Http\JsonClient;
 use Psr\Http\Message\RequestInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 use TYPO3\CMS\Core\Http\RequestFactory;
 
@@ -22,7 +24,9 @@ trait JsonClientTestTrait
     /** @var list<array{request: RequestInterface, options: array}> */
     private array $transactions = [];
 
-    private function createJsonClient(Response ...$responses): JsonClient
+    private ?LoggerInterface $logger = null;
+
+    private function createJsonClient(Response | \Throwable ...$responses): JsonClient
     {
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->transactions));
@@ -30,7 +34,7 @@ trait JsonClientTestTrait
         $clientFactory = self::createStub(GuzzleClientFactory::class);
         $clientFactory->method('getClient')->willReturn(new Client(['handler' => $stack]));
 
-        return new JsonClient(new RequestFactory($clientFactory));
+        return new JsonClient(new RequestFactory($clientFactory), $this->logger ?? new NullLogger());
     }
 
     private function getSentRequest(int $index = 0): RequestInterface

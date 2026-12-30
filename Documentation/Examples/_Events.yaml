@@ -1,5 +1,5 @@
-listContentElements:
-  events:
+integrations:
+  events: !ListContentElement
     label: 'Events'
     description: 'Upcoming events from the events service'
     fields:

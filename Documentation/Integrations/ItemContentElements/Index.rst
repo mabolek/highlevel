@@ -14,8 +14,8 @@ In YAML
 ..  code-block:: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-    itemContentElements:
-      weather:
+    integrations:
+      weather: !ItemContentElement
         label: 'Weather'
         fields:
           city: { label: 'City', type: input, required: true }

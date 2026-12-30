@@ -4,8 +4,8 @@ Build TYPO3 integrations from a single file. A PHP class with an attribute, or a
 
 ```yaml
 # Configuration/Highlevel.yaml in your extension
-fieldButtons:
-  upperCase:
+integrations:
+  upperCase: !FieldButton
     field: tt_content.header
     label: 'Convert to Uppercase'
     value: !StdWrap { value: !FieldValue, case: upper }

@@ -18,8 +18,8 @@ Your First Button
     ..  code-block:: yaml
         :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-        fieldButtons:
-          tidyUp:
+        integrations:
+          tidyUp: !FieldButton
             field: tt_content.header
             label: 'Tidy Up'
             value: !StdWrap { value: !FieldValue, trim: true, stripHtml: true }
@@ -47,8 +47,11 @@ Your First Content Element
     ..  code-block:: yaml
         :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-        itemContentElements:
-          weather:
+        # Add this below "integrations", next to your button
+        integrations:
+          # …
+
+          weather: !ItemContentElement
             label: 'Weather'
             fields:
               city: { label: 'City', type: input, required: true }

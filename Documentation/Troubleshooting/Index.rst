@@ -16,7 +16,9 @@ Messages When Flushing the Cache
     *   -   Message
         -   Solution
     *   -   Unknown key "…"
-        -   The top-level key is neither ``values`` nor a kind of :ref:`integration <integrations>`. The message lists all of them.
+        -   Only ``values`` and ``integrations`` are allowed at the top level.
+    *   -   "!…" is not an integration
+        -   The tag is misspelled, or it is a :ref:`value <values>` and belongs in ``value``. The message lists all kinds of integrations.
     *   -   Unknown value "!…"
         -   The name is misspelled, or the extension that provides the value is not installed. The message lists all available names.
     *   -   … has no argument named "$…"

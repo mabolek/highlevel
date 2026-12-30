@@ -8,10 +8,12 @@ use Mabolek\Highlevel\Integration\Integration;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\Yaml\Tag\TaggedValue;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Reads Configuration/Highlevel.yaml files and lets each integration create services from its own part of them. The
+ * Reads Configuration/Highlevel.yaml files and lets each integration create services from its own entries. The
  * "values" in all files are available everywhere.
  *
  * Runs after attributes have been read and before the compiler passes of the integrations.
@@ -21,8 +23,9 @@ final class YamlPass implements CompilerPassInterface
     public const TAG = 'highlevel.yaml_value';
 
     private const NAMED_VALUES = 'values';
+    private const INTEGRATIONS = 'integrations';
 
-    /** @var array<string, Integration> */
+    /** @var array<string, Integration> By the name of the tag */
     private readonly array $integrations;
 
     /**
@@ -33,52 +36,103 @@ final class YamlPass implements CompilerPassInterface
         private readonly array $files,
         array $integrations,
     ) {
-        $integrationsByKey = [];
+        $integrationsByTag = [];
 
         foreach ($integrations as $integration) {
-            $integrationsByKey += array_fill_keys(array_keys($integration->getYamlKeys()), $integration);
+            $integrationsByTag += array_fill_keys($integration->getYamlTags(), $integration);
         }
 
-        $this->integrations = $integrationsByKey;
+        $this->integrations = $integrationsByTag;
     }
 
     public function process(ContainerBuilder $container): void
     {
         $classes = $this->collectClasses($container);
-        $contents = array_map(
-            static fn(string $file): array => Yaml::parseFile($file, Yaml::PARSE_CUSTOM_TAGS) ?? [],
-            $this->files
-        );
+        $contents = array_map($this->readFile(...), $this->files);
         $namedValues = $this->collectNamedValues($contents, $classes);
         $converter = new ValueConverter($classes);
 
         foreach ($contents as $extensionKey => $content) {
-            $file = $this->files[$extensionKey];
-            unset($content[self::NAMED_VALUES]);
-
-            foreach ($content as $yamlKey => $entries) {
-                $integration = $this->integrations[$yamlKey] ?? throw new \LogicException(
-                    'Unknown key "' . $yamlKey . '" in ' . $file . '. Available: '
-                    . implode(', ', [self::NAMED_VALUES, ...array_keys($this->integrations)]) . '.',
-                    1767267872
-                );
-
-                foreach ($entries ?? [] as $name => $arguments) {
-                    $container->addDefinitions(
-                        $this->explainErrors(
-                            $integration->getYamlKeys()[$yamlKey] . ' "' . $name . '" in ' . $file,
-                            static fn(): array => $integration->createFromYaml(
-                                $yamlKey,
-                                $extensionKey,
-                                $name,
-                                $namedValues->expand($arguments),
-                                $converter
-                            )
+            foreach ($content[self::INTEGRATIONS] ?? [] as $name => $entry) {
+                $container->addDefinitions(
+                    $this->explainErrors(
+                        'integration "' . $name . '" in ' . $this->files[$extensionKey],
+                        fn(): array => $this->createIntegration(
+                            $extensionKey,
+                            (string)$name,
+                            $entry,
+                            $namedValues,
+                            $converter
                         )
-                    );
-                }
+                    )
+                );
             }
         }
+    }
+
+    /**
+     * @throws \LogicException
+     */
+    private function readFile(string $file): array
+    {
+        $content = Yaml::parseFile($file, Yaml::PARSE_CUSTOM_TAGS) ?? [];
+        $unknown = array_diff(array_keys($content), [self::NAMED_VALUES, self::INTEGRATIONS]);
+
+        if ($unknown !== []) {
+            throw new \LogicException(
+                'Unknown key "' . implode('", "', $unknown) . '" in ' . $file . '. Available: '
+                . self::NAMED_VALUES . ', ' . self::INTEGRATIONS . '.',
+                1767267872
+            );
+        }
+
+        return $content;
+    }
+
+    /**
+     * @return array<string, Definition>
+     * @throws \InvalidArgumentException
+     */
+    private function createIntegration(
+        string $extensionKey,
+        string $name,
+        mixed $entry,
+        NamedValues $namedValues,
+        ValueConverter $converter,
+    ): array {
+        if (!$entry instanceof TaggedValue) {
+            throw new \InvalidArgumentException(
+                'It must be a tag. ' . $this->describeAvailable(),
+                1767267884
+            );
+        }
+
+        $tag = $entry->getTag();
+        $arguments = $entry->getValue();
+
+        if (!isset($this->integrations[$tag])) {
+            throw new \InvalidArgumentException(
+                '"!' . $tag . '" is not an integration. ' . $this->describeAvailable(),
+                1767267885
+            );
+        }
+
+        if (!is_array($arguments) || array_is_list($arguments)) {
+            throw new \InvalidArgumentException('"!' . $tag . '" needs named arguments.', 1767267886);
+        }
+
+        return $this->integrations[$tag]->createFromYaml(
+            $tag,
+            $extensionKey,
+            $name,
+            $namedValues->expand($arguments),
+            $converter
+        );
+    }
+
+    private function describeAvailable(): string
+    {
+        return 'Available: !' . implode(', !', array_keys($this->integrations)) . '.';
     }
 
     /**

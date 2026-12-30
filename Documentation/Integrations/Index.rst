@@ -13,35 +13,39 @@ An integration is a place in TYPO3 where a :ref:`value <values>` is used. There 
     :widths: 25 25 25 25
 
     *   -   Kind
-        -   Key in YAML
+        -   Tag in YAML
         -   Attribute in PHP
         -   The value is
     *   -   :ref:`Field button <field-buttons>`
-        -   ``fieldButtons``
+        -   ``!FieldButton``
         -   ``#[FieldButton]``
         -   The new text of the field
     *   -   :ref:`Item content element <item-content-elements>`
-        -   ``itemContentElements``
+        -   ``!ItemContentElement``
         -   ``#[ItemContentElement]``
         -   An array with one item
     *   -   :ref:`List content element <list-content-elements>`
-        -   ``listContentElements``
+        -   ``!ListContentElement``
         -   ``#[ListContentElement]``
         -   A list of items
 
-All of them work the same way. In YAML, you name the integration, configure it, and give it a ``value``:
+All of them work the same way. In YAML, they are entries below ``integrations``. You name the integration, say what kind it
+is, configure it, and give it a ``value``:
 
 ..  code-block:: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-    fieldButtons:
-      upperCase:
+    integrations:
+      upperCase: !FieldButton
         field: tt_content.header
         label: 'Convert to Uppercase'
         value: !StdWrap { value: !FieldValue, case: upper }
 
 In PHP, you add an attribute to a class. The attribute is the configuration, and the class is the value: its
 :php:`__invoke()` method returns it.
+
+Below ``integrations``, the tag is always a kind of integration. Everywhere else, it is a :ref:`value <values>`. The only
+other top-level key is ``values``, for :ref:`named values <named-values>`.
 
 Combine YAML and PHP
 --------------------
@@ -51,8 +55,8 @@ Combine YAML and PHP
 ..  code-block:: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-    itemContentElements:
-      weather:
+    integrations:
+      weather: !ItemContentElement
         label: 'Weather'
         fields:
           city: { label: 'City', type: input }

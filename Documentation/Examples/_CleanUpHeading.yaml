@@ -1,5 +1,5 @@
-fieldButtons:
-  cleanUpHeading:
+integrations:
+  cleanUpHeading: !FieldButton
     field: [tt_content.header, pages.title]
     label: 'Clean Up Heading'
     icon: actions-brand-typo3

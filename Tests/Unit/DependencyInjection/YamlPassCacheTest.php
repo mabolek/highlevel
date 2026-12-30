@@ -103,8 +103,8 @@ final class YamlPassCacheTest extends YamlPassTestCase
     public function cacheKnowsPageAndItem(): void
     {
         $container = $this->process(<<<'YAML'
-            listContentElements:
-              test:
+            integrations:
+              test: !ListContentElement
                 label: 'Test'
                 value: !RestRequest { url: 'https://example.com', query: { a: !PageOffset }, cache: { lifetime: 5 } }
                 pagination: { items: data, total: total }

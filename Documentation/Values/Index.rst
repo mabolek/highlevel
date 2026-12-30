@@ -31,8 +31,8 @@ This button uses one of each. It gets the value of the field, changes it, and do
 ..  code-block:: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-    fieldButtons:
-      tidyUp:
+    integrations:
+      tidyUp: !FieldButton
         field: tt_content.header
         label: 'Tidy Up'
         value: !Steps

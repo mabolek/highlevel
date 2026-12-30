@@ -5,19 +5,19 @@ values:
       X-API-Key: !Setting { extension: highlevel_test, name: apiKey }
     errorPath: error
 
-fieldButtons:
-  steps:
+integrations:
+  steps: !FieldButton
     field: tt_content.header
     label: 'Steps'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
     value: !Steps
       - !StdWrap { trim: true, stripHtml: true }
       - !test:Shout { suffix: '!!' }
-  fromSetting:
+  fromSetting: !FieldButton
     field: !Setting { extension: highlevel_test, name: fields }
     label: 'From Setting'
     value: !StdWrap { value: !FieldValue, wrap: '[|]' }
-  describe:
+  describe: !FieldButton
     field: [sys_file_metadata.alternative, sys_file_reference.alternative]
     label: 'Describe'
     value: !Steps
@@ -34,7 +34,7 @@ fieldButtons:
         errorPath: error
       - !Cache { lifetime: 3600 }
       - !StdWrap { crop: '100|…|1' }
-  summarize:
+  summarize: !FieldButton
     field: tt_content.subheader
     label: 'Summarize'
     confirm: false
@@ -45,8 +45,7 @@ fieldButtons:
         language: !Language
       responsePath: text
 
-listContentElements:
-  events:
+  events: !ListContentElement
     label: 'Events'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
     fields:
@@ -64,7 +63,7 @@ listContentElements:
         urlVariables: { id: !ItemId }
         cache: { lifetime: 900, stale: 86400 }
 
-  concerts:
+  concerts: !ListContentElement
     label: 'Concerts'
     fields:
       city: { label: 'City', type: input }
@@ -77,7 +76,7 @@ listContentElements:
     template: Events
 
   # No request for single items, and nothing is cached except for the page
-  simple:
+  simple: !ListContentElement
     label: 'Simple'
     value: !RestRequest { url: 'https://service.example.com/simple' }
     singleView:
@@ -85,7 +84,7 @@ listContentElements:
     template: Events
     cacheLifetime: 600
 
-  news:
+  news: !ListContentElement
     label: 'News'
     fields:
       perPage: { label: 'Items per Page', type: number, default: 2 }
@@ -93,7 +92,7 @@ listContentElements:
     pagination:
       itemsPerPage: !Input { name: perPage }
 
-  splitNews:
+  splitNews: !ListContentElement
     label: 'Split News'
     value: !RestRequest
       url: 'https://service.example.com/split'

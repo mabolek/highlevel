@@ -1,5 +1,5 @@
-fieldButtons:
-  shoutLouder:
+integrations:
+  shoutLouder: !FieldButton
     field: tt_content.header
     label: 'Shout Louder'
     value: !Steps

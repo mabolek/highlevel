@@ -20,19 +20,19 @@ interface Integration
     public function register(ContainerBuilder $builder): void;
 
     /**
-     * @return array<string, string> Key in Configuration/Highlevel.yaml => what to call one entry in error messages
+     * @return list<string> Names of the tags for entries below "integrations" in Configuration/Highlevel.yaml
      */
-    public function getYamlKeys(): array;
+    public function getYamlTags(): array;
 
     /**
-     * @param string $yamlKey One of the keys from getYamlKeys()
+     * @param string $yamlTag One of the names from getYamlTags()
      * @param string $name The key of the entry
      * @param array<string, mixed> $arguments What the entry contains
      * @return array<string, Definition> Services by ID, with the tag that the compiler pass looks for
      * @throws \InvalidArgumentException
      */
     public function createFromYaml(
-        string $yamlKey,
+        string $yamlTag,
         string $extensionKey,
         string $name,
         array $arguments,

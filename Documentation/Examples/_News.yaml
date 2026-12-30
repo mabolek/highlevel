@@ -1,5 +1,5 @@
-listContentElements:
-  news:
+integrations:
+  news: !ListContentElement
     label: 'News'
     fields:
       itemsPerPage:

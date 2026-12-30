@@ -1,5 +1,5 @@
-fieldButtons:
-  generateNorwegianAltText:
+integrations:
+  generateNorwegianAltText: !FieldButton
     field: sys_file_metadata.alternative
     label: 'Generate Norwegian Text Alternative'
     value: !Steps

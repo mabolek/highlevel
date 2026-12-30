@@ -24,7 +24,7 @@ use Symfony\Component\Yaml\Tag\TaggedValue;
 
 /**
  * Content elements rendered with a Fluid template: #[ItemContentElement] and #[ListContentElement], or
- * "itemContentElements" and "listContentElements" in YAML.
+ * "!ItemContentElement" and "!ListContentElement" in YAML.
  */
 final class ContentElementIntegration implements Integration
 {
@@ -52,12 +52,9 @@ final class ContentElementIntegration implements Integration
         $builder->addCompilerPass(new ContentElementPass($this->namespaces));
     }
 
-    public function getYamlKeys(): array
+    public function getYamlTags(): array
     {
-        return [
-            'itemContentElements' => 'content element',
-            'listContentElements' => 'content element',
-        ];
+        return ['ItemContentElement', 'ListContentElement'];
     }
 
     /**
@@ -65,7 +62,7 @@ final class ContentElementIntegration implements Integration
      * @throws \InvalidArgumentException
      */
     public function createFromYaml(
-        string $yamlKey,
+        string $yamlTag,
         string $extensionKey,
         string $name,
         array $arguments,
@@ -96,7 +93,7 @@ final class ContentElementIntegration implements Integration
             $arguments['singleView'] = new SingleView(...$singleView);
         }
 
-        $attributeClass = $yamlKey === 'listContentElements' ? ListContentElement::class : ItemContentElement::class;
+        $attributeClass = $yamlTag === 'ListContentElement' ? ListContentElement::class : ItemContentElement::class;
         $configuration = (new $attributeClass(...['name' => $name, ...$arguments]))->toArray();
         $unavailable = [ItemId::class, ...(isset($arguments['pagination']) ? [] : self::PAGINATION)];
         $definitions[$id] = $this

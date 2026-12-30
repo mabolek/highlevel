@@ -99,7 +99,7 @@ final class NamedValuesTest extends YamlPassTestCase
     #[Test]
     public function namedValueIsTheSameAsWritingItOut(): void
     {
-        $button = "fieldButtons:\n  test:\n    field: tt_content.header\n    label: 'Test'\n    value: ";
+        $button = "integrations:\n  test: !FieldButton\n    field: tt_content.header\n    label: 'Test'\n    value: ";
         $named = $this->process(
             "values:\n  Request: !RestRequest { url: 'https://example.com', cache: { lifetime: 60 } }\n"
             . $button . '!Request { query: { text: !FieldValue } }'
@@ -119,7 +119,7 @@ final class NamedValuesTest extends YamlPassTestCase
     public function namesOfOtherExtensionsCanBeUsedInAnyOrder(): void
     {
         $container = $this->process(
-            "fieldButtons:\n  test:\n    field: tt_content.header\n    label: 'Test'\n    value: !Second",
+            "integrations:\n  test: !FieldButton\n    field: tt_content.header\n    label: 'Test'\n    value: !Second",
             "values:\n  Second: !First { trim: true }",
             "values:\n  First: !StdWrap { value: !FieldValue }"
         );
@@ -135,13 +135,12 @@ final class NamedValuesTest extends YamlPassTestCase
               TextFields: !Setting { extension: my_extension, name: fields }
               PerPage: !Input { name: perPage }
               Offset: !PageOffset
-            fieldButtons:
-              test:
+            integrations:
+              test: !FieldButton
                 field: !TextFields
                 label: 'Test'
                 value: !FieldValue
-            listContentElements:
-              news:
+              news: !ListContentElement
                 label: 'News'
                 fields: { perPage: { label: 'Items', type: number } }
                 value: !RestRequest { url: 'https://example.com', query: { offset: !Offset } }
@@ -157,7 +156,7 @@ final class NamedValuesTest extends YamlPassTestCase
 
     public static function invalidDataProvider(): array
     {
-        $button = "\nfieldButtons:\n  test:\n    field: tt_content.header\n    label: 'Test'\n    value: ";
+        $button = "\nintegrations:\n  test: !FieldButton\n    field: tt_content.header\n    label: 'Test'\n    value: ";
 
         return [
             'name of a class' => [

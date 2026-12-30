@@ -21,7 +21,7 @@ use Symfony\Component\Yaml\Tag\TaggedValue;
 use TYPO3\CMS\Core\Resource\File;
 
 /**
- * Buttons next to backend form fields: #[FieldButton] and "fieldButtons" in YAML.
+ * Buttons next to backend form fields: #[FieldButton], or "!FieldButton" in YAML.
  */
 final class FieldButtonIntegration implements Integration
 {
@@ -39,9 +39,9 @@ final class FieldButtonIntegration implements Integration
         $builder->addCompilerPass(new FieldButtonPass());
     }
 
-    public function getYamlKeys(): array
+    public function getYamlTags(): array
     {
-        return ['fieldButtons' => 'field button'];
+        return ['FieldButton'];
     }
 
     /**
@@ -49,7 +49,7 @@ final class FieldButtonIntegration implements Integration
      * @throws \InvalidArgumentException
      */
     public function createFromYaml(
-        string $yamlKey,
+        string $yamlTag,
         string $extensionKey,
         string $name,
         array $arguments,

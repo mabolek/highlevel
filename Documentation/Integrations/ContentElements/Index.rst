@@ -57,7 +57,7 @@ Both kinds have these keys in YAML. In PHP, they are the arguments of the attrib
     *   -   ``cacheLifetime``
         -   How long pages with this element are cached at most, in seconds. Default: ``3600``. See :ref:`caching`.
 
-The key of the entry in YAML, or ``name`` in PHP, must be in lowerCamelCase. Together with the extension key, it becomes
+The name of the entry in YAML, or ``name`` in PHP, must be in lowerCamelCase. Together with the extension key, it becomes
 the content type: ``events`` in ``my_extension`` is ``myextension_events``.
 
 ..  _input-fields:

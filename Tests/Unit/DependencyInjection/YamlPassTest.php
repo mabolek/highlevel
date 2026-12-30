@@ -43,8 +43,8 @@ final class YamlPassTest extends YamlPassTestCase
     public function fieldsCanComeFromSetting(): void
     {
         $definition = $this->process(<<<'YAML'
-            fieldButtons:
-              test:
+            integrations:
+              test: !FieldButton
                 field: !Setting { extension: my_extension, name: fields }
                 label: 'Test'
                 value: !FieldValue
@@ -104,8 +104,8 @@ final class YamlPassTest extends YamlPassTestCase
     public function contentElementIsCreated(): void
     {
         $container = $this->process(<<<'YAML'
-            listContentElements:
-              events:
+            integrations:
+              events: !ListContentElement
                 label: 'Events'
                 fields:
                   limit: { label: 'Limit', type: number }
@@ -129,12 +129,12 @@ final class YamlPassTest extends YamlPassTestCase
     public function paginationWithCustomObjectNeedsNoPageObject(): void
     {
         $container = $this->process(<<<'YAML'
-            listContentElements:
-              all:
+            integrations:
+              all: !ListContentElement
                 label: 'All'
                 value: !CustomValue
                 pagination: { itemsPerPage: 5 }
-              split:
+              split: !ListContentElement
                 label: 'Split'
                 value: !CustomValue
                 pagination: { itemsPerPage: 5, items: items, total: total }
@@ -253,18 +253,72 @@ final class YamlPassTest extends YamlPassTestCase
     public function misspelledKeyIsExplained(): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('Invalid field button "test"');
+        $this->expectExceptionMessage('Invalid integration "test"');
 
-        $this->process("fieldButtons:\n  test:\n    feild: pages.title\n    label: 'Test'\n    value: !FieldValue");
+        $this->process("integrations:\n  test: !FieldButton { feild: pages.title, label: 'Test', value: !FieldValue }");
+    }
+
+    public static function invalidIntegrationDataProvider(): array
+    {
+        $available = 'Available: !FieldButton, !ItemContentElement, !ListContentElement.';
+
+        return [
+            'unknown top-level key' => [
+                "fieldButtons:\n  test:\n    label: 'Test'",
+                'Available: values, integrations.',
+            ],
+            'no tag' => ["integrations:\n  test:\n    label: 'Test'", 'It must be a tag. ' . $available],
+            'unknown tag' => [
+                "integrations:\n  test: !Button { label: 'Test' }",
+                '"!Button" is not an integration. ' . $available,
+            ],
+            'value instead of integration' => [
+                'integrations: { test: !FieldValue }',
+                '"!FieldValue" is not an integration. ' . $available,
+            ],
+            'integration instead of value' => [
+                "values:\n  Test: !FieldButton { label: 'Test' }",
+                'Unknown value "!FieldButton".',
+            ],
+            'no arguments' => ['integrations: { test: !FieldButton }', '"!FieldButton" needs named arguments.'],
+        ];
     }
 
     #[Test]
-    public function unknownTopLevelKeyIsExplained(): void
+    #[DataProvider('invalidIntegrationDataProvider')]
+    public function invalidIntegrationIsExplained(string $yaml, string $expectedMessage): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('Available: values, fieldButtons, itemContentElements, listContentElements');
+        $this->expectExceptionMessage($expectedMessage);
 
-        $this->process("contentElements:\n  test:\n    label: 'Test'");
+        $this->process($yaml);
+    }
+
+    #[Test]
+    public function differentIntegrationsCanBeMixed(): void
+    {
+        $container = $this->process(<<<'YAML'
+            integrations:
+              shorten: !FieldButton
+                field: tt_content.header
+                label: 'Shorten'
+                value: !FieldValue
+              weather: !ItemContentElement
+                label: 'Weather'
+                value: !RestRequest { url: 'https://example.com' }
+              events: !ListContentElement
+                label: 'Events'
+                value: !RestRequest { url: 'https://example.com' }
+            YAML);
+
+        self::assertCount(1, $container->findTaggedServiceIds(FieldButtonPass::TAG));
+        self::assertSame(
+            [false, true],
+            array_map(
+                static fn(array $tags): bool => $tags[0]['configuration']['isList'],
+                array_values($container->findTaggedServiceIds(ContentElementPass::TAG))
+            )
+        );
     }
 
     #[Test]
@@ -274,8 +328,8 @@ final class YamlPassTest extends YamlPassTestCase
         $this->expectExceptionMessage('Unknown named parameter $pagination');
 
         $this->process(<<<'YAML'
-            itemContentElements:
-              test:
+            integrations:
+              test: !ItemContentElement
                 label: 'Test'
                 value: !CustomValue
                 pagination: { itemsPerPage: 5 }

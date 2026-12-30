@@ -1,5 +1,5 @@
-listContentElements:
-  news:
+integrations:
+  news: !ListContentElement
     label: 'News'
     value: !RestRequest
       url: 'https://news.example.com/news'

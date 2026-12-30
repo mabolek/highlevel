@@ -1,5 +1,5 @@
-listContentElements:
-  latestPages:
+integrations:
+  latestPages: !ListContentElement
     label: 'Latest Pages'
     value: !Cache
       lifetime: 300

@@ -92,15 +92,15 @@ abstract class YamlPassTestCase extends UnitTestCase
     protected function processFieldButton(string $value): ContainerBuilder
     {
         return $this->process(
-            "fieldButtons:\n  test:\n    field: tt_content.header\n    label: 'Test'\n    value: " . $value
+            "integrations:\n  test: !FieldButton\n    field: tt_content.header\n    label: 'Test'\n    value: " . $value
         );
     }
 
     protected function processContentElement(string $value): ContainerBuilder
     {
         return $this->process(<<<YAML
-            listContentElements:
-              test:
+            integrations:
+              test: !ListContentElement
                 label: 'Test'
                 fields:
                   city: { label: 'City', type: input }

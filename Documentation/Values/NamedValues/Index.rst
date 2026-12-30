@@ -19,14 +19,14 @@ extensions:
           X-API-Key: !Setting { extension: my_extension, name: apiKey }
         timeout: 5
 
-    listContentElements:
-      events:
+    integrations:
+      events: !ListContentElement
         label: 'Events'
         value: !EventsApi
           urlVariables: { resource: events }
           cache: { lifetime: 600 }
 
-      venues:
+      venues: !ListContentElement
         label: 'Venues'
         value: !EventsApi
           urlVariables: { resource: venues }
@@ -41,8 +41,8 @@ that all your buttons share:
     values:
       Teaser: !StdWrap { stripHtml: true, crop: '150|…|1' }
 
-    fieldButtons:
-      shorten:
+    integrations:
+      shorten: !FieldButton
         field: pages.description
         label: 'Shorten'
         value: !Teaser { value: !FieldValue }
@@ -67,8 +67,8 @@ A name for :yaml:`!Steps` takes no arguments, because it would not be clear whic
         - !StdWrap { trim: true, stripHtml: true }
         - !StdWrap { case: lower }
 
-    fieldButtons:
-      cleanUp:
+    integrations:
+      cleanUp: !FieldButton
         field: tt_content.header
         label: 'Clean Up'
         value: !CleanText

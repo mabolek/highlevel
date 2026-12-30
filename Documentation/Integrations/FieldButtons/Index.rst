@@ -35,7 +35,7 @@ In YAML
     *   -   ``value``
         -   *Required.* A :ref:`value <values>` that returns the new value, or the name of a PHP class with an :php:`__invoke()` method.
 
-The key of the button, here ``generateAltText``, must be unique within your extension.
+The name of the button, here ``generateAltText``, must be unique within your extension.
 
 In PHP
 ------
@@ -108,8 +108,8 @@ The list of fields can come from an extension setting:
 ..  code-block:: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-    fieldButtons:
-      upperCase:
+    integrations:
+      upperCase: !FieldButton
         field: !Setting { extension: my_extension, name: fields }
         label: 'Convert to Uppercase'
         value: !StdWrap { value: !FieldValue, case: upper }

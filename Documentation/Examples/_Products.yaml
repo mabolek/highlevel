@@ -1,5 +1,5 @@
-listContentElements:
-  products:
+integrations:
+  products: !ListContentElement
     label: 'Products'
     icon: 'EXT:my_extension/Resources/Public/Icons/Products.svg'
     fields:

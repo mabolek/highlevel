@@ -145,4 +145,18 @@ final class CachingTest extends AbstractContentElementTestCase
 
         self::assertSame(['Back again'], $this->getItems($this->openAndGetBody('/events')));
     }
+
+    #[Test]
+    public function maintenancePageIsNotRemembered(): void
+    {
+        Service::answer('/news', '<html>Maintenance</html>');
+        $this->createElement(10, self::EVENTS_PAGE, 'news');
+
+        self::assertSame([], $this->getItems($this->openAndGetBody('/events')));
+
+        Service::answer('/news', [['id' => 1, 'title' => 'Back again']]);
+        $this->flushPages();
+
+        self::assertSame(['Back again'], $this->getItems($this->openAndGetBody('/events')));
+    }
 }

@@ -1,3 +1,10 @@
+values:
+  ServiceRequest: !RestRequest
+    url: 'https://service.example.com/{path}'
+    headers:
+      X-API-Key: !Setting { extension: highlevel_test, name: apiKey }
+    errorPath: error
+
 fieldButtons:
   steps:
     field: tt_content.header
@@ -27,6 +34,16 @@ fieldButtons:
         errorPath: error
       - !Cache { lifetime: 3600 }
       - !StdWrap { crop: '100|…|1' }
+  summarize:
+    field: tt_content.subheader
+    label: 'Summarize'
+    confirm: false
+    value: !ServiceRequest
+      urlVariables: { path: summarize }
+      query:
+        text: !RecordField { name: header }
+        language: !Language
+      responsePath: text
 
 listContentElements:
   events:

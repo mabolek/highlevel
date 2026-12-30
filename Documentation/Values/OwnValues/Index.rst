@@ -6,7 +6,8 @@
 Your Own Values
 ===============
 
-With :php:`#[YamlValue]`, a PHP class becomes available in YAML, in your own and in all other extensions.
+With :php:`#[YamlValue]`, a PHP class becomes available in YAML, in your own and in all other extensions. If you only want
+to reuse a value that already exists, :ref:`give it a name <named-values>` instead.
 
 An Invokable Class
 ------------------

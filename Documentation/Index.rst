@@ -69,6 +69,7 @@ Highlevel has two building blocks:
     Values/Transforming/Index
     Values/Steps/Index
     Values/Caching/Index
+    Values/NamedValues/Index
     Values/OwnValues/Index
 
 ..  toctree::

@@ -10,6 +10,8 @@ use TYPO3\CMS\Core\Utility\StringUtility;
 
 final class FieldButtonControl extends AbstractNode
 {
+    private const LABELS = 'LLL:EXT:highlevel/Resources/Private/Language/locallang.xlf:confirm.';
+
     public function __construct(
         private readonly FieldButtonRegistry $registry,
     ) {
@@ -39,10 +41,27 @@ final class FieldButtonControl extends AbstractNode
                 'data-field' => $this->data['fieldName'],
                 'data-uid' => (string)$this->data['databaseRow']['uid'],
                 'data-element' => $this->data['parameterArray']['itemFormElName'],
+                ...($button['confirm'] ? $this->getConfirmationAttributes() : []),
             ],
             'javaScriptModules' => [
                 JavaScriptModuleInstruction::create('@mabolek/highlevel/field-button.js')->instance('#' . $id),
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getConfirmationAttributes(): array
+    {
+        $languageService = $GLOBALS['LANG'];
+
+        return [
+            'data-confirm' => $languageService->sL(self::LABELS . 'title'),
+            'data-confirm-current' => $languageService->sL(self::LABELS . 'current'),
+            'data-confirm-new' => $languageService->sL(self::LABELS . 'new'),
+            'data-confirm-keep' => $languageService->sL(self::LABELS . 'keep'),
+            'data-confirm-replace' => $languageService->sL(self::LABELS . 'replace'),
         ];
     }
 }

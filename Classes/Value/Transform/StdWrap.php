@@ -54,6 +54,17 @@ final readonly class StdWrap implements ValueProvider
     }
 
     /**
+     * Puts functions in the order that validate() expects. Everything else comes after them.
+     *
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
+    public static function sort(array $arguments): array
+    {
+        return [...array_intersect_key(array_flip(self::FUNCTIONS), $arguments), ...$arguments];
+    }
+
+    /**
      * @param list<string> $functions
      * @throws \InvalidArgumentException
      */

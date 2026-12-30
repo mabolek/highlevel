@@ -20,8 +20,10 @@ use Mabolek\Highlevel\Value\Source\FileContent;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
 use Mabolek\Highlevel\Value\Source\ItemsPerPage;
+use Mabolek\Highlevel\Value\Source\Language;
 use Mabolek\Highlevel\Value\Source\PageNumber;
 use Mabolek\Highlevel\Value\Source\PageOffset;
+use Mabolek\Highlevel\Value\Source\RecordField;
 use Mabolek\Highlevel\Value\Source\RestRequest;
 use Mabolek\Highlevel\Value\Source\Setting;
 use Mabolek\Highlevel\Value\Transform\Base64Encode;
@@ -39,9 +41,11 @@ abstract class YamlPassTestCase extends UnitTestCase
         'Input' => Input::class,
         'ItemId' => ItemId::class,
         'ItemsPerPage' => ItemsPerPage::class,
+        'Language' => Language::class,
         'PageNumber' => PageNumber::class,
         'PageOffset' => PageOffset::class,
         'Previous' => Previous::class,
+        'RecordField' => RecordField::class,
         'RestRequest' => RestRequest::class,
         'Setting' => Setting::class,
         'StdWrap' => StdWrap::class,
@@ -53,11 +57,19 @@ abstract class YamlPassTestCase extends UnitTestCase
         'UpperCase' => UpperCase::class,
     ];
 
-    protected function process(string $yaml): ContainerBuilder
+    /**
+     * @param string ...$yaml The content of the file in one or more extensions
+     */
+    protected function process(string ...$yaml): ContainerBuilder
     {
-        $file = tempnam(sys_get_temp_dir(), 'highlevel');
-        self::assertIsString($file);
-        file_put_contents($file, $yaml);
+        $files = [];
+
+        foreach ($yaml as $index => $content) {
+            $file = tempnam(sys_get_temp_dir(), 'highlevel');
+            self::assertIsString($file);
+            file_put_contents($file, $content);
+            $files[$index === 0 ? 'my_extension' : 'extension_' . $index] = $file;
+        }
 
         $container = new ContainerBuilder();
 
@@ -67,11 +79,11 @@ abstract class YamlPassTestCase extends UnitTestCase
 
         try {
             (new YamlPass(
-                ['my_extension' => $file],
+                $files,
                 [new FieldButtonIntegration(), new ContentElementIntegration()]
             ))->process($container);
         } finally {
-            unlink($file);
+            array_map(unlink(...), $files);
         }
 
         return $container;

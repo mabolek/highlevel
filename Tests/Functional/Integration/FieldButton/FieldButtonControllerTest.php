@@ -9,13 +9,17 @@ use Mabolek\Highlevel\Tests\Functional\AbstractHighlevelTestCase;
 use Mabolek\HighlevelTest\Service;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Core\ClassLoadingInformation;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 final class FieldButtonControllerTest extends AbstractHighlevelTestCase
 {
@@ -23,6 +27,7 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
     private const FILE_INFORMATION = 'mabolek-highleveltest-fileinformation';
     private const STEPS = 'highlevel-highlevel_test-steps';
     private const DESCRIBE = 'highlevel-highlevel_test-describe';
+    private const SUMMARIZE = 'highlevel-highlevel_test-summarize';
     private const HEADER = ['table' => 'tt_content', 'field' => 'header', 'uid' => '1'];
     private const METADATA = ['table' => 'sys_file_metadata', 'field' => 'alternative', 'uid' => '1'];
     private const REFERENCE = ['table' => 'sys_file_reference', 'field' => 'alternative', 'uid' => '1'];
@@ -88,6 +93,41 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
             'right.txt|sys_file_reference|1|current|secret-key',
             $this->getValue($this->click(self::FILE_INFORMATION, self::REFERENCE, 'current'))
         );
+    }
+
+    #[Test]
+    public function namedValueCanUseRecordAndLanguage(): void
+    {
+        $this->writeSite();
+        Service::answer('/summarize', static fn(array $query): array => ['text' => implode('|', $query)]);
+
+        $response = $this->click(self::SUMMARIZE, ['field' => 'subheader'] + self::HEADER);
+
+        self::assertSame('Editable|de', $this->getValue($response));
+        self::assertSame(['secret-key'], Service::$apiKeys);
+    }
+
+    #[Test]
+    public function addressOfServiceIsNotShown(): void
+    {
+        $this->writeSite();
+        Service::$isDown = true;
+
+        $response = $this->click(self::SUMMARIZE, ['field' => 'subheader'] + self::HEADER);
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertSame('The service could not be reached.', $this->getMessage($response));
+    }
+
+    #[Test]
+    #[TestWith(['client'])]
+    #[TestWith(['code'])]
+    public function technicalMessageIsNotShown(string $value): void
+    {
+        $response = $this->click('mabolek-highleveltest-broken', self::HEADER, $value);
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertSame('Something went wrong. The reason is in the TYPO3 log.', $this->getMessage($response));
     }
 
     #[Test]
@@ -214,6 +254,18 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
     public function incompleteRequestIsRejected(): void
     {
         self::assertSame(404, $this->click('', [])->getStatusCode());
+    }
+
+    private function writeSite(): void
+    {
+        $path = $this->instancePath . '/typo3conf/sites/test';
+        GeneralUtility::mkdir_deep($path);
+        file_put_contents($path . '/config.yaml', Yaml::dump([
+            'rootPageId' => 1,
+            'base' => 'https://example.com/',
+            'languages' => [['languageId' => 0, 'title' => 'German', 'locale' => 'de_DE.UTF-8', 'base' => '/']],
+        ], 10));
+        $this->get(CacheManager::class)->flushCaches();
     }
 
     private function click(string $button, array $target, string $value = '', int $userUid = 1): ResponseInterface

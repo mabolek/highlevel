@@ -19,11 +19,13 @@ final readonly class FieldButton
      *     list of them. "*" replaces a table or a field and only matches editable plain text fields.
      * @param string $label Plain text or a translation domain / LLL reference
      * @param string $icon Icon identifier or EXT: path to an image file
+     * @param bool $confirm Whether editors are asked before an existing text is replaced
      */
     public function __construct(
         public string|array|ExtensionSetting $field,
         public string $label,
         public string $icon = 'actions-bolt',
+        public bool $confirm = true,
     ) {
     }
 
@@ -36,6 +38,7 @@ final readonly class FieldButton
                 : [],
             'label' => $this->label,
             'icon' => $this->icon,
+            'confirm' => $this->confirm,
         ];
     }
 }

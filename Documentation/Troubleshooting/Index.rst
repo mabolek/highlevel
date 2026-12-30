@@ -16,7 +16,7 @@ Messages When Flushing the Cache
     *   -   Message
         -   Solution
     *   -   Unknown key "…"
-        -   The top-level key is not a kind of :ref:`integration <integrations>`. The message lists all of them.
+        -   The top-level key is neither ``values`` nor a kind of :ref:`integration <integrations>`. The message lists all of them.
     *   -   Unknown value "!…"
         -   The name is misspelled, or the extension that provides the value is not installed. The message lists all available names.
     *   -   … has no argument named "$…"
@@ -43,6 +43,12 @@ Messages When Flushing the Cache
         -   Write :yaml:`cache: { lifetime: 900 }`, not :yaml:`cache: 900`.
     *   -   … expects "table.field" targets
         -   Check the field names of the button, also in the extension settings.
+    *   -   The name is already used in …
+        -   Another value has the same name, in YAML or in PHP. Rename one of them.
+    *   -   The values use each other in a circle …
+        -   Follow the names in the message, and take one of them out.
+    *   -   "!…" stands for "!Steps" and therefore takes no arguments
+        -   Write the steps out, or use a PHP class.
     *   -   Both … and … use #[YamlValue(…)]
         -   Two extensions use the same name. Rename one of them.
     *   -   no such table: cache_highlevel
@@ -62,6 +68,7 @@ The Content Element Stays Empty
 
 *   Does the template use the right variable? Lists are in ``{items}``, single items in ``{item}``.
 *   Is ``{error}`` set? The reason is in the TYPO3 log.
+*   "The answer of the service is not JSON" in the log means that the service sent something else, such as an HTML page.
 *   "The value must be a list. Is "responsePath" missing?" in the log means that the list is deeper in the response.
 *   Does the service expect another method than GET?
 

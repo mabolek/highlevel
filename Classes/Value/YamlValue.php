@@ -19,7 +19,7 @@ final readonly class YamlValue
         public string $name,
     ) {
         if (preg_match('/^[A-Za-z][\w.:-]*$/', $name) !== 1) {
-            throw new \InvalidArgumentException('"' . $name . '" is not a valid #[YamlValue] name.', 1767267821);
+            throw new \InvalidArgumentException('"' . $name . '" is not a valid name for a value.', 1767267821);
         }
     }
 }

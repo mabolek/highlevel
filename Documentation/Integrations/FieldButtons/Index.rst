@@ -30,6 +30,8 @@ In YAML
         -   *Required.* Text shown when hovering over the button. Can be a language label.
     *   -   ``icon``
         -   An icon identifier, or the path to an image file starting with ``EXT:``. Default: ``actions-bolt``
+    *   -   ``confirm``
+        -   Whether the editor is asked before an existing text is replaced. Default: ``true``. See :ref:`button-confirm`.
     *   -   ``value``
         -   *Required.* A :ref:`value <values>` that returns the new value, or the name of a PHP class with an :php:`__invoke()` method.
 
@@ -114,6 +116,17 @@ The list of fields can come from an extension setting:
 
 In PHP, write :php:`#[FieldButton(new ExtensionSetting('my_extension', 'fields'), label: '…')]`.
 
+..  _button-confirm:
+
+Replace Existing Text
+---------------------
+
+If the field already has a text, the editor sees the current and the new text and decides which one to keep. Nothing is
+asked if the field is empty or the text stays the same.
+
+This is in the way if a button only formats what is already there. Turn it off with :yaml:`confirm: false`, or
+:php:`confirm: false` in the attribute.
+
 New Records
 -----------
 
@@ -125,7 +138,7 @@ Errors
 
 If something goes wrong, the field keeps its value, and the editor sees a notification with the message of the
 exception. The full exception is in the TYPO3 log. In a PHP class, throw an exception with a message that helps the
-editor.
+editor. Errors in the code and messages of HTTP clients are not shown, because they can contain addresses and keys.
 
 Permissions
 -----------

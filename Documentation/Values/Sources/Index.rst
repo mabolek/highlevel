@@ -24,6 +24,12 @@ Sources get something from outside your configuration.
     *   -   The text in the form field
         -   :yaml:`!FieldValue`
         -   Field buttons
+    *   -   Another field of the same record
+        -   :yaml:`!RecordField`
+        -   Everywhere
+    *   -   The language of the page or record
+        -   :yaml:`!Language`
+        -   Everywhere
     *   -   The image or document of a record
         -   :yaml:`!FileContent`
         -   Field buttons for files

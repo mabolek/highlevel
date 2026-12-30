@@ -17,6 +17,21 @@
             <trans-unit id="singleViewPage.description">
                 <source>A page with this same content element. Leave empty to show single items on this page.</source>
             </trans-unit>
+            <trans-unit id="confirm.title">
+                <source>Replace the Text?</source>
+            </trans-unit>
+            <trans-unit id="confirm.current">
+                <source>Current text</source>
+            </trans-unit>
+            <trans-unit id="confirm.new">
+                <source>New text</source>
+            </trans-unit>
+            <trans-unit id="confirm.keep">
+                <source>Keep Current Text</source>
+            </trans-unit>
+            <trans-unit id="confirm.replace">
+                <source>Replace</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

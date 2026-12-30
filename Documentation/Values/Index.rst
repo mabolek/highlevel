@@ -18,7 +18,7 @@ Values can contain other values, so you can build what you need from small parts
         -   Values
     *   -   :ref:`Sources <sources>`
         -   Get something from somewhere
-        -   ``!RestRequest``, ``!FieldValue``, ``!FileContent``, ``!Input``, ``!Setting``, ``!ItemId``, ``!PageNumber``, ``!PageOffset``, ``!ItemsPerPage``
+        -   ``!RestRequest``, ``!FieldValue``, ``!RecordField``, ``!FileContent``, ``!Input``, ``!Setting``, ``!Language``, ``!ItemId``, ``!PageNumber``, ``!PageOffset``, ``!ItemsPerPage``
     *   -   :ref:`Transforming <transforming>`
         -   Change a value
         -   ``!StdWrap``, ``!Base64Encode``
@@ -39,4 +39,5 @@ This button uses one of each. It gets the value of the field, changes it, and do
           - !FieldValue
           - !StdWrap { trim: true, stripHtml: true }
 
-All arguments are in the :ref:`yaml-reference`. If something is missing, write :ref:`your own value <own-values>`.
+All arguments are in the :ref:`yaml-reference`. If you need the same value more than once, give it
+:ref:`a name <named-values>`. If something is missing, write :ref:`your own value <own-values>`.

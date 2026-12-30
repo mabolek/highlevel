@@ -11,13 +11,16 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Reads Configuration/Highlevel.yaml files and lets each integration create services from its own part of them.
+ * Reads Configuration/Highlevel.yaml files and lets each integration create services from its own part of them. The
+ * "values" in all files are available everywhere.
  *
  * Runs after attributes have been read and before the compiler passes of the integrations.
  */
 final class YamlPass implements CompilerPassInterface
 {
     public const TAG = 'highlevel.yaml_value';
+
+    private const NAMED_VALUES = 'values';
 
     /** @var array<string, Integration> */
     private readonly array $integrations;
@@ -41,13 +44,22 @@ final class YamlPass implements CompilerPassInterface
 
     public function process(ContainerBuilder $container): void
     {
-        $converter = new ValueConverter($this->collectClasses($container));
+        $classes = $this->collectClasses($container);
+        $contents = array_map(
+            static fn(string $file): array => Yaml::parseFile($file, Yaml::PARSE_CUSTOM_TAGS) ?? [],
+            $this->files
+        );
+        $namedValues = $this->collectNamedValues($contents, $classes);
+        $converter = new ValueConverter($classes);
 
-        foreach ($this->files as $extensionKey => $file) {
-            foreach (Yaml::parseFile($file, Yaml::PARSE_CUSTOM_TAGS) ?? [] as $yamlKey => $entries) {
+        foreach ($contents as $extensionKey => $content) {
+            $file = $this->files[$extensionKey];
+            unset($content[self::NAMED_VALUES]);
+
+            foreach ($content as $yamlKey => $entries) {
                 $integration = $this->integrations[$yamlKey] ?? throw new \LogicException(
                     'Unknown key "' . $yamlKey . '" in ' . $file . '. Available: '
-                    . implode(', ', array_keys($this->integrations)) . '.',
+                    . implode(', ', [self::NAMED_VALUES, ...array_keys($this->integrations)]) . '.',
                     1767267872
                 );
 
@@ -59,7 +71,7 @@ final class YamlPass implements CompilerPassInterface
                                 $yamlKey,
                                 $extensionKey,
                                 $name,
-                                $arguments,
+                                $namedValues->expand($arguments),
                                 $converter
                             )
                         )
@@ -67,6 +79,37 @@ final class YamlPass implements CompilerPassInterface
                 }
             }
         }
+    }
+
+    /**
+     * Reads the names in all files first, because every extension can use the names of all others.
+     *
+     * @param array<string, array> $contents Extension key => content of the YAML file
+     * @param array<string, class-string> $classes #[YamlValue] name => class
+     * @throws \LogicException
+     */
+    private function collectNamedValues(array $contents, array $classes): NamedValues
+    {
+        $namedValues = new NamedValues($classes);
+        $places = [];
+
+        foreach ($contents as $extensionKey => $content) {
+            foreach ($content[self::NAMED_VALUES] ?? [] as $name => $value) {
+                $file = $this->files[$extensionKey];
+                $places[$name] ??= 'value "' . $name . '" in ' . $file;
+
+                $this->explainErrors(
+                    'value "' . $name . '" in ' . $file,
+                    static fn() => $namedValues->add((string)$name, $value, $file)
+                );
+            }
+        }
+
+        foreach ($places as $name => $place) {
+            $this->explainErrors($place, static fn() => $namedValues->validate((string)$name));
+        }
+
+        return $namedValues;
     }
 
     /**

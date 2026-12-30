@@ -28,7 +28,13 @@ final class YamlPassTest extends YamlPassTestCase
         self::assertSame(FieldButtonValue::class, $definition->getClass());
         self::assertSame(FieldValue::class, $definition->getArgument('$value')->getClass());
         self::assertSame(
-            [['fields' => ['tt_content.header'], 'setting' => [], 'label' => 'Test', 'icon' => 'actions-bolt']],
+            [[
+                'fields' => ['tt_content.header'],
+                'setting' => [],
+                'label' => 'Test',
+                'icon' => 'actions-bolt',
+                'confirm' => true,
+            ]],
             $definition->getTag(FieldButtonPass::TAG)
         );
     }
@@ -256,7 +262,7 @@ final class YamlPassTest extends YamlPassTestCase
     public function unknownTopLevelKeyIsExplained(): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('Available: fieldButtons, itemContentElements, listContentElements');
+        $this->expectExceptionMessage('Available: values, fieldButtons, itemContentElements, listContentElements');
 
         $this->process("contentElements:\n  test:\n    label: 'Test'");
     }

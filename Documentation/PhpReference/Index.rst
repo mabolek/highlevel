@@ -21,7 +21,7 @@ Attributes
         -   Description
     *   -   ``#[FieldButton]``
         -   Class
-        -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``
+        -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``, ``confirm``
     *   -   ``#[ItemContentElement]``
         -   Class
         -   Creates an :ref:`item content element <item-content-elements>`. Arguments: ``name``, ``label``, ``description``, ``icon``, ``group``, ``fields``, ``template``, ``cacheLifetime``
@@ -65,7 +65,7 @@ The namespaces follow the same groups as this documentation. All start with :php
     *   -   ``Cache``
         -   ``DataCache``, ``CacheKeyPart``
     *   -   ``Http``
-        -   ``JsonClient``, ``JsonResult``, ``HttpStatusException``
+        -   ``JsonClient``, ``JsonResult``, ``ConnectionException``, ``HttpStatusException``, ``InvalidResponseException``
     *   -   ``Settings``
         -   ``ExtensionSetting``
 
@@ -140,8 +140,21 @@ constructor.
     // Everything else
     $result = $this->http->request('PUT', 'https://api.example.com/events/42', json: ['name' => 'Concert']);
 
-A status from 400 throws an :php:`HttpStatusException` with the status as its code. ``errorPath`` adds the message of the
-service to it.
+Every failure throws an exception with a message that can be shown to editors:
+
+..  list-table::
+    :header-rows: 1
+    :widths: 35 65
+
+    *   -   Exception
+        -   When
+    *   -   ``ConnectionException``
+        -   There was no answer. The reason is in the TYPO3 log.
+    *   -   ``HttpStatusException``
+        -   The status is 400 or higher. It is the code of the exception, and ``errorPath`` adds the message of the service.
+    *   -   ``InvalidResponseException``
+        -   The answer is not JSON, for example a maintenance page. An empty answer is only accepted with status 204 or after sending data.
+
 
 The result is a :php:`JsonResult`:
 

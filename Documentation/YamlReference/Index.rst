@@ -53,6 +53,14 @@ Sources
         -   The number of items to skip
         -
         -   With ``pagination``
+    *   -   :ref:`!Language <yaml-language>`
+        -   The language of the page or record
+        -   ✓
+        -   ✓
+    *   -   :ref:`!RecordField <yaml-recordfield>`
+        -   Another field of the record
+        -   ✓
+        -   ✓
     *   -   :ref:`!RestRequest <yaml-restrequest>`
         -   The response of a service
         -   ✓
@@ -101,6 +109,26 @@ What the editor entered in a field of the content element.
 
 The identifier of the item that a single view page shows. No arguments.
 
+..  _yaml-language:
+
+!Language
+~~~~~~~~~
+
+The language of the page in a content element, and the language of the record in a field button, for example ``en``. It
+comes from the ``locale`` in the site configuration.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``withRegion``
+        -   ``true`` for ``en-US`` instead of ``en``, if the ``locale`` has a region. Default: ``false``
+
+File metadata belongs to all sites. If your sites use different languages for the same language ID, Highlevel cannot know
+which one is right, and the button shows an error.
+
 ..  _yaml-pagination:
 
 !ItemsPerPage, !PageNumber, and !PageOffset
@@ -123,6 +151,24 @@ Only :yaml:`!PageNumber` has an argument:
     *   -   ``first``
         -   The number that the service uses for the first page. Default: ``1``
 
+
+..  _yaml-recordfield:
+
+!RecordField
+~~~~~~~~~~~~
+
+Any field of the record next to the button, or of the content element.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``name``
+        -   *Required.* The name of the field in the database
+
+In a form, this is the text that was last saved. Only :yaml:`!FieldValue` includes changes that have not been saved.
 
 ..  _yaml-restrequest:
 

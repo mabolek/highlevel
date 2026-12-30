@@ -27,4 +27,5 @@ integrations:
         responsePath: result
 
       # Keep the current text if the service returns nothing.
-      - !StdWrap { ifEmpty: !FieldValue, crop: '125|…|1' }
+      - !IfEmpty { then: !FieldValue }
+      - !Crop { maxCharacters: 125 }

@@ -11,7 +11,6 @@ use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\RestRequest;
-use Mabolek\Highlevel\Value\Transform\StdWrap;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Yaml\Tag\TaggedValue;
@@ -97,7 +96,6 @@ final class ValueConverter
             Steps::class => $this->convertSteps($value->getValue(), $scope),
             Cache::class => $this->convertCache($this->getArguments($value), $scope, $inSteps),
             RestRequest::class => $this->convertRequest($this->getArguments($value), $scope, $inSteps),
-            StdWrap::class => $this->convertStdWrap($this->getArguments($value), $scope, $inSteps),
             default => $this->convertObject($name, $class, $this->getArguments($value), $scope, $inSteps),
         };
     }
@@ -200,20 +198,6 @@ final class ValueConverter
         return $this->cacheFactory->create($request, $cache);
     }
 
-    private function convertStdWrap(array $arguments, ValueScope $scope, bool $inSteps): Definition
-    {
-        $functions = array_diff_key($arguments, ['value' => true]);
-        StdWrap::validate(array_keys($functions));
-
-        return $this->convertObject(
-            'StdWrap',
-            StdWrap::class,
-            [...array_intersect_key($arguments, ['value' => true]), 'functions' => $functions],
-            $scope,
-            $inSteps
-        );
-    }
-
     /**
      * @param class-string $class
      * @throws \InvalidArgumentException
@@ -233,11 +217,66 @@ final class ValueConverter
             $arguments['value'] = new TaggedValue('Previous', '');
         }
 
-        $arguments = $this->convertAny($arguments, $scope, $inSteps);
+        $this->checkRequired($name, $class, $arguments);
+        $arguments = $this->convertAny($this->convertOptions($name, $class, $arguments), $scope, $inSteps);
 
         return is_subclass_of($class, ValueProvider::class)
             ? DefinitionFactory::create($class, $arguments)
             : $this->createInvokable($name, $class, $arguments, $scope);
+    }
+
+    /**
+     * Services are added automatically, and so is everything with an attribute. The rest has to be in YAML.
+     *
+     * @param class-string $class
+     * @throws \InvalidArgumentException
+     */
+    private function checkRequired(string $name, string $class, array $arguments): void
+    {
+        foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+            $type = $parameter->getType();
+            $isService = $type instanceof \ReflectionNamedType && !$type->isBuiltin() && !enum_exists($type->getName());
+
+            if (
+                !$isService
+                && !$parameter->isOptional()
+                && $parameter->getAttributes() === []
+                && !array_key_exists($parameter->getName(), $arguments)
+            ) {
+                throw new \InvalidArgumentException(
+                    '"!' . $name . '" needs "' . $parameter->getName() . '".',
+                    1767267891
+                );
+            }
+        }
+    }
+
+    /**
+     * Arguments with a fixed set of options have an enum as their type.
+     *
+     * @param class-string $class
+     * @throws \InvalidArgumentException
+     */
+    private function convertOptions(string $name, string $class, array $arguments): array
+    {
+        foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+            $enum = ltrim((string)$parameter->getType(), '?');
+            $option = $arguments[$parameter->getName()] ?? null;
+
+            if ($option === null || !is_subclass_of($enum, \BackedEnum::class)) {
+                continue;
+            }
+
+            $options = array_column($enum::cases(), null, 'value');
+            $arguments[$parameter->getName()] = (is_string($option) ? $options[$option] ?? null : null)
+                ?? throw new \InvalidArgumentException(
+                    '"' . $parameter->getName() . '" of "!' . $name . '" must be one of: '
+                    . implode(', ', array_keys($options)) . '.',
+                    1767267890
+                );
+        }
+
+        return $arguments;
     }
 
     private function createInvokable(string $name, string $class, array $arguments, ValueScope $scope): Definition
@@ -293,7 +332,7 @@ final class ValueConverter
         foreach ($steps as $index => $step) {
             if (!$step instanceof TaggedValue) {
                 throw new \InvalidArgumentException(
-                    'Step ' . ($index + 1) . ' is not a tag such as "!StdWrap".',
+                    'Step ' . ($index + 1) . ' is not a tag such as "!Trim".',
                     1767267817
                 );
             }

@@ -4,11 +4,7 @@ integrations:
     label: 'Clean Up Heading'
     icon: actions-brand-typo3
     value: !Steps
-      - !StdWrap { trim: true, stripHtml: true }
-      - !StdWrap
-        replacement:
-          10:
-            search: '/\s+/'
-            replace: ' '
-            useRegExp: true
+      - !StripHtml
+      - !Trim
+      - !Replace { search: '/\s+/', replace: ' ', regularExpression: true }
       - !TitleCase { lowercase: [a, an, and, of, the, with] }

@@ -11,12 +11,13 @@ integrations:
     label: 'Steps'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
     value: !Steps
-      - !StdWrap { trim: true, stripHtml: true }
+      - !StripHtml
+      - !Trim
       - !test:Shout { suffix: '!!' }
   fromSetting: !FieldButton
     field: !Setting { extension: highlevel_test, name: fields }
     label: 'From Setting'
-    value: !StdWrap { value: !FieldValue, wrap: '[|]' }
+    value: !Wrap { value: !FieldValue, before: '[', after: ']' }
   describe: !FieldButton
     field: [sys_file_metadata.alternative, sys_file_reference.alternative]
     label: 'Describe'
@@ -33,7 +34,7 @@ integrations:
         responsePath: text
         errorPath: error
       - !Cache { lifetime: 3600 }
-      - !StdWrap { crop: '100|…|1' }
+      - !Crop { maxCharacters: 100 }
   summarize: !FieldButton
     field: tt_content.subheader
     label: 'Summarize'

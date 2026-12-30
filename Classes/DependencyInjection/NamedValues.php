@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\DependencyInjection;
 
-use Mabolek\Highlevel\Value\Transform\StdWrap;
 use Mabolek\Highlevel\Value\YamlValue;
 use Symfony\Component\Yaml\Tag\TaggedValue;
 
@@ -143,11 +142,7 @@ final class NamedValues
         $presets = $value->getValue();
         $arguments = $this->isMap($presets) ? $this->merge($presets, $arguments) : $arguments;
 
-        // Nobody can see the order of the merged functions, so it must not matter.
-        return new TaggedValue(
-            $value->getTag(),
-            $value->getTag() === 'StdWrap' ? StdWrap::sort($arguments) : $arguments
-        );
+        return new TaggedValue($value->getTag(), $arguments);
     }
 
     private function merge(array $presets, array $arguments): array

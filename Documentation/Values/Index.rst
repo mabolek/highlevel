@@ -21,7 +21,7 @@ Values can contain other values, so you can build what you need from small parts
         -   ``!RestRequest``, ``!FieldValue``, ``!RecordField``, ``!FileContent``, ``!Input``, ``!Setting``, ``!Language``, ``!ItemId``, ``!PageNumber``, ``!PageOffset``, ``!ItemsPerPage``
     *   -   :ref:`Transforming <transforming>`
         -   Change a value
-        -   ``!StdWrap``, ``!Base64Encode``
+        -   ``!Trim``, ``!Crop``, ``!Replace``, ``!ChangeCase``, ``!Date``, ``!IfEmpty``, ``!Base64Encode``, and more
     *   -   Flow
         -   Decide what runs, and when
         -   ``!Steps`` and ``!Previous`` for :ref:`several steps <steps>`, ``!Cache`` for :ref:`caching <caching>`
@@ -37,7 +37,8 @@ This button uses one of each. It gets the value of the field, changes it, and do
         label: 'Tidy Up'
         value: !Steps
           - !FieldValue
-          - !StdWrap { trim: true, stripHtml: true }
+          - !StripHtml
+          - !Trim
 
 All arguments are in the :ref:`yaml-reference`. If you need the same value more than once, give it
 :ref:`a name <named-values>`. If something is missing, write :ref:`your own value <own-values>`.

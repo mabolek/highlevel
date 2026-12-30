@@ -3,5 +3,5 @@ integrations:
     field: tt_content.header
     label: 'Shout Louder'
     value: !Steps
-      - !StdWrap { trim: true }
+      - !Trim
       - !my:Shout { exclamationMarks: 3 }

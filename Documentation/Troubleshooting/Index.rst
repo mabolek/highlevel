@@ -25,16 +25,16 @@ Messages When Flushing the Cache
         -   The key below a tag is misspelled.
     *   -   Unknown named parameter $…
         -   A key of the integration itself is misspelled, or it belongs to another kind. For example, ``pagination`` is only for lists.
+    *   -   "!…" needs "…"
+        -   A required argument is missing. See the :ref:`yaml-reference`.
     *   -   "!…" needs a "value"
         -   Outside of steps, there is no previous result. Add ``value``.
     *   -   "!…" cannot be used here
         -   For example, :yaml:`!Input` only works in content elements, and :yaml:`!FieldValue` only in buttons.
     *   -   Step … does not use the result of step …
         -   Add :yaml:`!Previous` where the result belongs, or remove the step before.
-    *   -   stdWrap always runs these functions in the order …
-        -   Use the order in the message, or several :yaml:`!StdWrap` steps.
-    *   -   … does not support "…"
-        -   The stdWrap function is not available. See :ref:`the list <yaml-stdwrap>`.
+    *   -   "…" of "!…" must be one of: …
+        -   The option is misspelled. The message lists all of them.
     *   -   "!RestRequest" with "json" also needs a "method"
         -   GET requests do not send data. Add :yaml:`method: POST`, or use ``query``.
     *   -   "!PageNumber" and "!PageOffset" load a part of the list …

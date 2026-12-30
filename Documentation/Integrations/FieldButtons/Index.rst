@@ -112,7 +112,7 @@ The list of fields can come from an extension setting:
       upperCase: !FieldButton
         field: !Setting { extension: my_extension, name: fields }
         label: 'Convert to Uppercase'
-        value: !StdWrap { value: !FieldValue, case: upper }
+        value: !ChangeCase { value: !FieldValue, to: upper }
 
 In PHP, write :php:`#[FieldButton(new ExtensionSetting('my_extension', 'fields'), label: '…')]`.
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\DependencyInjection\NamedValues;
-use Mabolek\Highlevel\Value\Transform\StdWrap;
+use Mabolek\Highlevel\Value\Transform\Trim;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
@@ -19,8 +19,8 @@ final class NamedValuesTest extends YamlPassTestCase
           cache: { lifetime: 900, stale: 3600 }
           json: { filter: { city: Oslo, limit: 5 }, tags: [a, b] }
         EventsApi: !Api { urlVariables: { resource: events } }
-        Teaser: !StdWrap { stripHtml: true, crop: '10|…|1' }
-        Clean: !Steps [!StdWrap { trim: true }, !StdWrap { case: upper }]
+        Teaser: !Crop { maxCharacters: 10, append: '' }
+        Clean: !Steps [!Trim, !ChangeCase { to: upper }]
         Remember: !Cache { lifetime: 60 }
         City: !Input { name: city }
         YAML;
@@ -41,11 +41,7 @@ final class NamedValuesTest extends YamlPassTestCase
                 '!Cache { lifetime: 60, value: !Input { name: city } }',
             ],
             'name in a list' => ['[!City, text]', '[!Input { name: city }, text]'],
-            'steps' => ['!Clean', '!Steps [!StdWrap { trim: true }, !StdWrap { case: upper }]'],
-            'functions are sorted' => [
-                '!Teaser { value: !City, wrap: "[|]", trim: true }',
-                '!StdWrap { trim: true, stripHtml: true, crop: "10|…|1", wrap: "[|]", value: !Input { name: city } }',
-            ],
+            'steps' => ['!Clean', '!Steps [!Trim, !ChangeCase { to: upper }]'],
             'maps are merged, everything else is replaced' => [
                 <<<'YAML'
                     !Api
@@ -120,8 +116,8 @@ final class NamedValuesTest extends YamlPassTestCase
     {
         $container = $this->process(
             "integrations:\n  test: !FieldButton\n    field: tt_content.header\n    label: 'Test'\n    value: !Second",
-            "values:\n  Second: !First { trim: true }",
-            "values:\n  First: !StdWrap { value: !FieldValue }"
+            "values:\n  Second: !First { append: '' }",
+            "values:\n  First: !Crop { value: !FieldValue, maxCharacters: 5 }"
         );
 
         self::assertTrue($container->hasDefinition('highlevel.my_extension.test'));
@@ -160,8 +156,8 @@ final class NamedValuesTest extends YamlPassTestCase
 
         return [
             'name of a class' => [
-                ['values: { StdWrap: !FieldValue }'],
-                'The name is already used in ' . StdWrap::class,
+                ['values: { Trim: !FieldValue }'],
+                'The name is already used in ' . Trim::class,
             ],
             'name in two extensions' => [
                 ['values: { Text: !FieldValue }', 'values: { Text: !FieldValue }'],
@@ -179,11 +175,11 @@ final class NamedValuesTest extends YamlPassTestCase
             ],
             'uses itself in an argument' => [['values: { A: !A { value: !A } }'], 'circle: !A → !A.'],
             'arguments for steps' => [
-                ['values: { Clean: !Steps [!StdWrap { trim: true }] }' . $button . '!Clean { value: !FieldValue }'],
+                ['values: { Clean: !Steps [!Trim] }' . $button . '!Clean { value: !FieldValue }'],
                 '"!Clean" stands for "!Steps" and therefore takes no arguments.',
             ],
             'list as arguments' => [
-                ['values: { Text: !StdWrap { trim: true } }' . $button . '!Text [!FieldValue]'],
+                ['values: { Text: !Trim }' . $button . '!Text [!FieldValue]'],
                 '"!Text" needs named arguments.',
             ],
             'not available in buttons' => [

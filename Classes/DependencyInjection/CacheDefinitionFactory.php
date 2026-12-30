@@ -12,8 +12,6 @@ use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\FileContent;
 use Mabolek\Highlevel\Value\Source\RestRequest;
-use Mabolek\Highlevel\Value\Transform\Base64Encode;
-use Mabolek\Highlevel\Value\Transform\StdWrap;
 use Symfony\Component\DependencyInjection\Definition;
 use TYPO3\CMS\Core\Resource\File;
 
@@ -22,8 +20,8 @@ use TYPO3\CMS\Core\Resource\File;
  */
 final class CacheDefinitionFactory
 {
-    /** Values whose result depends on their arguments only */
-    private const PURE = [Base64Encode::class, RestRequest::class, StdWrap::class];
+    /** The result of these values depends on their arguments only. */
+    private const TRANSFORM_NAMESPACE = 'Mabolek\\Highlevel\\Value\\Transform\\';
 
     /**
      * @param array $options "lifetime" and "stale"
@@ -146,11 +144,8 @@ final class CacheDefinitionFactory
             return [$definition];
         }
 
-        // Nested stdWrap options can read fields of the record.
-        $hasNestedOptions = $class === StdWrap::class
-            && array_filter($definition->getArgument('$functions'), is_array(...)) !== [];
-
-        if (in_array($class, self::PURE, true) && !$hasNestedOptions) {
+        // Only the ones that come with Highlevel. Nobody knows what those of other extensions read.
+        if ($class === RestRequest::class || str_starts_with($class, self::TRANSFORM_NAMESPACE)) {
             return [];
         }
 

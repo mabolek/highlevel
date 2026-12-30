@@ -27,7 +27,12 @@ use Mabolek\Highlevel\Value\Source\RecordField;
 use Mabolek\Highlevel\Value\Source\RestRequest;
 use Mabolek\Highlevel\Value\Source\Setting;
 use Mabolek\Highlevel\Value\Transform\Base64Encode;
-use Mabolek\Highlevel\Value\Transform\StdWrap;
+use Mabolek\Highlevel\Value\Transform\ChangeCase;
+use Mabolek\Highlevel\Value\Transform\Crop;
+use Mabolek\Highlevel\Value\Transform\IfEmpty;
+use Mabolek\Highlevel\Value\Transform\StripHtml;
+use Mabolek\Highlevel\Value\Transform\Trim;
+use Mabolek\Highlevel\Value\Transform\Wrap;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -36,8 +41,11 @@ abstract class YamlPassTestCase extends UnitTestCase
     private const VALUES = [
         'Base64Encode' => Base64Encode::class,
         'Cache' => Cache::class,
+        'ChangeCase' => ChangeCase::class,
+        'Crop' => Crop::class,
         'FieldValue' => FieldValue::class,
         'FileContent' => FileContent::class,
+        'IfEmpty' => IfEmpty::class,
         'Input' => Input::class,
         'ItemId' => ItemId::class,
         'ItemsPerPage' => ItemsPerPage::class,
@@ -48,8 +56,10 @@ abstract class YamlPassTestCase extends UnitTestCase
         'RecordField' => RecordField::class,
         'RestRequest' => RestRequest::class,
         'Setting' => Setting::class,
-        'StdWrap' => StdWrap::class,
         'Steps' => Steps::class,
+        'StripHtml' => StripHtml::class,
+        'Trim' => Trim::class,
+        'Wrap' => Wrap::class,
         'CustomValue' => CustomValue::class,
         'ElementData' => ElementData::class,
         'FieldInformation' => FieldInformation::class,

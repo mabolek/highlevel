@@ -20,10 +20,10 @@ Steps
           image:
             raw: !Previous
         responsePath: alt_text
-      - !StdWrap { crop: '125|…|1' }
+      - !Crop { maxCharacters: 125 }
 
 *   :yaml:`!Previous` is the result of the step before.
-*   Values with a ``value`` argument, such as :yaml:`!Base64Encode` and :yaml:`!StdWrap`, use the previous result if you leave
+*   Values with a ``value`` argument, such as :yaml:`!Base64Encode` and :yaml:`!Crop`, use the previous result if you leave
     ``value`` out.
 *   In the first step, :yaml:`!Previous` is the current value of the field. In a content element, it is empty.
 *   Every step must use the result of the step before, or :bash:`cache:flush` fails. This prevents work that nobody

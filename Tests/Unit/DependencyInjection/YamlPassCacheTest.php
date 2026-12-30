@@ -50,7 +50,7 @@ final class YamlPassCacheTest extends YamlPassTestCase
                 [FileContent::class],
             ],
             'later step reads something else' => [
-                '!Steps [ !FileContent, !StdWrap { ifEmpty: !FieldValue } ]',
+                '!Steps [ !FileContent, !IfEmpty { then: !FieldValue } ]',
                 [FileContent::class, FieldValue::class],
             ],
             'nested steps' => [
@@ -61,9 +61,9 @@ final class YamlPassCacheTest extends YamlPassTestCase
             'class with file parameter' => ['!FileName', [FileContent::class]],
             'class with context parameter' => ['!FieldInformation', [WholeContext::class]],
             'unknown value provider' => ['!CustomValue', [WholeContext::class]],
-            'stdWrap that can read the record' => [
-                '!StdWrap { value: !FieldValue, ifEmpty: { field: header } }',
-                [FieldValue::class, WholeContext::class],
+            'transforming adds nothing' => [
+                '!Wrap { value: !Crop { value: !FieldValue, maxCharacters: 5 }, after: !FileContent }',
+                [FieldValue::class, FileContent::class],
             ],
         ];
     }

@@ -28,6 +28,8 @@ This is the simplest way. The class looks like one for a button, and can be both
     can only be used in field buttons or content elements. ``Context`` works everywhere.
 *   All other keys in YAML are arguments of the constructor. Give them default values, so that they are optional.
 *   The method must return a ``string`` or an ``array``.
+*   For an argument with a fixed set of options, use a backed enum as its type. A wrong option then stops
+    :bash:`cache:flush`.
 
 A constructor argument of such a class cannot be called ``value``.
 

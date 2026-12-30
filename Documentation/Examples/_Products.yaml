@@ -22,8 +22,8 @@ integrations:
       query:
         inStock: !Input { name: inStock }
       headers:
-        Authorization: !StdWrap
-          noTrimWrap: '|Bearer ||'
+        Authorization: !Wrap
+          before: 'Bearer '
           value: !RestRequest
             method: POST
             url: 'https://shop.example.com/oauth/token'

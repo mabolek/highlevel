@@ -39,7 +39,7 @@ that all your buttons share:
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
     values:
-      Teaser: !StdWrap { stripHtml: true, crop: '150|…|1' }
+      Teaser: !Crop { maxCharacters: 150, append: ' (…)' }
 
     integrations:
       shorten: !FieldButton
@@ -55,7 +55,6 @@ Arguments that you write where you use the name win over those behind it:
 *   Arguments with keys of their own, such as ``headers``, ``query``, and ``cache``, are merged key by key.
 *   Everything else is replaced, including lists.
 *   :yaml:`cache: ~` turns caching off, and :yaml:`headers: {}` removes all headers.
-*   The functions of :yaml:`!StdWrap` are put in the right order for you.
 
 A name for :yaml:`!Steps` takes no arguments, because it would not be clear which step they belong to:
 
@@ -64,8 +63,9 @@ A name for :yaml:`!Steps` takes no arguments, because it would not be clear whic
 
     values:
       CleanText: !Steps
-        - !StdWrap { trim: true, stripHtml: true }
-        - !StdWrap { case: lower }
+        - !StripHtml
+        - !Trim
+        - !ChangeCase { to: lower }
 
     integrations:
       cleanUp: !FieldButton

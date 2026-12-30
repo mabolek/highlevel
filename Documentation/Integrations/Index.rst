@@ -39,7 +39,7 @@ is, configure it, and give it a ``value``:
       upperCase: !FieldButton
         field: tt_content.header
         label: 'Convert to Uppercase'
-        value: !StdWrap { value: !FieldValue, case: upper }
+        value: !ChangeCase { value: !FieldValue, to: upper }
 
 In PHP, you add an attribute to a class. The attribute is the configuration, and the class is the value: its
 :php:`__invoke()` method returns it.

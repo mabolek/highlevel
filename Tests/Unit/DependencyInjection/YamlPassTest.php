@@ -12,7 +12,8 @@ use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\RestRequest;
-use Mabolek\Highlevel\Value\Transform\StdWrap;
+use Mabolek\Highlevel\Value\Transform\ChangeCase;
+use Mabolek\Highlevel\Value\Transform\Option\LetterCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -92,12 +93,12 @@ final class YamlPassTest extends YamlPassTestCase
     }
 
     #[Test]
-    public function stdWrapFunctionsAreSeparatedFromValue(): void
+    public function optionBecomesEnum(): void
     {
-        $value = $this->getButtonValue('!StdWrap { value: !FieldValue, trim: true, case: upper }');
+        $value = $this->getButtonValue('!ChangeCase { value: !FieldValue, to: upper }');
 
-        self::assertSame(StdWrap::class, $value->getClass());
-        self::assertSame(['trim' => true, 'case' => 'upper'], $value->getArgument('$functions'));
+        self::assertSame(ChangeCase::class, $value->getClass());
+        self::assertSame(LetterCase::Upper, $value->getArgument('$to'));
     }
 
     #[Test]
@@ -165,11 +166,17 @@ final class YamlPassTest extends YamlPassTestCase
                 '!Steps [ !FieldValue, !FileContent ]',
                 'Step 2 (!FileContent) does not use the result of step 1',
             ],
-            'unknown stdWrap function' => [
-                '!StdWrap { value: !FieldValue, insertData: true }',
-                'does not support "insertData"',
+            'missing argument' => ['!Crop { value: !FieldValue }', '"!Crop" needs "maxCharacters".'],
+            'missing option' => ['!ChangeCase { value: !FieldValue }', '"!ChangeCase" needs "to".'],
+            'missing address' => ['!RestRequest { method: GET }', '"!RestRequest" needs "url".'],
+            'unknown option' => [
+                '!ChangeCase { value: !FieldValue, to: big }',
+                '"to" of "!ChangeCase" must be one of: upper, lower, capitalize,',
             ],
-            'stdWrap order' => ['!StdWrap { value: !FieldValue, case: upper, trim: true }', 'in the order trim, case'],
+            'value instead of option' => [
+                '!ChangeCase { value: !FieldValue, to: !FieldValue }',
+                'must be one of: upper',
+            ],
             'json without method' => [sprintf($request, 'json: { a: 1 }'), 'also needs a "method"'],
             'cache of request is not a list' => [sprintf($request, 'cache: 900'), '"cache" needs a "lifetime"'],
             'cache of request without lifetime' => [sprintf($request, 'cache: { stale: 5 }'), 'needs a "lifetime"'],

@@ -22,7 +22,9 @@ Your First Button
           tidyUp: !FieldButton
             field: tt_content.header
             label: 'Tidy Up'
-            value: !StdWrap { value: !FieldValue, trim: true, stripHtml: true }
+            value: !Steps
+              - !StripHtml
+              - !Trim
 
 
 2.  Flush the caches

@@ -6,19 +6,40 @@
 Transforming
 ============
 
-These values take another value and change it.
-
-Format a Text
--------------
-
-:yaml:`!StdWrap` gives you the text functions of TypoScript's stdWrap, for example to remove HTML, shorten a text, or set
-a default:
+These values take another value and change it. Each of them does one thing. Put them in :ref:`!Steps <steps>`, and they run
+in the order you write them:
 
 ..  code-block:: yaml
 
-    value: !StdWrap { value: !FieldValue, ifEmpty: 'No title', trim: true, crop: '50|…|1' }
+    value: !Steps
+      - !StripHtml
+      - !Trim
+      - !IfEmpty { then: 'No title' }
+      - !Crop { maxCharacters: 50 }
 
-The functions always run in the order of stdWrap. The :ref:`reference <yaml-stdwrap>` has the list.
+..  list-table::
+    :header-rows: 1
+    :widths: 35 65
+
+    *   -   You want to
+        -   Use
+    *   -   Clean up a text
+        -   :yaml:`!Trim`, :yaml:`!StripHtml`, :yaml:`!Replace`
+    *   -   Shorten a text
+        -   :yaml:`!Crop`, :yaml:`!CropHtml`, :yaml:`!Substring`, :yaml:`!ListItem`
+    *   -   Add something
+        -   :yaml:`!Wrap`, :yaml:`!Pad`, :yaml:`!IfEmpty`
+    *   -   Change letters
+        -   :yaml:`!ChangeCase`
+    *   -   Work with numbers
+        -   :yaml:`!Integer`, :yaml:`!Round`, :yaml:`!NumberFormat`, :yaml:`!Bytes`
+    *   -   Work with dates
+        -   :yaml:`!Date`, :yaml:`!Timestamp`
+    *   -   Prepare a text for something else
+        -   :yaml:`!Base64Encode`, :yaml:`!HtmlSpecialChars`, :yaml:`!Nl2Br`, :yaml:`!UrlEncode`, :yaml:`!Hash`
+
+All arguments are in the :ref:`reference <reference-transforming>`. If you know TypoScript, there is a
+:ref:`comparison with stdWrap <stdwrap>`.
 
 Encode a File
 -------------
@@ -34,7 +55,7 @@ Many services expect images as Base64 text:
 Wrap Values
 -----------
 
-In both examples, one value is the argument of another. Wrapped values run from the inside out. This is useful when a
+In the last example, one value is the argument of another. Wrapped values run from the inside out. This is useful when a
 request needs more than one prepared value:
 
 ..  code-block:: yaml
@@ -45,7 +66,7 @@ request needs more than one prepared value:
       headers:
         X-API-Key: !Setting { extension: my_extension, name: apiKey }
       json:
-        city: !StdWrap { value: !Input { name: city }, trim: true, case: lower }
+        city: !ChangeCase { value: !Input { name: city }, to: lower }
         limit: !Input { name: limit }
 
 If you wrap more than two or three levels, :ref:`steps <steps>` or a PHP class are easier to read.

@@ -16,7 +16,7 @@ Ajax route, a controller, and JavaScript. With Highlevel, this is the whole butt
       upperCase: !FieldButton
         field: tt_content.header
         label: 'Convert to Uppercase'
-        value: !StdWrap { value: !FieldValue, case: upper }
+        value: !ChangeCase { value: !FieldValue, to: upper }
 
 ..  _yaml-or-php:
 
@@ -49,7 +49,7 @@ below it are the arguments of its constructor:
 
 ..  code-block:: yaml
 
-    !StdWrap { value: !FieldValue, crop: '50|…|1' }
+    !Crop { value: !FieldValue, maxCharacters: 50 }
 
 Arguments can be values too, so you can put one value inside another. Everything a class needs from TYPO3, such as
 the HTTP client, is added automatically.

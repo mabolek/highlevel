@@ -32,12 +32,12 @@ Input From Visitors
 Visitors only control the identifier of an item. TYPO3 checks the ``cHash``, so they cannot simply invent one. Still,
 always use ``urlVariables`` for it, and never put it in an address yourself without encoding it.
 
-Why Some stdWrap Functions Are Missing
---------------------------------------
+Text Is Never Evaluated
+-----------------------
 
-``insertData`` and ``dataWrap`` replace markers in the text itself. The text comes from editors and services, so somebody
-could enter ``{DB:be_users:1:password}`` and get the password hash of a backend user. This is why Highlevel has a list of
-allowed functions, and why this list should not be extended with functions that evaluate their content.
+Texts come from editors and services, so none of the values look for markers or code in them. This is why there is no
+replacement for ``insertData`` and ``dataWrap`` from stdWrap: somebody could enter ``{DB:be_users:1:password}`` and get the
+password hash of a backend user. Keep it that way in :ref:`your own values <own-values>`.
 
 What Leaves Your Server
 -----------------------

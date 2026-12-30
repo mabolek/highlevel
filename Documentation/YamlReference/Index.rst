@@ -259,51 +259,79 @@ Git, and run :bash:`ddev restart`.
 Transforming
 ------------
 
+All of these work everywhere, with every other value. Outside of steps, ``value`` is required. In steps, it is the previous
+result if you leave it out.
+
 ..  list-table::
     :header-rows: 1
-    :widths: 25 35 15 25
+    :widths: 35 65
 
     *   -   Value
         -   Result
-        -   Field buttons
-        -   Content elements
     *   -   :ref:`!Base64Encode <yaml-base64encode>`
         -   An encoded value
-        -   ✓
-        -   ✓
-    *   -   :ref:`!StdWrap <yaml-stdwrap>`
-        -   A formatted text
-        -   ✓
-        -   ✓
+    *   -   :ref:`!Bytes <yaml-bytes>`
+        -   A readable file size
+    *   -   :ref:`!ChangeCase <yaml-changecase>`
+        -   Uppercase, lowercase, and similar
+    *   -   :ref:`!Crop <yaml-crop>`
+        -   A shorter text
+    *   -   :ref:`!CropHtml <yaml-crophtml>`
+        -   A shorter text with HTML
+    *   -   :ref:`!Date <yaml-date>`
+        -   A formatted date
+    *   -   :ref:`!Hash <yaml-hash>`
+        -   A hash
+    *   -   :ref:`!HtmlSpecialChars <yaml-htmlspecialchars>`
+        -   An escaped text
+    *   -   :ref:`!IfEmpty <yaml-ifempty>`
+        -   Something else if there is nothing
+    *   -   :ref:`!Integer <yaml-integer>`
+        -   A whole number
+    *   -   :ref:`!ListItem <yaml-listitem>`
+        -   One item of a list in a text
+    *   -   :ref:`!Nl2Br <yaml-nl2br>`
+        -   A text with ``<br>``
+    *   -   :ref:`!NumberFormat <yaml-numberformat>`
+        -   A formatted number
+    *   -   :ref:`!Pad <yaml-pad>`
+        -   A longer text
+    *   -   :ref:`!Replace <yaml-replace>`
+        -   A text with something replaced
+    *   -   :ref:`!Round <yaml-round>`
+        -   A rounded number
+    *   -   :ref:`!StripHtml <yaml-striphtml>`
+        -   A text without tags
+    *   -   :ref:`!Substring <yaml-substring>`
+        -   A part of a text
+    *   -   :ref:`!Timestamp <yaml-timestamp>`
+        -   A date as a number
+    *   -   :ref:`!Trim <yaml-trim>`
+        -   A text without spaces around it
+    *   -   :ref:`!UrlEncode <yaml-urlencode>`
+        -   A text for an address
+    *   -   :ref:`!Wrap <yaml-wrap>`
+        -   A text with something before and after
 
 ..  _yaml-base64encode:
 
 !Base64Encode
 ~~~~~~~~~~~~~
 
-Encodes a text or the content of a file.
+Encodes a text or the content of a file, for example an image for a service.
 
-..  list-table::
-    :header-rows: 1
-    :widths: 25 75
-
-    *   -   Argument
-        -   Description
-    *   -   ``value``
-        -   *Required* outside of steps. The value to encode
+No arguments except ``value``.
 
 ..  code-block:: yaml
 
     !Base64Encode { value: !FileContent }
 
+..  _yaml-bytes:
 
-..  _yaml-stdwrap:
+!Bytes
+~~~~~~
 
-!StdWrap
-~~~~~~~~
-
-Formats a text with the functions of TypoScript's
-`stdWrap <https://docs.typo3.org/permalink/t3tsref:stdwrap>`__.
+Turns a number of bytes into a readable size.
 
 ..  list-table::
     :header-rows: 1
@@ -311,30 +339,396 @@ Formats a text with the functions of TypoScript's
 
     *   -   Argument
         -   Description
-    *   -   ``value``
-        -   *Required* outside of steps. The text to format
-    *   -   All others
-        -   stdWrap functions with their options
+    *   -   ``labels``
+        -   ``iec`` for 1.50 Mi, ``si`` for 1.50 M, or your own, such as ``" B| kB| MB"``. Default: ``iec``
+    *   -   ``base``
+        -   Only for your own labels: ``1024`` or ``1000``. Default: ``1024``
+    *   -   ``decimals``
+        -   Default: ``2`` below 20, such as 1.50 Mi, and otherwise ``0``
+
+..  _yaml-changecase:
+
+!ChangeCase
+~~~~~~~~~~~
+
+Changes uppercase and lowercase letters. HTML tags stay as they are.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``to``
+        -   *Required.* ``upper``, ``lower``, ``capitalize``, ``upperFirst``, ``lowerFirst``, ``upperCamelCase``, or ``lowerCamelCase``
 
 ..  code-block:: yaml
 
-    !StdWrap
-      value: !FieldValue
-      ifEmpty: 'No title'
-      trim: true
-      replacement:
-        10: { search: '&', replace: 'and' }
-      crop: '50|…|1'
+    !ChangeCase { value: !FieldValue, to: upper }
 
-These functions are available, in the order in which stdWrap runs them:
+..  _yaml-crop:
 
-``override``, ``ifNull``, ``ifEmpty``, ``ifBlank``, ``listNum``, ``trim``, ``strPad``, ``split``, ``replacement``, ``char``, ``intval``, ``hash``, ``round``, ``numberFormat``, ``date``, ``strtotime``, ``case``, ``bytes``, ``substring``, ``cropHTML``, ``stripHtml``, ``crop``, ``rawUrlEncode``, ``htmlSpecialChars``, ``br``, ``brTag``, ``innerWrap``, ``wrap``, ``noTrimWrap``, ``outerWrap``.
+!Crop
+~~~~~
 
-*   **The order is fixed.** stdWrap ignores the order in which you write the functions. Highlevel therefore reports an
-    error if it is different. For another order, use several :yaml:`!StdWrap` in :ref:`!Steps <yaml-steps>`.
-*   **Other functions are not available.** Some would let editors or services read data from your database, some need a
-    frontend page, and some would hide program logic. See :ref:`security`.
-*   Options that contain other options can read the record: :yaml:`ifEmpty: { field: header }`.
+Shortens a text. Use :yaml:`!CropHtml` if it contains HTML.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``maxCharacters``
+        -   *Required.* A negative number keeps the end of the text. Can be another value, such as :yaml:`!Input`.
+    *   -   ``append``
+        -   Text to add if something was removed. Default: ``…``
+    *   -   ``respectWordBoundaries``
+        -   ``false`` to cut inside words. Default: ``true``
+
+..  code-block:: yaml
+
+    !Crop { value: !FieldValue, maxCharacters: 125 }
+
+..  _yaml-crophtml:
+
+!CropHtml
+~~~~~~~~~
+
+Shortens a text with HTML. Tags are not counted, and open ones are closed. The arguments are the same as for
+:yaml:`!Crop`.
+
+..  _yaml-date:
+
+!Date
+~~~~~
+
+Formats a date or a timestamp in the time zone of the server. An empty text stays empty.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``format``
+        -   *Required.* See `the PHP documentation <https://www.php.net/manual/datetime.format.php>`__. Can be another value.
+    *   -   ``modify``
+        -   A change, such as ``+1 week``
+
+..  code-block:: yaml
+
+    !Date { value: '2026-12-30T10:00:00Z', format: 'd.m.Y' }
+
+..  _yaml-hash:
+
+!Hash
+~~~~~
+
+Creates a hash of a text.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``algorithm``
+        -   For example ``md5``. Default: ``sha256``
+
+..  _yaml-htmlspecialchars:
+
+!HtmlSpecialChars
+~~~~~~~~~~~~~~~~~
+
+Escapes a text for HTML. You do not need it in Fluid templates, which do this themselves.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``preserveEntities``
+        -   ``true`` to leave ``&amp;`` as it is. Default: ``false``
+
+..  _yaml-ifempty:
+
+!IfEmpty
+~~~~~~~~
+
+Uses something else if a text is empty or has only spaces, or if a list has no items. The number 0 is not empty.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``then``
+        -   *Required.* A text or another value. It is only loaded if it is needed, so it can also be a second :yaml:`!RestRequest`.
+
+..  code-block:: yaml
+
+    !IfEmpty { value: !FieldValue, then: !RecordField { name: header } }
+
+..  _yaml-integer:
+
+!Integer
+~~~~~~~~
+
+Turns a text into a whole number. Everything after the number is removed.
+
+No arguments except ``value``.
+
+..  _yaml-listitem:
+
+!ListItem
+~~~~~~~~~
+
+Takes one item from a text that is a list.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``index``
+        -   *Required.* Starts with ``0``. Negative numbers count from the end: ``-1`` is the last item.
+    *   -   ``separator``
+        -   Default: ``,``
+
+..  code-block:: yaml
+
+    !ListItem { value: 'red, green, blue', index: -1, separator: ', ' }
+
+..  _yaml-nl2br:
+
+!Nl2Br
+~~~~~~
+
+Adds a ``<br>`` before every line break.
+
+No arguments except ``value``.
+
+..  _yaml-numberformat:
+
+!NumberFormat
+~~~~~~~~~~~~~
+
+Formats a number for people.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``decimals``
+        -   Default: ``0``
+    *   -   ``decimalPoint``
+        -   Default: ``.``
+    *   -   ``thousandsSeparator``
+        -   Default: ``,``
+
+..  code-block:: yaml
+
+    !NumberFormat { value: '1234.5', decimals: 2, decimalPoint: ',', thousandsSeparator: ' ' }
+
+..  _yaml-pad:
+
+!Pad
+~~~~
+
+Makes a text longer, for example ``7`` to ``007``.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``length``
+        -   *Required.* The new number of characters. Longer texts are not changed.
+    *   -   ``with``
+        -   Default: a space
+    *   -   ``side``
+        -   ``left``, ``right``, or ``both``. Default: ``right``
+
+..  code-block:: yaml
+
+    !Pad { value: '7', length: 3, with: '0', side: left }
+
+..  _yaml-replace:
+
+!Replace
+~~~~~~~~
+
+Replaces a part of a text.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``search``
+        -   *Required.* The text to look for. Can be another value.
+    *   -   ``replace``
+        -   The new text. Can be another value. Default: nothing, so that the text is removed
+    *   -   ``regularExpression``
+        -   ``true`` if ``search`` is a regular expression with delimiters. Default: ``false``
+
+..  code-block:: yaml
+
+    !Replace { value: !FieldValue, search: '/\s+/', replace: ' ', regularExpression: true }
+
+..  _yaml-round:
+
+!Round
+~~~~~~
+
+Rounds a number.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``decimals``
+        -   Default: ``0``
+    *   -   ``mode``
+        -   ``nearest``, ``up``, or ``down``. Default: ``nearest``
+
+..  _yaml-striphtml:
+
+!StripHtml
+~~~~~~~~~~
+
+Removes HTML tags.
+
+No arguments except ``value``.
+
+..  _yaml-substring:
+
+!Substring
+~~~~~~~~~~
+
+Takes a part of a text.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``start``
+        -   Starts with ``0``. Negative numbers count from the end. Default: ``0``
+    *   -   ``length``
+        -   Default: everything up to the end
+
+..  _yaml-timestamp:
+
+!Timestamp
+~~~~~~~~~~
+
+Turns a date into the number of seconds since 1970. An empty text stays empty.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``modify``
+        -   A change, such as ``+1 week``
+
+..  _yaml-trim:
+
+!Trim
+~~~~~
+
+Removes spaces and line breaks at the beginning and the end.
+
+No arguments except ``value``.
+
+..  _yaml-urlencode:
+
+!UrlEncode
+~~~~~~~~~~
+
+Encodes a text for an address. :yaml:`!RestRequest` already does this for ``query`` and ``urlVariables``.
+
+No arguments except ``value``.
+
+..  _yaml-wrap:
+
+!Wrap
+~~~~~
+
+Adds text before and after. Spaces are kept.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``before``
+        -   Can be another value. Default: nothing
+    *   -   ``after``
+        -   Can be another value. Default: nothing
+
+..  code-block:: yaml
+
+    !Wrap { value: !FieldValue, before: '« ', after: ' »' }
+
+..  _stdwrap:
+
+Coming From stdWrap
+~~~~~~~~~~~~~~~~~~~
+
+These values replace the text functions of TypoScript's stdWrap. There is no fixed order, and every option has a name:
+
+..  list-table::
+    :header-rows: 1
+    :widths: 45 55
+
+    *   -   stdWrap
+        -   Here
+    *   -   ``trim``, ``stripHtml``, ``hash``, ``substring``
+        -   The value with the same name
+    *   -   ``case``
+        -   ``!ChangeCase``
+    *   -   ``crop``, ``cropHTML``
+        -   ``!Crop``, ``!CropHtml``
+    *   -   ``wrap``, ``noTrimWrap``, ``innerWrap``, ``outerWrap``
+        -   ``!Wrap``. What is inside or outside depends on the order of the steps.
+    *   -   ``ifEmpty``, ``ifBlank``, ``ifNull``
+        -   ``!IfEmpty``. Different from ``ifEmpty`` in stdWrap, 0 is not empty.
+    *   -   ``override``
+        -   ``!IfEmpty``, with the override as ``value`` and the original as ``then``
+    *   -   ``replacement``
+        -   One ``!Replace`` for each replacement
+    *   -   ``listNum``, ``split``
+        -   ``!ListItem``
+    *   -   ``strPad``
+        -   ``!Pad``
+    *   -   ``intval``, ``round``, ``numberFormat``, ``bytes``
+        -   ``!Integer``, ``!Round``, ``!NumberFormat``, ``!Bytes``
+    *   -   ``date``, ``strtotime``
+        -   ``!Date``, ``!Timestamp``. An empty text does not become the current date.
+    *   -   ``br``, ``brTag``
+        -   ``!Nl2Br``, or ``!Replace`` for other tags
+    *   -   ``htmlSpecialChars``, ``rawUrlEncode``
+        -   ``!HtmlSpecialChars``, ``!UrlEncode``
+    *   -   ``char``
+        -   Write the character. For a line break, use double quotes: ``"\n"``.
+
+Functions that evaluate their content or load something else, such as ``insertData`` and ``cObject``, have no replacement. See
+:ref:`security`.
 
 ..  _reference-flow:
 

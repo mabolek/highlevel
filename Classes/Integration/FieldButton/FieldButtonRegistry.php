@@ -30,6 +30,24 @@ final readonly class FieldButtonRegistry
         return $this->buttons[$identifier] ?? null;
     }
 
+    /**
+     * @return list<string> All fields that have the button, as "table.field"
+     */
+    public function getTargets(string $identifier): array
+    {
+        $targets = [];
+
+        foreach ($GLOBALS['TCA'] as $table => $tableConfiguration) {
+            foreach ($tableConfiguration['columns'] ?? [] as $field => $column) {
+                if (isset($column['config']['fieldControl'][$identifier])) {
+                    $targets[] = $table . '.' . $field;
+                }
+            }
+        }
+
+        return $targets;
+    }
+
     public function getValue(string $identifier): callable
     {
         return $this->values->get($this->buttons[$identifier]['service']);

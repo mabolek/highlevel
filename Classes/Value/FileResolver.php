@@ -13,21 +13,25 @@ use TYPO3\CMS\Core\Resource\ResourceFactory;
  */
 final readonly class FileResolver
 {
+    /** Table => field with the UID of the file */
+    public const FIELDS = ['sys_file_metadata' => 'file', 'sys_file_reference' => 'uid_local'];
+
     public function __construct(
         private ResourceFactory $resourceFactory,
     ) {
     }
 
+    /**
+     * @throws \LogicException
+     * @throws \RuntimeException
+     */
     public function resolve(Context $context): File
     {
-        $fileUid = (int)match ($context->getTable()) {
-            'sys_file_metadata' => $context->getRecord()['file'] ?? 0,
-            'sys_file_reference' => $context->getRecord()['uid_local'] ?? 0,
-            default => throw new \LogicException(
-                'No file can be resolved from ' . $context->getTable() . '.',
-                1767267805
-            ),
-        };
+        $field = self::FIELDS[$context->getTable()] ?? throw new \LogicException(
+            'No file can be resolved from ' . $context->getTable() . '.',
+            1767267805
+        );
+        $fileUid = (int)($context->getRecord()[$field] ?? 0);
 
         if ($fileUid === 0) {
             throw new \RuntimeException('Save the record before using this button.', 1767267806);
@@ -40,5 +44,19 @@ final readonly class FileResolver
         }
 
         return $file;
+    }
+
+    /**
+     * Whether the file behind a record has one of the extensions. Records without a file always match.
+     *
+     * @param list<string> $extensions In lowercase. All files match if it is empty.
+     */
+    public function hasExtension(string $table, array $record, array $extensions): bool
+    {
+        $fileUid = (int)($record[self::FIELDS[$table] ?? ''] ?? 0);
+
+        return $extensions === []
+            || $fileUid === 0
+            || in_array($this->resourceFactory->getFileObject($fileUid)->getExtension(), $extensions, true);
     }
 }

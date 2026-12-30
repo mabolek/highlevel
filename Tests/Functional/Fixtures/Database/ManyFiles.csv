@@ -1,0 +1,14 @@
+"sys_file"
+,"uid","pid","storage","type","identifier","identifier_hash","folder_hash","extension","mime_type","name","sha1","size","missing"
+,20,0,1,1,"/a.txt","h20","42099b4af021e53fd8fd4e056c2568d7c2e3ffa8","txt","text/plain","a.txt","s20",5,0
+,21,0,1,1,"/b.txt","h21","42099b4af021e53fd8fd4e056c2568d7c2e3ffa8","txt","text/plain","b.txt","s21",5,0
+,22,0,1,1,"/c.pdf","h22","42099b4af021e53fd8fd4e056c2568d7c2e3ffa8","pdf","text/plain","c.pdf","s22",5,0
+,23,0,1,1,"/missing.txt","h23","42099b4af021e53fd8fd4e056c2568d7c2e3ffa8","txt","text/plain","missing.txt","s23",5,1
+"sys_file_metadata"
+,"uid","pid","file","alternative","sys_language_uid","l10n_parent"
+,10,0,20,"",0,0
+,11,0,1,"Existing",0,0
+,12,0,21,"",0,0
+,13,0,22,"",0,0
+,14,0,23,"",0,0
+,15,0,20,"",1,10

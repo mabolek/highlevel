@@ -35,6 +35,7 @@ final class YamlPassTest extends YamlPassTestCase
                 'label' => 'Test',
                 'icon' => 'actions-bolt',
                 'confirm' => true,
+                'fileExtensions' => [],
             ]],
             $definition->getTag(FieldButtonPass::TAG)
         );

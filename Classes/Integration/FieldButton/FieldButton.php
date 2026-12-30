@@ -20,12 +20,14 @@ final readonly class FieldButton
      * @param string $label Plain text or a translation domain / LLL reference
      * @param string $icon Icon identifier or EXT: path to an image file
      * @param bool $confirm Whether editors are asked before an existing text is replaced
+     * @param list<string> $fileExtensions Only for these files, if the field belongs to file metadata or references
      */
     public function __construct(
         public string|array|ExtensionSetting $field,
         public string $label,
         public string $icon = 'actions-bolt',
         public bool $confirm = true,
+        public array $fileExtensions = [],
     ) {
     }
 
@@ -39,6 +41,7 @@ final readonly class FieldButton
             'label' => $this->label,
             'icon' => $this->icon,
             'confirm' => $this->confirm,
+            'fileExtensions' => array_map(strtolower(...), $this->fileExtensions),
         ];
     }
 }

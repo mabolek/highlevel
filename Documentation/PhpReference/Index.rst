@@ -21,7 +21,7 @@ Attributes
         -   Description
     *   -   ``#[FieldButton]``
         -   Class
-        -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``, ``confirm``
+        -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``, ``confirm``, ``fileExtensions``
     *   -   ``#[ItemContentElement]``
         -   Class
         -   Creates an :ref:`item content element <item-content-elements>`. Arguments: ``name``, ``label``, ``description``, ``icon``, ``group``, ``fields``, ``template``, ``cacheLifetime``

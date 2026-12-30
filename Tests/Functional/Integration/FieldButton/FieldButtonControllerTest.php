@@ -161,6 +161,17 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
     }
 
     #[Test]
+    public function otherFilesAreRejected(): void
+    {
+        $this->importCSVDataSet(dirname(__DIR__, 2) . '/Fixtures/Database/ManyFiles.csv');
+
+        $response = $this->click(self::DESCRIBE, ['uid' => '13'] + self::METADATA);
+
+        self::assertSame('This button only works with these files: txt.', $this->getMessage($response));
+        self::assertSame([], Service::$requests);
+    }
+
+    #[Test]
     public function errorOfServiceIsShownAndNotCached(): void
     {
         Service::answer('/describe', ['error' => 'No credits'], 422);

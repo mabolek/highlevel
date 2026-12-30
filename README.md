@@ -13,6 +13,13 @@ integrations:
 
 This is a prototype for TYPO3 v14.3.11 or later. The full documentation with examples is in the [Documentation](Documentation/Index.rst) folder.
 
+## Use a Button for Many Records
+
+```bash
+ddev typo3 highlevel:button:list
+ddev typo3 highlevel:button:run <button> <table.field> --dry-run
+```
+
 ## Run the Tests
 
 ```bash

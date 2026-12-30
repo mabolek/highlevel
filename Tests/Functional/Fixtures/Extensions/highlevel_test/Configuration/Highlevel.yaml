@@ -21,6 +21,7 @@ integrations:
   describe: !FieldButton
     field: [sys_file_metadata.alternative, sys_file_reference.alternative]
     label: 'Describe'
+    fileExtensions: [TXT]
     value: !Steps
       - !FileContent
       - !Base64Encode

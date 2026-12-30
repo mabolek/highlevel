@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\FieldButton;
 
+use Mabolek\Highlevel\Value\FileResolver;
 use TYPO3\CMS\Backend\Form\AbstractNode;
+use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Utility\StringUtility;
 
@@ -14,6 +16,7 @@ final class FieldButtonControl extends AbstractNode
 
     public function __construct(
         private readonly FieldButtonRegistry $registry,
+        private readonly FileResolver $fileResolver,
     ) {
     }
 
@@ -26,6 +29,10 @@ final class FieldButtonControl extends AbstractNode
 
         // Checked here as well as in FieldTargets, because record types can override the TCA of a column.
         if ($button === null || ($config['readOnly'] ?? false) || ($config['enableRichtext'] ?? false)) {
+            return [];
+        }
+
+        if (!$this->isForFile($button['fileExtensions'])) {
             return [];
         }
 
@@ -47,6 +54,27 @@ final class FieldButtonControl extends AbstractNode
                 JavaScriptModuleInstruction::create('@mabolek/highlevel/field-button.js')->instance('#' . $id),
             ],
         ];
+    }
+
+    /**
+     * @param list<string> $extensions
+     */
+    private function isForFile(array $extensions): bool
+    {
+        $table = $this->data['tableName'];
+        $field = FileResolver::FIELDS[$table] ?? null;
+        $uid = (int)$this->data['databaseRow']['uid'];
+
+        if ($extensions === [] || $field === null || $uid === 0) {
+            return true;
+        }
+
+        // The row in the form has a list instead of the UID of the file.
+        return $this->fileResolver->hasExtension(
+            $table,
+            BackendUtility::getRecord($table, $uid, $field) ?? [],
+            $extensions
+        );
     }
 
     /**

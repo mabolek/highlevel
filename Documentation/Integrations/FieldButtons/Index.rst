@@ -32,6 +32,8 @@ In YAML
         -   An icon identifier, or the path to an image file starting with ``EXT:``. Default: ``actions-bolt``
     *   -   ``confirm``
         -   Whether the editor is asked before an existing text is replaced. Default: ``true``. See :ref:`button-confirm`.
+    *   -   ``fileExtensions``
+        -   For buttons in ``sys_file_metadata`` and ``sys_file_reference``: the files the button works with, such as :yaml:`[jpg, png]`. It is not shown for others. Default: all files
     *   -   ``value``
         -   *Required.* A :ref:`value <values>` that returns the new value, or the name of a PHP class with an :php:`__invoke()` method.
 
@@ -145,3 +147,57 @@ Permissions
 
 Editors can only use a button if they may edit the table, the field, and the page of the record. For files, they also
 need read access. Highlevel checks this on the server for every click.
+
+..  _button-command:
+
+Use a Button for Many Records
+-----------------------------
+
+A button can also fill a field in many records from the command line, for example to describe all existing images. First,
+find the button and its fields:
+
+..  code-block:: bash
+
+    ddev typo3 highlevel:button:list
+
+Then see which records it would be used for. This does not contact the service and changes nothing:
+
+..  code-block:: bash
+
+    ddev typo3 highlevel:button:run highlevel-my_extension-generatealttext sys_file_metadata.alternative --dry-run
+
+Leave out ``--dry-run`` to start. The texts are saved as if an editor had done it, including the history. Each one is saved
+right away, so nothing is lost if you stop the command.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Option
+        -   Description
+    *   -   ``--dry-run``
+        -   Only show the records
+    *   -   ``--limit``
+        -   How often the button is used at most. This protects you from a high bill if a service costs money. ``0`` for no limit. Default: ``50``
+    *   -   ``--language``
+        -   The ID of a language, or ``all``. Default: ``0`` for the default language
+    *   -   ``--after``
+        -   Only records with a higher UID. The command tells you where to continue.
+    *   -   ``--overwrite``
+        -   Also use fields that already have a text. You are asked first.
+
+By default, only empty fields are filled. A button that changes the current text therefore needs ``--overwrite``.
+
+Only records in which an editor would see the button are used. Deleted records, missing files, files with other
+extensions, and versions in workspaces are left out. Display conditions of fields (``displayCond``) are not checked.
+
+If something goes wrong with a record, the command shows the reason and goes on with the next one. After 10 errors in a row,
+it stops, because the service is probably down.
+
+..  warning::
+    Think about the language of the texts. Without :yaml:`!Language`, most services answer in English, also for a
+    translation. And an empty field in ``sys_file_reference`` normally means that the text of the file is used, so fill
+    ``sys_file_metadata`` instead.
+
+To describe new images every night, create a task of the type "Execute console commands" in the TYPO3 Scheduler and select
+``highlevel:button:run``.

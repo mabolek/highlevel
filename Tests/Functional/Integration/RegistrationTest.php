@@ -7,6 +7,7 @@ namespace Mabolek\Highlevel\Tests\Functional\Integration;
 use Mabolek\Highlevel\Tests\Functional\AbstractHighlevelTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use TYPO3\CMS\Backend\Routing\Router;
 use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
 use TYPO3\CMS\Core\Imaging\IconRegistry;
@@ -37,6 +38,18 @@ final class RegistrationTest extends AbstractHighlevelTestCase
     }
 
     #[Test]
+    #[TestWith(['tt_content', 'header', 'mabolek-highleveltest-wordcount'])]
+    #[TestWith(['pages', 'title', 'mabolek-highleveltest-wordcount-1'])]
+    #[TestWith(['tt_content', 'rowDescription', 'highlevel-highlevel_test-characters'])]
+    public function informationIsAddedToField(string $table, string $field, string $identifier): void
+    {
+        self::assertSame(
+            ['renderType' => 'highlevelFieldInformation', 'options' => ['identifier' => $identifier]],
+            $GLOBALS['TCA'][$table]['columns'][$field]['config']['fieldInformation'][$identifier]
+        );
+    }
+
+    #[Test]
     public function iconFilesAreRegistered(): void
     {
         $iconRegistry = $this->get(IconRegistry::class);
@@ -46,9 +59,11 @@ final class RegistrationTest extends AbstractHighlevelTestCase
     }
 
     #[Test]
-    public function ajaxRouteOnlyAcceptsPost(): void
+    #[TestWith(['ajax_highlevel_field_button'])]
+    #[TestWith(['ajax_highlevel_field_information'])]
+    public function ajaxRouteOnlyAcceptsPost(string $route): void
     {
-        self::assertSame(['POST'], $this->get(Router::class)->getRoute('ajax_highlevel_field_button')?->getMethods());
+        self::assertSame(['POST'], $this->get(Router::class)->getRoute($route)?->getMethods());
     }
 
     #[Test]

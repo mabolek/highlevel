@@ -7,9 +7,10 @@ namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 use Mabolek\Highlevel\DependencyInjection\YamlPass;
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementIntegration;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
+use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationIntegration;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\CustomValue;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
-use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FieldInformation;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FieldDescription;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FileName;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
 use Mabolek\Highlevel\Value\Flow\Cache;
@@ -62,7 +63,7 @@ abstract class YamlPassTestCase extends UnitTestCase
         'Wrap' => Wrap::class,
         'CustomValue' => CustomValue::class,
         'ElementData' => ElementData::class,
-        'FieldInformation' => FieldInformation::class,
+        'FieldDescription' => FieldDescription::class,
         'FileName' => FileName::class,
         'UpperCase' => UpperCase::class,
     ];
@@ -90,7 +91,7 @@ abstract class YamlPassTestCase extends UnitTestCase
         try {
             (new YamlPass(
                 $files,
-                [new FieldButtonIntegration(), new ContentElementIntegration()]
+                [new FieldButtonIntegration(), new FieldInformationIntegration(), new ContentElementIntegration()]
             ))->process($container);
         } finally {
             array_map(unlink(...), $files);

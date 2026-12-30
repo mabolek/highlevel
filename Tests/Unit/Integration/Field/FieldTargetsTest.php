@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Tests\Unit\Integration\FieldButton;
+namespace Mabolek\Highlevel\Tests\Unit\Integration\Field;
 
-use Mabolek\Highlevel\Integration\FieldButton\FieldTargets;
+use Mabolek\Highlevel\Integration\Field\FieldTargets;
 use Mabolek\Highlevel\Settings\ExtensionSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

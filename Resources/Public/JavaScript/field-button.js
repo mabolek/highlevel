@@ -12,7 +12,7 @@ export default class FieldButton {
   }
 
   async run(button) {
-    const { button: identifier, table, field, uid, element } = button.dataset;
+    const { identifier, table, field, uid, element } = button.dataset;
     const hidden = document.querySelector(`[name="${CSS.escape(element)}"]`);
     const visible = document.querySelector(`[data-formengine-input-name="${CSS.escape(element)}"]`) ?? hidden;
 
@@ -22,7 +22,7 @@ export default class FieldButton {
 
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.highlevel_field_button)
-        .post({ button: identifier, table, field, uid, value: oldValue });
+        .post({ identifier, table, field, uid, value: oldValue });
       const { value } = await response.resolve();
 
       if (hidden.value !== '' && hidden.value !== value && !(await this.isConfirmed(button, hidden.value, value))) {

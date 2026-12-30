@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Integration\FieldButton;
+namespace Mabolek\Highlevel\Integration\Field;
 
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Value\ArgumentResolver;
@@ -11,12 +11,11 @@ use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Gets the new text from a button. Does not check permissions and does not change the record.
+ * Loads the value of a field integration. Does not check permissions and does not change the record.
  */
-final readonly class FieldButtonRunner
+final readonly class FieldRunner
 {
     public function __construct(
-        private FieldButtonRegistry $registry,
         private ArgumentResolver $argumentResolver,
         private FileResolver $fileResolver,
         private LoggerInterface $logger,
@@ -24,45 +23,48 @@ final readonly class FieldButtonRunner
     }
 
     /**
-     * @throws FieldButtonException
+     * @throws FieldException
      */
-    public function run(string $identifier, FieldContext $context): string
+    public function run(FieldRegistry $registry, string $identifier, FieldContext $context): string
     {
         try {
-            return $this->getText($identifier, $context);
+            return $this->getText($registry, $identifier, $context);
         } catch (\Throwable $exception) {
             $this->logger->error(
-                'Field button "{button}" failed for {table}:{uid}',
+                'Integration "{identifier}" failed for {table}:{uid}',
                 [
-                    'button' => $identifier,
+                    'identifier' => $identifier,
                     'table' => $context->getTable(),
                     'uid' => $context->getUid(),
                     'exception' => $exception,
                 ]
             );
 
-            throw new FieldButtonException($this->getMessage($exception), 1767267894, $exception);
+            throw new FieldException($this->getMessage($exception), 1767267894, $exception);
         }
     }
 
     /**
      * @throws \RuntimeException
      */
-    private function getText(string $identifier, FieldContext $context): string
+    private function getText(FieldRegistry $registry, string $identifier, FieldContext $context): string
     {
-        $button = $this->registry->get($identifier) ?? throw new \RuntimeException('Unknown button.', 1767267892);
-        $extensions = $button['fileExtensions'];
+        $entry = $registry->get($identifier) ?? throw new \RuntimeException(
+            'Unknown integration.',
+            1767267892
+        );
+        $extensions = $entry['fileExtensions'];
 
         if (!$this->fileResolver->hasExtension($context->getTable(), $context->getRecord(), $extensions)) {
             throw new \RuntimeException(
-                'This button only works with these files: ' . implode(', ', $extensions) . '.',
+                'This only works with these files: ' . implode(', ', $extensions) . '.',
                 1767267893
             );
         }
 
-        $arguments = $this->argumentResolver->resolve($button['parameters'], $context, $context->getValue());
+        $arguments = $this->argumentResolver->resolve($entry['parameters'], $context, $context->getValue());
 
-        return $this->registry->getValue($identifier)(...$arguments);
+        return (string)$registry->getValue($identifier)(...$arguments);
     }
 
     /**

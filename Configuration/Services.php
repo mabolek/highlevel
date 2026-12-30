@@ -6,6 +6,7 @@ use Mabolek\Highlevel\DependencyInjection\ConsumerServices;
 use Mabolek\Highlevel\DependencyInjection\YamlPass;
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementIntegration;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
+use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationIntegration;
 use Mabolek\Highlevel\Value\YamlValue;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -16,6 +17,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $integrations = [
         new FieldButtonIntegration(),
+        new FieldInformationIntegration(),
         new ContentElementIntegration($namespaces),
     ];
 

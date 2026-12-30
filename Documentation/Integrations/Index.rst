@@ -6,7 +6,7 @@
 Integrations
 ============
 
-An integration is a place in TYPO3 where a :ref:`value <values>` is used. There are three kinds:
+An integration is a place in TYPO3 where a :ref:`value <values>` is used. There are four kinds:
 
 ..  list-table::
     :header-rows: 1
@@ -20,6 +20,10 @@ An integration is a place in TYPO3 where a :ref:`value <values>` is used. There 
         -   ``!FieldButton``
         -   ``#[FieldButton]``
         -   The new text of the field
+    *   -   :ref:`Field information <field-information>`
+        -   ``!FieldInformation``
+        -   ``#[FieldInformation]``
+        -   A text to show above the field
     *   -   :ref:`Item content element <item-content-elements>`
         -   ``!ItemContentElement``
         -   ``#[ItemContentElement]``

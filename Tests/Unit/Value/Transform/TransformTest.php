@@ -17,6 +17,7 @@ use Mabolek\Highlevel\Value\Transform\Hash;
 use Mabolek\Highlevel\Value\Transform\HtmlSpecialChars;
 use Mabolek\Highlevel\Value\Transform\IfEmpty;
 use Mabolek\Highlevel\Value\Transform\Integer;
+use Mabolek\Highlevel\Value\Transform\Length;
 use Mabolek\Highlevel\Value\Transform\ListItem;
 use Mabolek\Highlevel\Value\Transform\Nl2Br;
 use Mabolek\Highlevel\Value\Transform\NumberFormat;
@@ -99,6 +100,10 @@ final class TransformTest extends UnitTestCase
         yield 'IfEmpty with zero' => [new IfEmpty('0', 'other'), '0'];
         yield 'IfEmpty with value' => [new IfEmpty('', $field), 'field value'];
         yield 'Integer' => [new Integer('42 apples'), 42];
+        yield 'Length' => [new Length('Ærlig'), '5'];
+        yield 'Length of a list' => [new Length(['a' => 'b', 'c' => 'd']), '2'];
+        yield 'Length of nothing' => [new Length(''), '0'];
+        yield 'Length of a value' => [new Length($field), '11'];
         yield 'ListItem' => [new ListItem('a,b,c', 1), 'b'];
         yield 'ListItem from the end' => [new ListItem('a|b|c', -1, '|'), 'c'];
         yield 'ListItem that does not exist' => [new ListItem('a,b,c', 3), ''];

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementPass;
-use Mabolek\Highlevel\Integration\FieldButton\FieldButtonPass;
-use Mabolek\Highlevel\Integration\FieldButton\FieldButtonValue;
+use Mabolek\Highlevel\Integration\Field\InvokableFieldValue;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
+use Mabolek\Highlevel\Integration\FieldInformation\FieldInformation;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\InvokableValue;
@@ -26,19 +27,44 @@ final class YamlPassTest extends YamlPassTestCase
     {
         $definition = $this->processFieldButton('!FieldValue')->getDefinition('highlevel.my_extension.test');
 
-        self::assertSame(FieldButtonValue::class, $definition->getClass());
+        self::assertSame(InvokableFieldValue::class, $definition->getClass());
         self::assertSame(FieldValue::class, $definition->getArgument('$value')->getClass());
         self::assertSame(
             [[
                 'fields' => ['tt_content.header'],
                 'setting' => [],
                 'label' => 'Test',
+                'fileExtensions' => [],
                 'icon' => 'actions-bolt',
                 'confirm' => true,
-                'fileExtensions' => [],
             ]],
-            $definition->getTag(FieldButtonPass::TAG)
+            $definition->getTag(FieldButton::class)
         );
+    }
+
+    #[Test]
+    public function fieldInformationIsCreated(): void
+    {
+        $definition = $this->process(<<<'YAML'
+            integrations:
+              test: !FieldInformation
+                field: [pages.title, pages.subtitle]
+                label: 'Test'
+                fileExtensions: [JPG]
+                value: !FieldValue
+            YAML)->getDefinition('highlevel.my_extension.test');
+
+        self::assertSame(InvokableFieldValue::class, $definition->getClass());
+        self::assertSame(
+            [[
+                'fields' => ['pages.title', 'pages.subtitle'],
+                'setting' => [],
+                'label' => 'Test',
+                'fileExtensions' => ['jpg'],
+            ]],
+            $definition->getTag(FieldInformation::class)
+        );
+        self::assertSame([], $definition->getTag(FieldButton::class));
     }
 
     #[Test]
@@ -52,7 +78,7 @@ final class YamlPassTest extends YamlPassTestCase
                 value: !FieldValue
             YAML)->getDefinition('highlevel.my_extension.test');
 
-        self::assertSame(['my_extension', 'fields'], $definition->getTag(FieldButtonPass::TAG)[0]['setting']);
+        self::assertSame(['my_extension', 'fields'], $definition->getTag(FieldButton::class)[0]['setting']);
     }
 
     #[Test]
@@ -214,7 +240,7 @@ final class YamlPassTest extends YamlPassTestCase
             'input without name' => [sprintf($request, '!Input'), 'needs the "name" of a field'],
             'item ID in list' => [sprintf($request, '!ItemId'), 'cannot be used here'],
             'field value' => [sprintf($request, '!FieldValue'), 'cannot be used here'],
-            'class for buttons' => [sprintf($request, '!FieldInformation'), 'cannot be used here'],
+            'class for buttons' => [sprintf($request, '!FieldDescription'), 'cannot be used here'],
             'page offset without pagination' => [sprintf($request, '!PageOffset'), 'cannot be used here'],
         ];
     }
@@ -268,7 +294,7 @@ final class YamlPassTest extends YamlPassTestCase
 
     public static function invalidIntegrationDataProvider(): array
     {
-        $available = 'Available: !FieldButton, !ItemContentElement, !ListContentElement.';
+        $available = 'Available: !FieldButton, !FieldInformation, !ItemContentElement, !ListContentElement.';
 
         return [
             'unknown top-level key' => [
@@ -319,7 +345,7 @@ final class YamlPassTest extends YamlPassTestCase
                 value: !RestRequest { url: 'https://example.com' }
             YAML);
 
-        self::assertCount(1, $container->findTaggedServiceIds(FieldButtonPass::TAG));
+        self::assertCount(1, $container->findTaggedServiceIds(FieldButton::class));
         self::assertSame(
             [false, true],
             array_map(
@@ -347,7 +373,7 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function emptyFileIsAccepted(): void
     {
-        self::assertSame([], $this->process('')->findTaggedServiceIds(FieldButtonPass::TAG));
+        self::assertSame([], $this->process('')->findTaggedServiceIds(FieldButton::class));
     }
 
     #[Test]

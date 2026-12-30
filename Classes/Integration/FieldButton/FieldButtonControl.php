@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\FieldButton;
 
-use Mabolek\Highlevel\Value\FileResolver;
+use Mabolek\Highlevel\Integration\Field\FieldFormData;
 use TYPO3\CMS\Backend\Form\AbstractNode;
-use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Utility\StringUtility;
 
@@ -16,7 +15,7 @@ final class FieldButtonControl extends AbstractNode
 
     public function __construct(
         private readonly FieldButtonRegistry $registry,
-        private readonly FileResolver $fileResolver,
+        private readonly FieldFormData $formData,
     ) {
     }
 
@@ -32,7 +31,7 @@ final class FieldButtonControl extends AbstractNode
             return [];
         }
 
-        if (!$this->isForFile($button['fileExtensions'])) {
+        if (!$this->formData->isForFile($this->data, $button['fileExtensions'])) {
             return [];
         }
 
@@ -43,38 +42,13 @@ final class FieldButtonControl extends AbstractNode
             'title' => $button['label'],
             'linkAttributes' => [
                 'id' => $id,
-                'data-button' => $identifier,
-                'data-table' => $this->data['tableName'],
-                'data-field' => $this->data['fieldName'],
-                'data-uid' => (string)$this->data['databaseRow']['uid'],
-                'data-element' => $this->data['parameterArray']['itemFormElName'],
+                ...$this->formData->getAttributes($identifier, $this->data),
                 ...($button['confirm'] ? $this->getConfirmationAttributes() : []),
             ],
             'javaScriptModules' => [
                 JavaScriptModuleInstruction::create('@mabolek/highlevel/field-button.js')->instance('#' . $id),
             ],
         ];
-    }
-
-    /**
-     * @param list<string> $extensions
-     */
-    private function isForFile(array $extensions): bool
-    {
-        $table = $this->data['tableName'];
-        $field = FileResolver::FIELDS[$table] ?? null;
-        $uid = (int)$this->data['databaseRow']['uid'];
-
-        if ($extensions === [] || $field === null || $uid === 0) {
-            return true;
-        }
-
-        // The row in the form has a list instead of the UID of the file.
-        return $this->fileResolver->hasExtension(
-            $table,
-            BackendUtility::getRecord($table, $uid, $field) ?? [],
-            $extensions
-        );
     }
 
     /**

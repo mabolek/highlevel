@@ -34,7 +34,7 @@ final readonly class FileResolver
         $fileUid = (int)($context->getRecord()[$field] ?? 0);
 
         if ($fileUid === 0) {
-            throw new \RuntimeException('Save the record before using this button.', 1767267806);
+            throw new \RuntimeException('Save the record first.', 1767267806);
         }
 
         $file = $this->resourceFactory->getFileObject($fileUid);

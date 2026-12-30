@@ -6,7 +6,7 @@ namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures;
 
 use Mabolek\Highlevel\Context\FieldContext;
 
-final readonly class FieldInformation
+final readonly class FieldDescription
 {
     public function __invoke(FieldContext $context): string
     {

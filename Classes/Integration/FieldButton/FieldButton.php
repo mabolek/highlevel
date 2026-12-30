@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\FieldButton;
 
+use Mabolek\Highlevel\Integration\Field\FieldAttribute;
 use Mabolek\Highlevel\Settings\ExtensionSetting;
 
 /**
@@ -12,7 +13,7 @@ use Mabolek\Highlevel\Settings\ExtensionSetting;
  * The class receives what its __invoke() parameters ask for and returns the new field value.
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
-final readonly class FieldButton
+final readonly class FieldButton extends FieldAttribute
 {
     /**
      * @param string|list<string>|ExtensionSetting $field "table.field" targets, or a setting with a comma-separated
@@ -23,25 +24,17 @@ final readonly class FieldButton
      * @param list<string> $fileExtensions Only for these files, if the field belongs to file metadata or references
      */
     public function __construct(
-        public string|array|ExtensionSetting $field,
-        public string $label,
+        string|array|ExtensionSetting $field,
+        string $label,
         public string $icon = 'actions-bolt',
         public bool $confirm = true,
-        public array $fileExtensions = [],
+        array $fileExtensions = [],
     ) {
+        parent::__construct($field, $label, $fileExtensions);
     }
 
     public function toArray(): array
     {
-        return [
-            'fields' => $this->field instanceof ExtensionSetting ? [] : (array)$this->field,
-            'setting' => $this->field instanceof ExtensionSetting
-                ? [$this->field->extensionKey, $this->field->setting]
-                : [],
-            'label' => $this->label,
-            'icon' => $this->icon,
-            'confirm' => $this->confirm,
-            'fileExtensions' => array_map(strtolower(...), $this->fileExtensions),
-        ];
+        return [...parent::toArray(), 'icon' => $this->icon, 'confirm' => $this->confirm];
     }
 }

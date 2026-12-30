@@ -59,7 +59,7 @@ final class YamlPassCacheTest extends YamlPassTestCase
             ],
             'class with text parameter' => ['!UpperCase { value: !FieldValue }', [FieldValue::class]],
             'class with file parameter' => ['!FileName', [FileContent::class]],
-            'class with context parameter' => ['!FieldInformation', [WholeContext::class]],
+            'class with context parameter' => ['!FieldDescription', [WholeContext::class]],
             'unknown value provider' => ['!CustomValue', [WholeContext::class]],
             'transforming adds nothing' => [
                 '!Wrap { value: !Crop { value: !FieldValue, maxCharacters: 5 }, after: !FileContent }',

@@ -23,7 +23,7 @@ Sources get something from outside your configuration.
         -   Everywhere
     *   -   The text in the form field
         -   :yaml:`!FieldValue`
-        -   Field buttons
+        -   Fields
     *   -   Another field of the same record
         -   :yaml:`!RecordField`
         -   Everywhere
@@ -32,7 +32,7 @@ Sources get something from outside your configuration.
         -   Everywhere
     *   -   The image or document of a record
         -   :yaml:`!FileContent`
-        -   Field buttons for files
+        -   Fields of files
     *   -   What the editor entered
         -   :yaml:`!Input`
         -   Content elements

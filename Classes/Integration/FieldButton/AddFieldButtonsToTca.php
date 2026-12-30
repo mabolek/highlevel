@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\FieldButton;
 
+use Mabolek\Highlevel\Integration\Field\FieldTargets;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Core\Configuration\Event\AfterTcaCompilationEvent;
 
@@ -25,7 +26,7 @@ final readonly class AddFieldButtonsToTca
 
         foreach ($this->registry->all() as $identifier => $button) {
             foreach ($this->fieldTargets->resolve($button, $event->getTca()) as [$table, $field]) {
-                $tca[$table]['columns'][$field]['config']['fieldControl'][$identifier] = [
+                $tca[$table]['columns'][$field]['config'][FieldButtonRegistry::TCA_KEY][$identifier] = [
                     'renderType' => 'highlevelFieldButton',
                     'options' => ['identifier' => $identifier],
                 ];

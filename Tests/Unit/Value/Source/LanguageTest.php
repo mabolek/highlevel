@@ -78,7 +78,7 @@ final class LanguageTest extends UnitTestCase
     public static function errorDataProvider(): array
     {
         return [
-            'new record' => [[], false, 'Save the record before using this button.'],
+            'new record' => [[], false, 'Save the record first.'],
             'sites have different languages' => [['uid' => 5, 'pid' => 0], false, 'different ones: en, fr.'],
             'sites have different regions' => [
                 ['uid' => 5, 'pid' => 0, 'sys_language_uid' => 1],

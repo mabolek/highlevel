@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Integration\FieldButton;
+namespace Mabolek\Highlevel\Integration\Field;
 
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
 
 /**
- * Makes any value usable for a button. This is what "value: !SomeObject" in YAML becomes.
+ * Makes any value usable for a field. This is what "value: !SomeObject" in YAML becomes.
  */
-final readonly class FieldButtonValue
+final readonly class InvokableFieldValue
 {
     public function __construct(
         private ValueProvider $value,

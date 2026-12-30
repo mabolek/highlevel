@@ -22,6 +22,9 @@ Attributes
     *   -   ``#[FieldButton]``
         -   Class
         -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``, ``confirm``, ``fileExtensions``
+    *   -   ``#[FieldInformation]``
+        -   Class
+        -   Creates :ref:`field information <field-information>`. Arguments: ``field``, ``label``, ``fileExtensions``
     *   -   ``#[ItemContentElement]``
         -   Class
         -   Creates an :ref:`item content element <item-content-elements>`. Arguments: ``name``, ``label``, ``description``, ``icon``, ``group``, ``fields``, ``template``, ``cacheLifetime``
@@ -35,7 +38,7 @@ Attributes
         -   In ``#[ListContentElement]``
         -   Splits a list into :ref:`pages <pagination>`. Arguments: ``itemsPerPage``, ``items``, ``total``
     *   -   ``#[ExtensionSetting]``
-        -   Constructor parameter, or as ``field`` of a button
+        -   Constructor parameter, or as ``field`` of a button or information
         -   Gets a :ref:`setting <settings>`. Arguments: ``extensionKey``, ``setting``
     *   -   ``#[YamlValue]``
         -   Class
@@ -54,6 +57,8 @@ The namespaces follow the same groups as this documentation. All start with :php
         -   Content
     *   -   ``Integration\FieldButton``
         -   ``FieldButton``
+    *   -   ``Integration\FieldInformation``
+        -   ``FieldInformation``
     *   -   ``Integration\ContentElement``
         -   ``ItemContentElement``, ``ListContentElement``, ``SingleView``, ``Pagination``
     *   -   ``Value``
@@ -91,7 +96,7 @@ A context tells your class where it is used. All contexts extend :php:`Context` 
     *   -   ``getPrevious()``
         -   The result of the previous step, or ``null``
 
-:php:`FieldContext` for field buttons also has:
+:php:`FieldContext` for field buttons and field information also has:
 
 ..  list-table::
     :header-rows: 1

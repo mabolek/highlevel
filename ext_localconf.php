@@ -12,6 +12,12 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1767267757] = [
     'class' => \Mabolek\Highlevel\Integration\FieldButton\FieldButtonControl::class,
 ];
 
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1767267758] = [
+    'nodeName' => 'highlevelFieldInformation',
+    'priority' => 40,
+    'class' => \Mabolek\Highlevel\Integration\FieldInformation\FieldInformationNode::class,
+];
+
 (static function (): void {
     $container = \TYPO3\CMS\Core\Utility\GeneralUtility::getContainer();
 

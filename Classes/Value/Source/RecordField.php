@@ -28,7 +28,7 @@ final readonly class RecordField implements ValueProvider, CacheKeyPart
         $record = $context->getRecord();
 
         if ($record === []) {
-            throw new \RuntimeException('Save the record before using this button.', 1767267877);
+            throw new \RuntimeException('Save the record first.', 1767267877);
         }
 
         if (!array_key_exists($this->name, $record)) {

@@ -30,7 +30,7 @@ Messages When Flushing the Cache
     *   -   "!…" needs a "value"
         -   Outside of steps, there is no previous result. Add ``value``.
     *   -   "!…" cannot be used here
-        -   For example, :yaml:`!Input` only works in content elements, and :yaml:`!FieldValue` only in buttons.
+        -   For example, :yaml:`!Input` only works in content elements, and :yaml:`!FieldValue` only in field buttons and field information.
     *   -   Step … does not use the result of step …
         -   Add :yaml:`!Previous` where the result belongs, or remove the step before.
     *   -   "…" of "!…" must be one of: …
@@ -44,7 +44,7 @@ Messages When Flushing the Cache
     *   -   A cache needs a "lifetime" in seconds
         -   Write :yaml:`cache: { lifetime: 900 }`, not :yaml:`cache: 900`.
     *   -   … expects "table.field" targets
-        -   Check the field names of the button, also in the extension settings.
+        -   Check the field names, also in the extension settings.
     *   -   The name is already used in …
         -   Another value has the same name, in YAML or in PHP. Rename one of them.
     *   -   The values use each other in a circle …

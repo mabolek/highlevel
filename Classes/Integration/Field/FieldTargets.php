@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Integration\FieldButton;
+namespace Mabolek\Highlevel\Integration\Field;
 
 use Mabolek\Highlevel\Settings\ExtensionSettings;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
- * Turns the targets of a button into the table and field names that exist in TCA.
+ * Turns the targets of an integration into the table and field names that exist in TCA.
  */
 final readonly class FieldTargets
 {
@@ -21,16 +21,16 @@ final readonly class FieldTargets
      * @return iterable<array{string, string}> Table and field name
      * @throws \InvalidArgumentException
      */
-    public function resolve(array $button, array $tca): iterable
+    public function resolve(array $configuration, array $tca): iterable
     {
-        $targets = $button['setting'] === []
-            ? $button['fields']
-            : GeneralUtility::trimExplode(',', $this->settings->get(...$button['setting']), true);
+        $targets = $configuration['setting'] === []
+            ? $configuration['fields']
+            : GeneralUtility::trimExplode(',', $this->settings->get(...$configuration['setting']), true);
 
         foreach ($targets as $target) {
             if (preg_match('/^(\w+|\*)\.(\w+|\*)$/', $target, $matches) !== 1) {
                 throw new \InvalidArgumentException(
-                    'Button "' . $button['label'] . '" expects "table.field" targets, got "' . $target . '".',
+                    '"' . $configuration['label'] . '" expects "table.field" targets, got "' . $target . '".',
                     1767267801
                 );
             }

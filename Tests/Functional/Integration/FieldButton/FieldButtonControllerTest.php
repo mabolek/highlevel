@@ -144,7 +144,7 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
         $response = $this->click(self::FILE_INFORMATION, ['uid' => 'NEW123'] + self::REFERENCE);
 
         self::assertSame(500, $response->getStatusCode());
-        self::assertSame('Save the record before using this button.', $this->getMessage($response));
+        self::assertSame('Save the record first.', $this->getMessage($response));
     }
 
     #[Test]
@@ -167,7 +167,7 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
 
         $response = $this->click(self::DESCRIBE, ['uid' => '13'] + self::METADATA);
 
-        self::assertSame('This button only works with these files: txt.', $this->getMessage($response));
+        self::assertSame('This only works with these files: txt.', $this->getMessage($response));
         self::assertSame([], Service::$requests);
     }
 
@@ -291,7 +291,7 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
             ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE)
             ->withAttribute('normalizedParams', NormalizedParams::createFromServerParams([]))
             ->withAttribute('backend.user', $user)
-            ->withParsedBody(['button' => $button, 'value' => $value, ...$target]);
+            ->withParsedBody(['identifier' => $button, 'value' => $value, ...$target]);
         $GLOBALS['TYPO3_REQUEST'] = $request;
 
         return $container->get(FieldButtonController::class)($request);

@@ -48,6 +48,8 @@ Add the :php:`#[FieldButton]` attribute to a class with an :php:`__invoke()` met
     :language: php
     :caption: EXT:my_extension/Classes/GenerateAltText.php
 
+..  _button-parameters:
+
 Highlevel looks at the types of the :php:`__invoke()` parameters to decide what to pass on:
 
 ..  list-table::
@@ -133,7 +135,9 @@ New Records
 -----------
 
 A button that works with text can be used in a record that has not been saved. A button that needs a file cannot,
-because the connection to the file is not stored yet. The editor then sees "Save the record before using this button."
+because the connection to the file is not stored yet. The editor then sees "Save the record first."
+
+..  _button-errors:
 
 Errors
 ------

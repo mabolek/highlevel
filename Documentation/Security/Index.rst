@@ -42,7 +42,7 @@ password hash of a backend user. Keep it that way in :ref:`your own values <own-
 What Leaves Your Server
 -----------------------
 
-Buttons and content elements can send texts, images, and input to other companies. Make sure that this is covered by your
+Integrations can send texts, images, and input to other companies. Make sure that this is covered by your
 privacy policy and your contracts with the service.
 
 What Is Stored

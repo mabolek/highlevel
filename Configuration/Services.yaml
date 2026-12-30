@@ -11,6 +11,7 @@ services:
       - '../Classes/Integration/*/*{Integration,Pass}.php'
       - '../Classes/Integration/ContentElement/{ItemContentElement,ListContentElement,Pagination,SingleView}.php'
       - '../Classes/Integration/FieldButton/FieldButton.php'
+      - '../Classes/Integration/FieldInformation/FieldInformation.php'
       - '../Classes/Settings/ExtensionSetting.php'
       - '../Classes/Value/YamlValue.php'
 

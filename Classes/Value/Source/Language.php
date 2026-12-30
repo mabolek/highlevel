@@ -60,7 +60,7 @@ final readonly class Language implements ValueProvider, CacheKeyPart
     private function getLocaleOfRecord(Context $context): Locale
     {
         if ($context->getRecord() === []) {
-            throw new \RuntimeException('Save the record before using this button.', 1767267880);
+            throw new \RuntimeException('Save the record first.', 1767267880);
         }
 
         // "All languages" is -1. Its texts are written in the default language.

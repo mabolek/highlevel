@@ -46,6 +46,15 @@ integrations:
         text: !RecordField { name: header }
         language: !Language
       responsePath: text
+  characters: !FieldInformation
+    field: [tt_content.header, tt_content.rowDescription]
+    label: 'Characters'
+    value: !Length { value: !FieldValue }
+  textFile: !FieldInformation
+    field: sys_file_metadata.alternative
+    label: 'Content'
+    fileExtensions: [txt]
+    value: !FileContent
 
   events: !ListContentElement
     label: 'Events'

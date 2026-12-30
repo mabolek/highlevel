@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Integration\FieldButton;
 
 use Mabolek\Highlevel\Context\FieldContext;
+use Mabolek\Highlevel\Integration\Field\FieldException;
+use Mabolek\Highlevel\Integration\Field\FieldRunner;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Formatter\OutputFormatter;
@@ -28,7 +30,7 @@ final class RunFieldButtonCommand extends Command
 
     public function __construct(
         private readonly FieldButtonRegistry $registry,
-        private readonly FieldButtonRunner $runner,
+        private readonly FieldRunner $runner,
         private readonly RecordFinder $recordFinder,
     ) {
         parent::__construct();
@@ -206,7 +208,11 @@ final class RunFieldButtonCommand extends Command
             $oldValue = (string)$record[$field];
 
             try {
-                $newValue = $this->runner->run($identifier, $this->createContext($table, $field, $record));
+                $newValue = $this->runner->run(
+                    $this->registry,
+                    $identifier,
+                    $this->createContext($table, $field, $record)
+                );
 
                 if ($newValue === '' || $newValue === $oldValue) {
                     $unchanged++;
@@ -217,7 +223,7 @@ final class RunFieldButtonCommand extends Command
 
                 $this->writeRecord($io, $table, $record, $newValue === '' ? 'No text' : $newValue);
                 $errorsInARow = 0;
-            } catch (FieldButtonException $exception) {
+            } catch (FieldException $exception) {
                 $failed++;
                 $errorsInARow++;
                 $this->writeRecord($io, $table, $record, $exception->getMessage(), 'error');
@@ -249,7 +255,7 @@ final class RunFieldButtonCommand extends Command
     /**
      * DataHandler takes care of the history, the cache of pages, and everything else that happens in a form.
      *
-     * @throws FieldButtonException
+     * @throws FieldException
      */
     private function save(string $table, string $field, int $uid, string $value): void
     {
@@ -258,7 +264,7 @@ final class RunFieldButtonCommand extends Command
         $dataHandler->process_datamap();
 
         if ($dataHandler->errorLog !== []) {
-            throw new FieldButtonException(
+            throw new FieldException(
                 'The text could not be saved: ' . implode(' ', $dataHandler->errorLog),
                 1767267898
             );

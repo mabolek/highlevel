@@ -34,7 +34,7 @@ final class RecordFieldTest extends UnitTestCase
     public static function errorDataProvider(): array
     {
         return [
-            'new record' => [[], 'Save the record before using this button.'],
+            'new record' => [[], 'Save the record first.'],
             'unknown field' => [['uid' => 1], 'Records in tt_content have no field "bodytext".'],
         ];
     }

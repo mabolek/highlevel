@@ -25,6 +25,8 @@ in the order you write them:
         -   Use
     *   -   Clean up a text
         -   :yaml:`!Trim`, :yaml:`!StripHtml`, :yaml:`!Replace`
+    *   -   Count something
+        -   :yaml:`!Length`
     *   -   Shorten a text
         -   :yaml:`!Crop`, :yaml:`!CropHtml`, :yaml:`!Substring`, :yaml:`!ListItem`
     *   -   Add something

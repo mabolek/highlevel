@@ -23,7 +23,7 @@ Sources
 
     *   -   Value
         -   Result
-        -   Field buttons
+        -   Fields
         -   Content elements
     *   -   :ref:`!FieldValue <yaml-fieldvalue>`
         -   The value of the field
@@ -288,6 +288,8 @@ result if you leave it out.
         -   Something else if there is nothing
     *   -   :ref:`!Integer <yaml-integer>`
         -   A whole number
+    *   -   :ref:`!Length <yaml-length>`
+        -   The number of characters or items
     *   -   :ref:`!ListItem <yaml-listitem>`
         -   One item of a list in a text
     *   -   :ref:`!Nl2Br <yaml-nl2br>`
@@ -480,6 +482,19 @@ Uses something else if a text is empty or has only spaces, or if a list has no i
 Turns a text into a whole number. Everything after the number is removed.
 
 No arguments except ``value``.
+
+..  _yaml-length:
+
+!Length
+~~~~~~~
+
+Counts the characters of a text, or the items of a list. Tags count as well, so remove them first from a text with HTML.
+
+No arguments except ``value``.
+
+..  code-block:: yaml
+
+    !Length { value: !StripHtml { value: !FieldValue } }
 
 ..  _yaml-listitem:
 
@@ -741,7 +756,7 @@ Flow
 
     *   -   Value
         -   Result
-        -   Field buttons
+        -   Fields
         -   Content elements
     *   -   :ref:`!Cache <yaml-cache>`
         -   A remembered value

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\DashboardWidget;
 
+use Mabolek\Highlevel\Integration\InputFields;
 use Mabolek\Highlevel\Integration\IntegrationAttribute;
 
 /**
@@ -14,8 +15,6 @@ use Mabolek\Highlevel\Integration\IntegrationAttribute;
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
 final readonly class DashboardWidget implements IntegrationAttribute
 {
-    public const FIELD_TYPES = ['check', 'input', 'number', 'select'];
-    private const FIELD_KEYS = ['default', 'description', 'items', 'label', 'type'];
     private const SIZES = ['small', 'medium', 'large'];
 
     /**
@@ -57,47 +56,11 @@ final readonly class DashboardWidget implements IntegrationAttribute
             );
         }
 
-        foreach ($fields as $name => $field) {
-            $this->validateField($name, $field);
-        }
+        InputFields::validate($fields, InputFields::WIDGET_TYPES, InputFields::WIDGET_KEYS);
     }
 
     public function toArray(): array
     {
         return get_object_vars($this);
-    }
-
-    /**
-     * @throws \InvalidArgumentException
-     */
-    private function validateField(string $name, mixed $field): void
-    {
-        if (!is_array($field) || !isset($field['label'], $field['type'])) {
-            throw new \InvalidArgumentException('Field "' . $name . '" needs a "label" and a "type".', 1767267902);
-        }
-
-        if (!in_array($field['type'], self::FIELD_TYPES, true)) {
-            throw new \InvalidArgumentException(
-                'The "type" of field "' . $name . '" must be one of: ' . implode(', ', self::FIELD_TYPES) . '.',
-                1767267903
-            );
-        }
-
-        $unknown = array_diff(array_keys($field), self::FIELD_KEYS);
-
-        if ($unknown !== []) {
-            throw new \InvalidArgumentException(
-                'Field "' . $name . '" cannot have "' . implode('", "', $unknown)
-                . '" in a dashboard widget. Available: ' . implode(', ', self::FIELD_KEYS) . '.',
-                1767267904
-            );
-        }
-
-        if ($field['type'] === 'select' && array_column($field['items'] ?? [], 'label', 'value') === []) {
-            throw new \InvalidArgumentException(
-                'Field "' . $name . '" needs "items" with a "label" and a "value".',
-                1767267905
-            );
-        }
     }
 }

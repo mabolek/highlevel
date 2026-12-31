@@ -8,6 +8,7 @@ use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\DashboardWidgetContext;
+use Mabolek\Highlevel\Context\FolderContext;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\Localization\Locale;
@@ -16,7 +17,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 
 /**
  * The language of the page in a content element, and the language of the record in a form. It comes from the site
- * configuration. In a dashboard widget, it is the language of the backend user.
+ * configuration. In a dashboard widget and for a folder, it is the language of the backend user.
  */
 #[YamlValue('Language')]
 final readonly class Language implements ValueProvider, CacheKeyPart
@@ -37,7 +38,8 @@ final readonly class Language implements ValueProvider, CacheKeyPart
     {
         $locale = match (true) {
             $context instanceof ContentElementContext => $this->getLocaleOfPage($context),
-            $context instanceof DashboardWidgetContext => $GLOBALS['LANG']->getLocale() ?? new Locale(),
+            $context instanceof DashboardWidgetContext,
+            $context instanceof FolderContext => $GLOBALS['LANG']->getLocale() ?? new Locale(),
             default => $this->getLocaleOfRecord($context),
         };
 

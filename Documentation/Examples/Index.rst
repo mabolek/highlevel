@@ -36,7 +36,8 @@ The same button as a :ref:`PHP class <field-buttons>`:
 Text Alternatives in All Places
 -------------------------------
 
-Write the value once with a name, and use it for the field, for files, and for whole folders:
+Write the value once with a name, and use it for the field, for files, and for whole folders. Large photos are
+:ref:`made smaller <resize-images>` first:
 
 ..  literalinclude:: /Examples/_AltTextEverywhere.yaml
     :language: yaml
@@ -48,6 +49,15 @@ Generate and Translate
 Two services in a row. The expensive first one is only asked once per image:
 
 ..  literalinclude:: /Examples/_TranslatedAltText.yaml
+    :language: yaml
+    :caption: EXT:my_extension/Configuration/Highlevel.yaml
+
+Generate an Image
+-----------------
+
+Asks the editor what the image should show, and adds it to the content element. See :ref:`save-files`:
+
+..  literalinclude:: /Examples/_GenerateImage.yaml
     :language: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
@@ -104,7 +114,7 @@ and has its own cache, so it is only sent when the token is about to expire:
     :language: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-*   :typoscript:`noTrimWrap` keeps the space after "Bearer".
+*   :yaml:`!Wrap` keeps the space after "Bearer".
 *   The ``lifetime`` of the token should be a bit shorter than the time for which the service accepts it.
 *   There is no ``singleView.value``, so the single view takes the product from the list.
 

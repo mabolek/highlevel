@@ -9,8 +9,11 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * The form field a button was clicked on.
  */
-final readonly class FieldContext extends Context
+final readonly class FieldContext extends Context implements InputContext
 {
+    /**
+     * @param array<string, mixed> $input What the editor entered after clicking the button
+     */
     public function __construct(
         string $table,
         protected string $field,
@@ -19,6 +22,7 @@ final readonly class FieldContext extends Context
         array $record,
         ServerRequestInterface $request,
         mixed $previous = null,
+        protected array $input = [],
     ) {
         parent::__construct($table, $record, $request, $previous);
     }
@@ -39,6 +43,11 @@ final readonly class FieldContext extends Context
     public function getUid(): string
     {
         return $this->uid;
+    }
+
+    public function getInput(): array
+    {
+        return $this->input;
     }
 
     /**

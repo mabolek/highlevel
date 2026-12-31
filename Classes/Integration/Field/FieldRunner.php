@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Field;
 
+use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Integration\ErrorMessage;
 use Mabolek\Highlevel\Integration\Registry;
 use Mabolek\Highlevel\Value\ArgumentResolver;
 use Mabolek\Highlevel\Value\FileResolver;
 use Psr\Log\LoggerInterface;
+use TYPO3\CMS\Core\Resource\File;
 
 /**
- * Loads the value of a field integration. Does not check permissions and does not change the record.
+ * Loads the value of an integration. Does not check permissions and does not change the record,
+ * but the value can save a file.
  */
 final readonly class FieldRunner
 {
@@ -26,17 +29,17 @@ final readonly class FieldRunner
     /**
      * @throws FieldException
      */
-    public function run(Registry $registry, string $identifier, FieldContext $context): string
+    public function run(Registry $registry, string $identifier, Context $context): string|File
     {
         try {
-            return $this->getText($registry, $identifier, $context);
+            return $this->getResult($registry, $identifier, $context);
         } catch (\Throwable $exception) {
             $this->logger->error(
                 'Integration "{identifier}" failed for {table}:{uid}',
                 [
                     'identifier' => $identifier,
                     'table' => $context->getTable(),
-                    'uid' => $context->getUid(),
+                    'uid' => $context->getRecord()['uid'] ?? 'new',
                     'exception' => $exception,
                 ]
             );
@@ -48,7 +51,7 @@ final readonly class FieldRunner
     /**
      * @throws \RuntimeException
      */
-    private function getText(Registry $registry, string $identifier, FieldContext $context): string
+    private function getResult(Registry $registry, string $identifier, Context $context): string|File
     {
         $entry = $registry->get($identifier) ?? throw new \RuntimeException(
             'Unknown integration.',
@@ -63,8 +66,10 @@ final readonly class FieldRunner
             );
         }
 
-        $arguments = $this->argumentResolver->resolve($entry['parameters'], $context, $context->getValue());
+        $value = $context instanceof FieldContext ? $context->getValue() : '';
+        $arguments = $this->argumentResolver->resolve($entry['parameters'], $context, $value);
+        $result = $registry->getValue($identifier)(...$arguments);
 
-        return (string)$registry->getValue($identifier)(...$arguments);
+        return $result instanceof File ? $result : (string)$result;
     }
 }

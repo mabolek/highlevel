@@ -132,7 +132,7 @@ final class RunFieldButtonCommandTest extends AbstractHighlevelTestCase
         $tester = $this->runButton(['field' => 'sys_file_metadata.alternative']);
 
         self::assertSame(Command::FAILURE, $tester->getStatusCode());
-        self::assertStringContainsString('The response has nothing at "text".', $this->getText($tester));
+        self::assertStringContainsString('There is nothing at "text".', $this->getText($tester));
         self::assertStringContainsString('2 changed, 0 unchanged, 1 failed', $tester->getDisplay());
         self::assertSame('', $this->getTexts('sys_file_metadata', 'alternative')[10]);
     }

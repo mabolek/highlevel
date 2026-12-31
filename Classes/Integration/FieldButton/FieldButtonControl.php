@@ -44,6 +44,7 @@ final class FieldButtonControl extends AbstractNode
                 'id' => $id,
                 ...$this->formData->getAttributes($identifier, $this->data),
                 ...($button['confirm'] ? $this->getConfirmationAttributes() : []),
+                ...$this->formData->getInputAttributes($button),
             ],
             'javaScriptModules' => [
                 JavaScriptModuleInstruction::create('@mabolek/highlevel/field-button.js')->instance('#' . $id),

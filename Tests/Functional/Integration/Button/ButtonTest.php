@@ -33,6 +33,12 @@ final class ButtonTest extends AbstractHighlevelTestCase
     private const FLAT_MEDIA = 'highlevel-highlevel_test-describeflatmedia';
     private const SHORT_TITLES = 'highlevel-highlevel_test-shorttitles';
     private const TELL_TITLE = 'highlevel-highlevel_test-telltitle';
+    private const SMALL_COPY = 'highlevel-highlevel_test-smallcopy';
+    private const SAME_FORMAT = 'highlevel-highlevel_test-sameformat';
+    private const GENERATE = 'highlevel-highlevel_test-generateinfolder';
+    private const GREET = 'highlevel-highlevel_test-greetfolder';
+    private const IMAGE_FOR_PAGE = 'highlevel-highlevel_test-imageforrecord';
+    private const TEXT_FOR_PAGE = 'highlevel-highlevel_test-textforfiles';
     private const SHOUT = 'highlevel-highlevel_test-shoutheader';
     private const COUNT_PAGE = 'mabolek-highleveltest-countletters';
     private const COUNT_RECORD = 'mabolek-highleveltest-countletters-1';
@@ -278,7 +284,12 @@ final class ButtonTest extends AbstractHighlevelTestCase
     public static function menuDataProvider(): array
     {
         return [
-            'page' => [1, 'pages', '1', [self::COUNT_PAGE, self::SHORT_TITLES, self::TELL_TITLE]],
+            'page' => [
+                1,
+                'pages',
+                '1',
+                [self::COUNT_PAGE, self::SHORT_TITLES, self::TELL_TITLE, self::IMAGE_FOR_PAGE, self::TEXT_FOR_PAGE],
+            ],
             'editor on a page that can be seen' => [5, 'pages', '6', []],
             'editor on a page that can be changed' => [
                 5,
@@ -287,8 +298,13 @@ final class ButtonTest extends AbstractHighlevelTestCase
                 [self::COUNT_PAGE, self::SHORT_TITLES, self::TELL_TITLE],
             ],
             'root of the page tree' => [1, 'pages', '0', []],
-            'folder' => [1, 'sys_file', '1:/sub/', [self::MEDIA, self::FLAT_MEDIA]],
-            'editor in folder without access to metadata' => [7, 'sys_file', '1:/sub/', []],
+            'folder' => [
+                1,
+                'sys_file',
+                '1:/sub/',
+                [self::MEDIA, self::FLAT_MEDIA, self::SMALL_COPY, self::SAME_FORMAT, self::GENERATE, self::GREET],
+            ],
+            'editor in folder without access to metadata' => [7, 'sys_file', '1:/sub/', [self::GENERATE, self::GREET]],
             'editor in folder outside of file mount' => [6, 'sys_file', '1:/', []],
             'missing folder' => [1, 'sys_file', '1:/missing/', []],
             'file' => [1, 'sys_file', '1:/right.txt', [self::MEDIA, self::FLAT_MEDIA]],

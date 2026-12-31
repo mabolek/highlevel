@@ -51,7 +51,7 @@
                 <source>Done</source>
             </trans-unit>
             <trans-unit id="button.empty">
-                <source>Only Without Text</source>
+                <source>Only Empty</source>
             </trans-unit>
             <trans-unit id="button.failed">
                 <source>Failed:</source>
@@ -84,7 +84,7 @@
                 <source>Unchanged:</source>
             </trans-unit>
             <trans-unit id="button.withText">
-                <source>Already have a text:</source>
+                <source>Already filled:</source>
             </trans-unit>
             <trans-unit id="widget.empty">
                 <source>There is nothing to show.</source>

@@ -33,12 +33,14 @@ in the order you write them:
         -   :yaml:`!Wrap`, :yaml:`!Pad`, :yaml:`!IfEmpty`
     *   -   Change letters
         -   :yaml:`!ChangeCase`
+    *   -   Make an image smaller
+        -   :yaml:`!ResizeImage`
     *   -   Work with numbers
         -   :yaml:`!Integer`, :yaml:`!Round`, :yaml:`!NumberFormat`, :yaml:`!Bytes`
     *   -   Work with dates
         -   :yaml:`!Date`, :yaml:`!Timestamp`
     *   -   Prepare a text for something else
-        -   :yaml:`!Base64Encode`, :yaml:`!HtmlSpecialChars`, :yaml:`!Nl2Br`, :yaml:`!UrlEncode`, :yaml:`!Hash`
+        -   :yaml:`!Base64Encode`, :yaml:`!Base64Decode`, :yaml:`!HtmlSpecialChars`, :yaml:`!Nl2Br`, :yaml:`!UrlEncode`, :yaml:`!Hash`
 
 All arguments are in the :ref:`reference <reference-transforming>`. If you know TypoScript, there is a
 :ref:`comparison with stdWrap <stdwrap>`.
@@ -51,6 +53,8 @@ Many services expect images as Base64 text:
 ..  code-block:: yaml
 
     raw: !Base64Encode { value: !FileContent }
+
+Most of them also have a size limit. See :ref:`resize-images`.
 
 ..  _wrapping:
 

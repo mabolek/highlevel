@@ -28,6 +28,7 @@ Steps
 *   In the first step, :yaml:`!Previous` is the current value of the field. In a content element, it is empty.
 *   Every step must use the result of the step before, or :bash:`cache:flush` fails. This prevents work that nobody
     sees.
+*   If the step before returned a list or an object, :yaml:`!Previous { path: data.id }` gets one part of it.
 *   Only the step directly before is available. If you need an earlier result, use :ref:`wrapping <wrapping>` or a PHP class.
 
 :yaml:`!Cache` can be a step of its own. See :ref:`cache-step`.

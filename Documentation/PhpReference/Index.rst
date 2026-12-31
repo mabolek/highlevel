@@ -21,16 +21,19 @@ Attributes
         -   Description
     *   -   ``#[FieldButton]``
         -   Class
-        -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``, ``confirm``, ``fileExtensions``
+        -   Creates a :ref:`field button <field-buttons>`. Arguments: ``field``, ``label``, ``icon``, ``confirm``, ``fileExtensions``, ``fields``
     *   -   ``#[FieldInformation]``
         -   Class
         -   Creates :ref:`field information <field-information>`. Arguments: ``field``, ``label``, ``fileExtensions``
     *   -   ``#[MediaButton]``
         -   Class
-        -   Creates a :ref:`button for files and folders <media-button>`. Arguments: ``label``, ``field``, ``icon``, ``confirm``, ``fileExtensions``, ``recursive``
+        -   Creates a :ref:`button for files and folders <media-button>`. Arguments: ``label``, ``field``, ``icon``, ``confirm``, ``fileExtensions``, ``recursive``, ``fields``
+    *   -   ``#[FolderButton]``
+        -   Class
+        -   Creates a :ref:`button for the folder itself <folder-button>`. Arguments: ``label``, ``icon``, ``fields``
     *   -   ``#[RecordButton]``
         -   Class
-        -   Creates a :ref:`button for records and pages <record-button>`. Arguments: ``table``, ``label``, ``field``, ``icon``, ``confirm``, ``recursive``
+        -   Creates a :ref:`button for records and pages <record-button>`. Arguments: ``table``, ``label``, ``field``, ``icon``, ``confirm``, ``recursive``, ``fields``
     *   -   ``#[DashboardWidget]``
         -   Class
         -   Creates a :ref:`dashboard widget <dashboard-widgets>`. Arguments: ``label``, ``description``, ``icon``, ``group``, ``height``, ``width``, ``fields``, ``itemTitle``, ``itemLink``, ``template``
@@ -69,21 +72,23 @@ The namespaces follow the same groups as this documentation. All start with :php
     *   -   ``Integration\FieldInformation``
         -   ``FieldInformation``
     *   -   ``Integration\Button``
-        -   ``MediaButton``, ``RecordButton``
+        -   ``MediaButton``, ``FolderButton``, ``RecordButton``
     *   -   ``Integration\DashboardWidget``
         -   ``DashboardWidget``
     *   -   ``Integration\ContentElement``
         -   ``ItemContentElement``, ``ListContentElement``, ``SingleView``, ``Pagination``
     *   -   ``Value``
         -   ``ValueProvider``, ``ValueResolver``, ``YamlValue``
-    *   -   ``Value\Source``, ``Value\Transform``, ``Value\Flow``
+    *   -   ``Value\Source``, ``Value\Transform``, ``Value\File``, ``Value\Flow``
         -   The :ref:`values <values>` that come with Highlevel
     *   -   ``Context``
-        -   ``Context``, ``FieldContext``, ``ContentElementContext``, ``DashboardWidgetContext``
+        -   ``Context``, ``FieldContext``, ``FolderContext``, ``ContentElementContext``, ``DashboardWidgetContext``
     *   -   ``Cache``
         -   ``DataCache``, ``CacheKeyPart``
+    *   -   ``File``
+        -   ``FileWriter``
     *   -   ``Http``
-        -   ``JsonClient``, ``JsonResult``, ``ConnectionException``, ``HttpStatusException``, ``InvalidResponseException``
+        -   ``HttpClient``, ``JsonClient``, ``JsonResult``, ``ConnectionException``, ``HttpStatusException``, ``InvalidResponseException``
     *   -   ``Settings``
         -   ``ExtensionSetting``
 
@@ -123,6 +128,10 @@ A context tells your class where it is used. All contexts extend :php:`Context` 
         -   The UID of the record, or an identifier starting with ``NEW``
     *   -   ``getValue()``
         -   The current value of the field
+    *   -   ``getInput()``
+        -   What the editor entered in the ``fields`` of the button
+
+:php:`FolderContext` for folder buttons has no table and no record, but :php:`getFolder()` and :php:`getInput()`.
 
 :php:`ContentElementContext` for content elements also has:
 
@@ -193,6 +202,17 @@ The result is a :php:`JsonResult`:
         -   The text or number at a path as a string. Throws an exception if there is none.
     *   -   ``$result->find('meta.next')``
         -   The value at a path, or ``null``
+
+HttpClient
+----------
+
+:php:`Mabolek\Highlevel\Http\HttpClient` is for everything that is not JSON. :php:`download($url, $headers, $timeout)`
+returns the content of an address, and throws the first two exceptions above.
+
+FileWriter
+----------
+
+See :ref:`files-in-php`.
 
 DataCache
 ---------

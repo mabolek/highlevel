@@ -9,6 +9,7 @@ use Mabolek\Highlevel\DependencyInjection\InvokableSignature;
 use Mabolek\Highlevel\DependencyInjection\ValueConverter;
 use Mabolek\Highlevel\DependencyInjection\ValueScope;
 use Mabolek\Highlevel\Integration\Integration;
+use Mabolek\Highlevel\Value\File\SaveFile;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\FileContent;
@@ -132,7 +133,7 @@ final class ContentElementIntegration implements Integration
     {
         return new ValueScope(
             ['string', ContentElementContext::class],
-            [FieldValue::class, FileContent::class, ...$unavailable],
+            [FieldValue::class, FileContent::class, SaveFile::class, ...$unavailable],
             $inputFields
         );
     }

@@ -185,7 +185,7 @@ final class NamedValuesTest extends YamlPassTestCase
             ],
             'not available in buttons' => [
                 ['values: { City: !Input { name: city } }' . $button . '!City'],
-                '"!Input" cannot be used here.',
+                '"!Input" cannot be used here without "fields".',
             ],
         ];
     }

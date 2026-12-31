@@ -125,7 +125,9 @@ final class ValueConverter
 
         if ($class === Input::class && !in_array($arguments['name'] ?? null, $scope->inputFields, true)) {
             throw new \InvalidArgumentException(
-                '"!Input" needs the "name" of a field. Available: ' . implode(', ', $scope->inputFields) . '.',
+                $scope->inputFields === []
+                    ? '"!Input" cannot be used here without "fields".'
+                    : '"!Input" needs the "name" of a field. Available: ' . implode(', ', $scope->inputFields) . '.',
                 1767267838
             );
         }
@@ -162,6 +164,10 @@ final class ValueConverter
                 '"!Cache" needs a "value". Only as a step of its own does it remember the steps before it.',
                 1767267850
             );
+        }
+
+        if ($this->contains($arguments['value'], ['SaveFile'], false)) {
+            throw new \InvalidArgumentException('"!SaveFile" cannot be inside of "!Cache".', 1767267929);
         }
 
         $value = $this->convertAny($arguments['value'], $scope, $inSteps);
@@ -261,22 +267,35 @@ final class ValueConverter
     {
         foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
             $enum = ltrim((string)$parameter->getType(), '?');
-            $option = $arguments[$parameter->getName()] ?? null;
+            $option = $parameter->getName();
 
-            if ($option === null || !is_subclass_of($enum, \BackedEnum::class)) {
+            if (!is_subclass_of($enum, \BackedEnum::class)) {
                 continue;
             }
 
-            $options = array_column($enum::cases(), null, 'value');
-            $arguments[$parameter->getName()] = (is_string($option) ? $options[$option] ?? null : null)
-                ?? throw new \InvalidArgumentException(
-                    '"' . $parameter->getName() . '" of "!' . $name . '" must be one of: '
-                    . implode(', ', array_keys($options)) . '.',
-                    1767267890
-                );
+            if (isset($arguments[$option])) {
+                $arguments[$option] = $this->findOption($name, $option, $enum, $arguments[$option]);
+            } elseif ($parameter->isDefaultValueAvailable()) {
+                // Set, because autowiring would otherwise try to create an object of the enum.
+                $arguments[$option] = $parameter->getDefaultValue();
+            }
         }
 
         return $arguments;
+    }
+
+    /**
+     * @param class-string<\BackedEnum> $enum
+     * @throws \InvalidArgumentException
+     */
+    private function findOption(string $name, string $option, string $enum, mixed $value): \BackedEnum
+    {
+        $cases = array_column($enum::cases(), null, 'value');
+
+        return (is_string($value) ? $cases[$value] ?? null : null) ?? throw new \InvalidArgumentException(
+            '"' . $option . '" of "!' . $name . '" must be one of: ' . implode(', ', array_keys($cases)) . '.',
+            1767267890
+        );
     }
 
     private function createInvokable(string $name, string $class, array $arguments, ValueScope $scope): Definition

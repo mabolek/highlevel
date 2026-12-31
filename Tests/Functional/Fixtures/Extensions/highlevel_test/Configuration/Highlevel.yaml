@@ -96,6 +96,65 @@ integrations:
     label: 'Set Width'
     field: width
     value: !Wrap { value: '1' }
+  generateInFolder: !FolderButton
+    label: 'Generate'
+    fields:
+      prompt: { label: 'Prompt', type: text, required: true, description: 'What should be in it?' }
+      size: { label: 'Size', type: select, items: [{ label: 'S', value: small }, { label: 'L', value: large }] }
+      count: { label: 'Count', type: number, default: 2 }
+      draft: { label: 'Draft', type: check }
+    value: !Steps
+      - !RestRequest
+        method: POST
+        url: 'https://service.example.com/images'
+        json:
+          prompt: !Input { name: prompt }
+          size: !Input { name: size }
+          count: !Input { name: count }
+          draft: !Input { name: draft }
+        responsePath: image
+      - !SaveFile
+        value: !Base64Decode { value: !Previous { path: data } }
+        name: !Input { name: prompt }
+        metadata:
+          alternative: !Previous { path: description }
+          creator: 'AI'
+  greetFolder: !FolderButton
+    label: 'Greet'
+    value: !Language
+  imageForField: !FieldButton
+    field: tt_content.image
+    label: 'Get Image'
+    fields: { query: { label: 'Query', type: input, required: true } }
+    value: !SaveFile
+      value: !Download { url: !Input { name: query } }
+      name: 'photo.jpeg'
+      folder: '1:/photos/new/'
+  imageForRecord: !RecordButton
+    table: pages
+    label: 'Get Image'
+    field: media
+    value: !SaveFile
+      value: !Download { url: 'https://service.example.com/photo' }
+      name: !RecordField { name: uid }
+      folder: '1:/photos/'
+  textForFiles: !RecordButton
+    table: pages
+    label: 'Wrong'
+    field: media
+    value: !Wrap { value: 'text' }
+  smallCopy: !MediaButton
+    label: 'Small Copy'
+    fileExtensions: [png]
+    value: !SaveFile
+      value: !ResizeImage { value: !FileContent, maxWidth: 10, maxHeight: 10, format: jpg }
+      name: 'small'
+  sameFormat: !MediaButton
+    label: 'Small Copy, Same Format'
+    fileExtensions: [png]
+    value: !SaveFile
+      value: !ResizeImage { value: !FileContent, maxWidth: 10, maxHeight: 10 }
+      name: 'same'
   orders: !DashboardWidget
     label: 'Orders'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'

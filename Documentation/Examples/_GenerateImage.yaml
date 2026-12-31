@@ -1,0 +1,26 @@
+integrations:
+  generateImage: !FieldButton
+    field: tt_content.image
+    label: 'Generate Image'
+    fields:
+      prompt:
+        label: 'What should the image show?'
+        type: text
+        required: true
+    value: !SaveFile
+      name: !Input { name: prompt }
+      folder: '1:/generated/'
+      metadata:
+        title: !Input { name: prompt }
+      value: !Steps
+        - !RestRequest
+          method: POST
+          url: 'https://ai.example.com/images'
+          headers:
+            Authorization: !Wrap
+              before: 'Bearer '
+              value: !Setting { extension: my_extension, name: apiKey }
+          json: { prompt: !Input { name: prompt } }
+          responsePath: data.0.b64_json
+          timeout: 120
+        - !Base64Decode

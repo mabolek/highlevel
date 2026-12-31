@@ -7,7 +7,7 @@ Values
 ======
 
 A value is what an :ref:`integration <integrations>` works with. In YAML, a value is a tag such as :yaml:`!RestRequest`.
-Values can contain other values, so you can build what you need from small parts. There are three groups:
+Values can contain other values, so you can build what you need from small parts. There are four groups:
 
 ..  list-table::
     :header-rows: 1
@@ -18,10 +18,13 @@ Values can contain other values, so you can build what you need from small parts
         -   Values
     *   -   :ref:`Sources <sources>`
         -   Get something from somewhere
-        -   ``!RestRequest``, ``!FieldValue``, ``!RecordField``, ``!FileContent``, ``!Input``, ``!Setting``, ``!Language``, ``!ItemId``, ``!PageNumber``, ``!PageOffset``, ``!ItemsPerPage``
+        -   ``!RestRequest``, ``!Download``, ``!FieldValue``, ``!RecordField``, ``!FileContent``, ``!Input``, ``!Setting``, ``!Language``, ``!ItemId``, ``!PageNumber``, ``!PageOffset``, ``!ItemsPerPage``
     *   -   :ref:`Transforming <transforming>`
         -   Change a value
         -   ``!Trim``, ``!Crop``, ``!Replace``, ``!ChangeCase``, ``!Date``, ``!IfEmpty``, ``!Base64Encode``, and more
+    *   -   :ref:`Files <files-and-images>`
+        -   Save something
+        -   ``!SaveFile``
     *   -   Flow
         -   Decide what runs, and when
         -   ``!Steps`` and ``!Previous`` for :ref:`several steps <steps>`, ``!Cache`` for :ref:`caching <caching>`

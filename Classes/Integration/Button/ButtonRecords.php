@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Button;
 
+use Mabolek\Highlevel\File\FileWriter;
 use Mabolek\Highlevel\Integration\Field\RecordAccess;
 use Mabolek\Highlevel\Integration\Field\RecordSchema;
 use Mabolek\Highlevel\Value\FileResolver;
@@ -39,6 +40,8 @@ final readonly class ButtonRecords
     public function find(array $button, string $table, string $target): iterable
     {
         $records = match (true) {
+            // Used once for the folder itself
+            $button['kind'] === FolderButton::class => [],
             $button['kind'] === MediaButton::class => $this->findMetadata($target, $button['recursive']),
             $table === 'pages' => $this->findPages((int)$target, $button['recursive']),
             default => $this->findRecord($table, (int)$target),
@@ -49,6 +52,18 @@ final readonly class ButtonRecords
                 yield $record;
             }
         }
+    }
+
+    /**
+     * @throws AccessDeniedException If the editor cannot add files to the folder
+     */
+    public function findFolder(string $identifier): Folder
+    {
+        $folder = $this->resourceFactory->getFolderObjectFromCombinedIdentifier($identifier);
+
+        return FileWriter::isWritable($folder)
+            ? $folder
+            : throw new AccessDeniedException('Access denied.', 1767267927);
     }
 
     /**
@@ -66,6 +81,7 @@ final readonly class ButtonRecords
 
         return $configuration !== null
             && !($configuration['readOnly'] ?? false)
+            && (($configuration['type'] ?? '') !== 'file' || $this->access->isFieldAllowed('sys_file_reference', ''))
             && $this->fileResolver->hasExtension($table, $record, $button['fileExtensions'])
             && $this->access->isAllowed($table, $button['field'], $record);
     }

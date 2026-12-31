@@ -18,6 +18,9 @@ Sources get something from outside your configuration.
     *   -   Data from a REST service
         -   :yaml:`!RestRequest`
         -   Everywhere
+    *   -   An image or another file from an address
+        -   :yaml:`!Download`
+        -   Everywhere
     *   -   An API key or another setting
         -   :yaml:`!Setting`
         -   Everywhere
@@ -35,7 +38,7 @@ Sources get something from outside your configuration.
         -   Fields and media buttons
     *   -   What somebody entered
         -   :yaml:`!Input`
-        -   Content elements and widgets
+        -   Content elements, widgets, and buttons with ``fields``
     *   -   The item of a single view page
         -   :yaml:`!ItemId`
         -   ``singleView.value`` of lists

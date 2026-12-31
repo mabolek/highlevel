@@ -19,7 +19,7 @@ An integration is a place in TYPO3 where a :ref:`value <values>` is used. These 
     *   -   :ref:`Field button <field-buttons>`
         -   ``!FieldButton``
         -   ``#[FieldButton]``
-        -   The new text of the field
+        -   The new text of the field, or a new file
     *   -   :ref:`Field information <field-information>`
         -   ``!FieldInformation``
         -   ``#[FieldInformation]``
@@ -28,10 +28,14 @@ An integration is a place in TYPO3 where a :ref:`value <values>` is used. These 
         -   ``!MediaButton``
         -   ``#[MediaButton]``
         -   A new text for the metadata of files, or a message
+    *   -   :ref:`Folder button <folder-button>`
+        -   ``!FolderButton``
+        -   ``#[FolderButton]``
+        -   A new file, or a message
     *   -   :ref:`Record button <record-button>`
         -   ``!RecordButton``
         -   ``#[RecordButton]``
-        -   A new text for a field of the record, or a message
+        -   A new text or file for a field of the record, or a message
     *   -   :ref:`Dashboard widget <dashboard-widgets>`
         -   ``!DashboardWidget``
         -   ``#[DashboardWidget]``

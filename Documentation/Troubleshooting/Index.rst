@@ -30,7 +30,11 @@ Messages When Flushing the Cache
     *   -   "!…" needs a "value"
         -   Outside of steps, there is no previous result. Add ``value``.
     *   -   "!…" cannot be used here
-        -   For example, :yaml:`!Input` only works in content elements and dashboard widgets, and :yaml:`!FieldValue` only for fields and buttons.
+        -   For example, :yaml:`!SaveFile` only works for buttons, and :yaml:`!FieldValue` only for fields and buttons.
+    *   -   "!Input" cannot be used here without "fields"
+        -   Add ``fields`` to the button, with one entry for each :yaml:`!Input`.
+    *   -   Field "…" cannot have "…" here
+        -   The fields of buttons and widgets have fewer options than the ones of content elements. The message lists them.
     *   -   Step … does not use the result of step …
         -   Add :yaml:`!Previous` where the result belongs, or remove the step before.
     *   -   "…" of "!…" must be one of: …
@@ -74,6 +78,15 @@ The Media or Record Button Is Not There
 *   Does the record have the field? For example, only some types of content elements have ``bodytext``.
 *   Does the file have one of the ``fileExtensions``?
 *   May the user edit the record and the field? Administrators can always see all buttons.
+
+The File Is Not Saved
+---------------------
+
+*   "You cannot add files to the folder": The editor needs write access to the folder, also if it is in ``folder``.
+*   "There is no folder for uploads": The editor has no file mount. Set ``folder``, or give the editor one.
+*   "The text is not encoded with Base64": The service probably returned an address. Use :yaml:`!Download`.
+*   "Only images with pixels can be resized": The file is an SVG or not an image.
+*   Does the field allow this type of file, and is there room for one more?
 
 The Content Element Stays Empty
 -------------------------------

@@ -31,7 +31,8 @@ abstract readonly class FieldAttribute implements IntegrationAttribute
     public function toArray(): array
     {
         return [
-            'fields' => $this->field instanceof ExtensionSetting ? [] : (array)$this->field,
+            'kind' => static::class,
+            'targets' => $this->field instanceof ExtensionSetting ? [] : (array)$this->field,
             'setting' => $this->field instanceof ExtensionSetting
                 ? [$this->field->extensionKey, $this->field->setting]
                 : [],

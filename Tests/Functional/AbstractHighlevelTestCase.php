@@ -31,6 +31,11 @@ abstract class AbstractHighlevelTestCase extends FunctionalTestCase
                 'fields' => 'pages.title, *.subheader',
             ],
         ],
+        'GFX' => [
+            'processor' => 'ImageMagick',
+            'processor_enabled' => true,
+            'processor_path' => '/usr/bin/',
+        ],
         'HTTP' => [
             'handler' => [
                 'service' => Service::class . '::middleware',
@@ -43,5 +48,12 @@ abstract class AbstractHighlevelTestCase extends FunctionalTestCase
         parent::setUp();
 
         Service::reset();
+    }
+
+    protected function skipWithoutImageProcessing(): void
+    {
+        if (!is_file('/usr/bin/convert')) {
+            self::markTestSkipped('ImageMagick is not installed.');
+        }
     }
 }

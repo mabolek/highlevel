@@ -9,6 +9,7 @@ use Mabolek\Highlevel\DependencyInjection\InvokableSignature;
 use Mabolek\Highlevel\DependencyInjection\ValueConverter;
 use Mabolek\Highlevel\DependencyInjection\ValueScope;
 use Mabolek\Highlevel\Integration\Integration;
+use Mabolek\Highlevel\Value\File\SaveFile;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\FileContent;
@@ -72,6 +73,7 @@ final class DashboardWidgetIntegration implements Integration
             : $converter->convert($value, new ValueScope(
                 ['string', DashboardWidgetContext::class],
                 [
+                    SaveFile::class,
                     FieldValue::class,
                     FileContent::class,
                     ItemId::class,

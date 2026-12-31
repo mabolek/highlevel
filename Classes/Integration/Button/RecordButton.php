@@ -18,6 +18,8 @@ final readonly class RecordButton extends Button
      * @param string $icon Icon identifier or EXT: path to an image file
      * @param bool $confirm Whether editors are asked before existing texts are replaced
      * @param bool $recursive Only for pages: whether subpages are included
+     * @param array<string, array> $fields What to ask the editor first. Name => "label", "type", "description",
+     *     "default", "required", and "items" for "select"
      * @throws \InvalidArgumentException
      */
     public function __construct(
@@ -27,8 +29,9 @@ final readonly class RecordButton extends Button
         string $icon = 'actions-bolt',
         bool $confirm = true,
         bool $recursive = false,
+        array $fields = [],
     ) {
-        parent::__construct($label, $field, $icon, $confirm, $recursive);
+        parent::__construct($label, $field, $icon, $confirm, $recursive, $fields);
 
         if ($recursive && !in_array('pages', (array)$table, true)) {
             throw new \InvalidArgumentException('"recursive" only works with the table "pages".', 1767267908);

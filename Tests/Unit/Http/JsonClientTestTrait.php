@@ -9,6 +9,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use Mabolek\Highlevel\Http\HttpClient;
 use Mabolek\Highlevel\Http\JsonClient;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
@@ -34,7 +35,7 @@ trait JsonClientTestTrait
         $clientFactory = self::createStub(GuzzleClientFactory::class);
         $clientFactory->method('getClient')->willReturn(new Client(['handler' => $stack]));
 
-        return new JsonClient(new RequestFactory($clientFactory), $this->logger ?? new NullLogger());
+        return new JsonClient(new HttpClient(new RequestFactory($clientFactory), $this->logger ?? new NullLogger()));
     }
 
     private function getSentRequest(int $index = 0): RequestInterface

@@ -6,6 +6,7 @@ namespace Mabolek\Highlevel\Integration\DashboardWidget;
 
 use Mabolek\Highlevel\Context\DashboardWidgetContext;
 use Mabolek\Highlevel\Integration\ErrorMessage;
+use Mabolek\Highlevel\Integration\InputFields;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Settings\SettingDefinition;
@@ -24,7 +25,6 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
     /** Longer texts are not shown in large letters. */
     private const MAXIMUM_LENGTH_OF_NUMBER = 20;
     private const SETTING_TYPES = ['check' => 'bool', 'input' => 'string', 'number' => 'int', 'select' => 'string'];
-    private const DEFAULTS = ['check' => false, 'input' => '', 'number' => 0];
 
     public function __construct(
         private WidgetConfigurationInterface $configuration,
@@ -43,15 +43,13 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
         $definitions = [];
 
         foreach ($this->widget['fields'] as $name => $field) {
-            $options = array_column($field['items'] ?? [], 'label', 'value');
-
             $definitions[] = new SettingDefinition(
                 key: $name,
                 type: self::SETTING_TYPES[$field['type']],
-                default: $field['default'] ?? self::DEFAULTS[$field['type']] ?? (string)array_key_first($options),
+                default: InputFields::getDefault($field),
                 label: $field['label'],
                 description: $field['description'] ?? '',
-                enum: $options,
+                enum: InputFields::getOptions($field),
             );
         }
 

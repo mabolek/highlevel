@@ -1,6 +1,7 @@
 values:
   DescribeImage: !Steps
     - !FileContent
+    - !ResizeImage { maxWidth: 1500, maxHeight: 1500 }
     - !Base64Encode
     - !RestRequest
       method: POST

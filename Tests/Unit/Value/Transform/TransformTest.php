@@ -7,6 +7,7 @@ namespace Mabolek\Highlevel\Tests\Unit\Value\Transform;
 use Mabolek\Highlevel\Tests\Unit\Value\ContextTestTrait;
 use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\Input;
+use Mabolek\Highlevel\Value\Transform\Base64Decode;
 use Mabolek\Highlevel\Value\Transform\Base64Encode;
 use Mabolek\Highlevel\Value\Transform\Bytes;
 use Mabolek\Highlevel\Value\Transform\ChangeCase;
@@ -128,6 +129,8 @@ final class TransformTest extends UnitTestCase
         yield 'Timestamp' => [new Timestamp('2026-12-30'), 1798585200];
         yield 'Timestamp with change' => [new Timestamp('1798585200', '+1 day'), 1798671600];
         yield 'Timestamp from nothing' => [new Timestamp(''), ''];
+        yield 'Base64Decode' => [new Base64Decode('YSBi'), 'a b'];
+        yield 'Base64Decode of an address' => [new Base64Decode('data:image/png;base64,YSBi'), 'a b'];
         yield 'Trim' => [new Trim(" a b\n"), 'a b'];
         yield 'UrlEncode' => [new UrlEncode('a b/c'), 'a%20b%2Fc'];
         yield 'Wrap' => [new Wrap('a', '« ', ' »'), '« a »'];
@@ -180,8 +183,16 @@ final class TransformTest extends UnitTestCase
         $subject->resolve($this->createFieldContext());
     }
 
+    #[Test]
+    public function invalidBase64ThrowsException(): void
+    {
+        $this->expectExceptionCode(1767267909);
+
+        (new Base64Decode('<html>'))->resolve($this->createFieldContext());
+    }
+
     /**
-     * Without a default for "value", steps can fill in the previous result.
+     * Without a default for "value\", steps can fill in the previous result.
      */
     #[Test]
     public function allTransformsCanBeSteps(): void

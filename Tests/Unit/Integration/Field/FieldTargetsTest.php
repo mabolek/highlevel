@@ -47,7 +47,7 @@ final class FieldTargetsTest extends UnitTestCase
     #[DataProvider('targetsDataProvider')]
     public function targetsAreResolved(array $fields, array $expected): void
     {
-        self::assertSame($expected, $this->resolve(['fields' => $fields, 'setting' => [], 'label' => 'Test']));
+        self::assertSame($expected, $this->resolve(['targets' => $fields, 'setting' => [], 'label' => 'Test']));
     }
 
     #[Test]
@@ -56,7 +56,7 @@ final class FieldTargetsTest extends UnitTestCase
         self::assertSame(
             ['pages.title', 'tt_content.header'],
             $this->resolve(
-                ['fields' => [], 'setting' => ['my_extension', 'fields'], 'label' => 'Test'],
+                ['targets' => [], 'setting' => ['my_extension', 'fields'], 'label' => 'Test'],
                 ' pages.title, , tt_content.header '
             )
         );
@@ -73,7 +73,7 @@ final class FieldTargetsTest extends UnitTestCase
     {
         $this->expectExceptionCode(1767267801);
 
-        $this->resolve(['fields' => [$target], 'setting' => [], 'label' => 'Test']);
+        $this->resolve(['targets' => [$target], 'setting' => [], 'label' => 'Test']);
     }
 
     private function resolve(array $button, string $setting = ''): array

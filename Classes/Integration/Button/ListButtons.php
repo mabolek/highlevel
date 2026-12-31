@@ -41,7 +41,12 @@ final readonly class ListButtons
 
         foreach ($this->availableButtons->findForResource($resource) as $identifier => $button) {
             $event->setAction(
-                $this->createButton($identifier, $button, 'sys_file_metadata', $resource->getCombinedIdentifier()),
+                $this->createButton(
+                    $identifier,
+                    $button,
+                    $button['tables'][0],
+                    $resource->getCombinedIdentifier()
+                ),
                 $identifier,
                 ActionGroup::primary,
                 'delete'

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Integration\Field;
 
 use Mabolek\Highlevel\Context\FieldContext;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonRegistry;
+use Mabolek\Highlevel\Integration\InputFields;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Http\JsonResponse;
+use TYPO3\CMS\Core\Resource\File;
 
 /**
  * Answers the requests of forms, after checking that the editor can change the field.
@@ -18,13 +21,20 @@ final readonly class FieldRequestHandler
     public function __construct(
         private FieldRunner $runner,
         private RecordAccess $access,
+        private FileRelations $fileRelations,
     ) {
     }
 
     public function handle(ServerRequestInterface $request, FieldRegistry $registry): ResponseInterface
     {
-        $context = $this->createContext($request);
         $identifier = (string)$this->getInput($request, 'identifier');
+        $fields = $registry->get($identifier)['fields'] ?? [];
+
+        try {
+            $context = $this->createContext($request, $fields);
+        } catch (FieldException $exception) {
+            return $this->error($exception->getMessage(), 500);
+        }
 
         if (!$registry->isInField($identifier, $context->getTable(), $context->getField())) {
             return $this->error('Unknown integration.', 404);
@@ -35,13 +45,26 @@ final readonly class FieldRequestHandler
         }
 
         try {
-            return new JsonResponse(['value' => $this->runner->run($registry, $identifier, $context)]);
+            $result = $this->runner->run($registry, $identifier, $context);
+
+            // Information is shown next to the field and has nothing to do with its type.
+            if ($registry instanceof FieldButtonRegistry) {
+                $this->fileRelations->check(
+                    $GLOBALS['TCA'][$context->getTable()]['columns'][$context->getField()]['config'],
+                    $result
+                );
+            }
+
+            return new JsonResponse($result instanceof File ? ['file' => $result->getUid()] : ['value' => $result]);
         } catch (FieldException $exception) {
             return $this->error($exception->getMessage(), 500);
         }
     }
 
-    private function createContext(ServerRequestInterface $request): FieldContext
+    /**
+     * @throws FieldException
+     */
+    private function createContext(ServerRequestInterface $request, array $fields): FieldContext
     {
         $table = (string)$this->getInput($request, 'table');
         $field = (string)$this->getInput($request, 'field');
@@ -52,7 +75,9 @@ final readonly class FieldRequestHandler
         // Forms do not send the text of fields that cannot be changed.
         $value = $this->getInput($request, 'value') ?? (string)($record[$field] ?? '');
 
-        return new FieldContext($table, $field, $uid, $value, $record, $request);
+        $input = InputFields::read($fields, (array)(((array)$request->getParsedBody())['input'] ?? []));
+
+        return new FieldContext($table, $field, $uid, $value, $record, $request, input: $input);
     }
 
     private function getInput(ServerRequestInterface $request, string $name): ?string

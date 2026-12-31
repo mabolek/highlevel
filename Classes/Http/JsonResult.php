@@ -32,7 +32,7 @@ final readonly class JsonResult
         }
 
         return $this->find($path) ?? throw new \RuntimeException(
-            'The response has nothing at "' . $path . '".',
+            'There is nothing at "' . $path . '".',
             1767267810
         );
     }

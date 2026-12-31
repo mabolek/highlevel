@@ -4,6 +4,7 @@ import Notification from '@typo3/backend/notification.js';
 import Severity from '@typo3/backend/severity.js';
 import '@typo3/backend/element/progress-bar-element.js';
 import { html } from 'lit';
+import { askForInput } from '@mabolek/highlevel/input-dialog.js';
 
 // The service is probably down or does not accept the key.
 const MAXIMUM_ERRORS_IN_A_ROW = 10;
@@ -27,8 +28,8 @@ class Button {
   }
 
   // Called by the context menu
-  useMenuItem(table, target, { identifier }) {
-    this.use(identifier, table === 'sys_file' ? 'sys_file_metadata' : table, target);
+  useMenuItem(table, target, { identifier, buttonTable }) {
+    this.use(identifier, buttonTable, target);
   }
 
   async use(identifier, table, target, button = null) {
@@ -49,8 +50,16 @@ class Button {
 
       const choice = await this.askForRecords(context);
 
-      if (choice !== null) {
-        this.finish(context, table, await this.run(context, identifier, table, choice));
+      if (choice === null) {
+        return;
+      }
+
+      const input = context.fields.length === 0
+        ? {}
+        : await askForInput({ ...context.labels, title: context.label, fields: context.fields });
+
+      if (input !== null) {
+        this.finish(context, table, await this.run(context, identifier, table, { ...choice, input }));
       }
     } catch (error) {
       Notification.error('', error.message);
@@ -74,11 +83,12 @@ class Button {
    */
   async askForRecords({ label, labels, records, confirm, savesText }) {
     const all = { records, onlyEmpty: false };
-    const empty = { records: records.filter(({ text }) => text === ''), onlyEmpty: true };
+    const empty = { records: records.filter(({ isFilled }) => !isFilled), onlyEmpty: true };
     const withText = records.length - empty.records.length;
 
     if (records.length === 1) {
-      if (withText === 0 || !confirm) {
+      // A file is added to the others and replaces nothing, so there is no text to ask about.
+      if (records[0].text === '' || !confirm) {
         return all;
       }
 
@@ -132,7 +142,7 @@ class Button {
     });
   }
 
-  async run({ label, labels }, identifier, table, { records, onlyEmpty }) {
+  async run({ label, labels }, identifier, table, { records, onlyEmpty, input }) {
     const result = { changed: 0, unchanged: 0, errors: [], text: '', stoppedBecause: '' };
     const progress = records.length > 1 ? this.showProgress(label, labels, records.length) : null;
     let errorsInARow = 0;
@@ -153,7 +163,7 @@ class Button {
       try {
         const { isChanged, text } = await this.request(
           'highlevel_button_run',
-          { identifier, table, uid, onlyEmpty: onlyEmpty ? '1' : '0' }
+          { identifier, table, uid, onlyEmpty: onlyEmpty ? '1' : '0', input }
         );
 
         result.text = text;

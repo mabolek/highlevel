@@ -15,6 +15,7 @@ use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FieldDescription;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FileName;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
+use Mabolek\Highlevel\Value\File\SaveFile;
 use Mabolek\Highlevel\Value\Flow\Cache;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
@@ -33,6 +34,7 @@ use Mabolek\Highlevel\Value\Transform\Base64Encode;
 use Mabolek\Highlevel\Value\Transform\ChangeCase;
 use Mabolek\Highlevel\Value\Transform\Crop;
 use Mabolek\Highlevel\Value\Transform\IfEmpty;
+use Mabolek\Highlevel\Value\Transform\ResizeImage;
 use Mabolek\Highlevel\Value\Transform\StripHtml;
 use Mabolek\Highlevel\Value\Transform\Trim;
 use Mabolek\Highlevel\Value\Transform\Wrap;
@@ -58,6 +60,8 @@ abstract class YamlPassTestCase extends UnitTestCase
         'Previous' => Previous::class,
         'RecordField' => RecordField::class,
         'RestRequest' => RestRequest::class,
+        'ResizeImage' => ResizeImage::class,
+        'SaveFile' => SaveFile::class,
         'Setting' => Setting::class,
         'Steps' => Steps::class,
         'StripHtml' => StripHtml::class,

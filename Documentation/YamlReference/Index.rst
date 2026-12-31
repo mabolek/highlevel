@@ -31,6 +31,11 @@ Sources
         -   ✓
         -
         -
+    *   -   :ref:`!Download <yaml-download>`
+        -   The content of an address
+        -   ✓
+        -   ✓
+        -   ✓
     *   -   :ref:`!FileContent <yaml-filecontent>`
         -   The content of the file
         -   ✓
@@ -38,7 +43,7 @@ Sources
         -
     *   -   :ref:`!Input <yaml-input>`
         -   What the editor entered
-        -
+        -   Buttons with ``fields``
         -   ✓
         -   ✓
     *   -   :ref:`!ItemId <yaml-itemid>`
@@ -82,6 +87,30 @@ Sources
         -   ✓
         -   ✓
 
+..  _yaml-download:
+
+!Download
+~~~~~~~~~
+
+The content of a file at another address, such as an image. For data in JSON, use :ref:`!RestRequest <yaml-restrequest>`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``url``
+        -   *Required.* Must start with ``http://`` or ``https://``. Can be another value.
+    *   -   ``headers``
+        -   Can contain other values.
+    *   -   ``timeout``
+        -   In seconds. Default: ``30``
+
+..  code-block:: yaml
+
+    !Download { url: 'https://images.example.com/logo.png' }
+
 ..  _yaml-fieldvalue:
 
 !FieldValue
@@ -103,7 +132,8 @@ therefore also for files and folders in the Media module. No arguments.
 !Input
 ~~~~~~
 
-What the editor entered in a field of the content element, or the user in the settings of a dashboard widget.
+What the editor entered in a field of the content element or in the :ref:`form of a button <button-fields>`, or the user in the
+settings of a dashboard widget.
 
 ..  list-table::
     :header-rows: 1
@@ -128,7 +158,7 @@ The identifier of the item that a single view page shows. No arguments.
 ~~~~~~~~~
 
 The language of the page in a content element, and the language of the record everywhere else, for example ``en``. It
-comes from the ``locale`` in the site configuration. In a dashboard widget, it is the language of the user.
+comes from the ``locale`` in the site configuration. For a dashboard widget or a folder button, it is the language of the user.
 
 ..  list-table::
     :header-rows: 1
@@ -281,6 +311,8 @@ result if you leave it out.
 
     *   -   Value
         -   Result
+    *   -   :ref:`!Base64Decode <yaml-base64decode>`
+        -   The original of an encoded value
     *   -   :ref:`!Base64Encode <yaml-base64encode>`
         -   An encoded value
     *   -   :ref:`!Bytes <yaml-bytes>`
@@ -313,6 +345,8 @@ result if you leave it out.
         -   A longer text
     *   -   :ref:`!Replace <yaml-replace>`
         -   A text with something replaced
+    *   -   :ref:`!ResizeImage <yaml-resizeimage>`
+        -   A smaller image
     *   -   :ref:`!Round <yaml-round>`
         -   A rounded number
     *   -   :ref:`!StripHtml <yaml-striphtml>`
@@ -327,6 +361,15 @@ result if you leave it out.
         -   A text for an address
     *   -   :ref:`!Wrap <yaml-wrap>`
         -   A text with something before and after
+
+..  _yaml-base64decode:
+
+!Base64Decode
+~~~~~~~~~~~~~
+
+Decodes a text, for example an image from an AI service. A beginning such as ``data:image/png;base64,`` is removed.
+
+No arguments except ``value``.
 
 ..  _yaml-base64encode:
 
@@ -612,6 +655,30 @@ Replaces a part of a text.
 
     !Replace { value: !FieldValue, search: '/\s+/', replace: ' ', regularExpression: true }
 
+..  _yaml-resizeimage:
+
+!ResizeImage
+~~~~~~~~~~~~
+
+Makes the content of an image file smaller. See :ref:`resize-images`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``maxWidth``
+        -   *Required.* In pixels
+    *   -   ``maxHeight``
+        -   *Required.* In pixels
+    *   -   ``format``
+        -   ``avif``, ``gif``, ``jpg``, ``png``, or ``webp``. Default: the format of the image
+
+..  code-block:: yaml
+
+    !ResizeImage { value: !FileContent, maxWidth: 1500, maxHeight: 1500 }
+
 ..  _yaml-round:
 
 !Round
@@ -758,6 +825,33 @@ These values replace the text functions of TypoScript's stdWrap. There is no fix
 Functions that evaluate their content or load something else, such as ``insertData`` and ``cObject``, have no replacement. See
 :ref:`security`.
 
+..  _reference-files:
+
+Files
+-----
+
+..  _yaml-savefile:
+
+!SaveFile
+~~~~~~~~~
+
+Saves a new file and returns it. Only for field, media, folder, and record buttons. See :ref:`files-and-images`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``value``
+        -   The content of the file. *Required*, except in steps
+    *   -   ``name``
+        -   *Required.* Any text. It becomes a valid file name, and the extension is added.
+    *   -   ``folder``
+        -   The UID of the file storage and the path, such as ``1:/images/generated/``. Folders that do not exist are created. Default: see :ref:`file-folder`
+    *   -   ``metadata``
+        -   Texts for the metadata of the file, such as :yaml:`{ title: !Input { name: title } }`
+
 ..  _reference-flow:
 
 Flow
@@ -814,7 +908,17 @@ Remembers the result of another value. See :ref:`caching`.
 !Previous
 ~~~~~~~~~
 
-The result of the previous step in :ref:`!Steps <yaml-steps>`. No arguments.
+The result of the previous step in :ref:`!Steps <yaml-steps>`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``path``
+        -   Gets a part of a list or an object, with dots between the levels. Default: the whole result
+
 
 ..  _yaml-steps:
 

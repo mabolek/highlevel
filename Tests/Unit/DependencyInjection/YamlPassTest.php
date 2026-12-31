@@ -6,7 +6,9 @@ namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementPass;
 use Mabolek\Highlevel\Integration\Field\InvokableFieldValue;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonRegistry;
+use Mabolek\Highlevel\Integration\FieldInformation\FieldInformation;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationRegistry;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
 use Mabolek\Highlevel\Value\Flow\Previous;
@@ -31,12 +33,14 @@ final class YamlPassTest extends YamlPassTestCase
         self::assertSame(FieldValue::class, $definition->getArgument('$value')->getClass());
         self::assertSame(
             [[
-                'fields' => ['tt_content.header'],
+                'kind' => FieldButton::class,
+                'targets' => ['tt_content.header'],
                 'setting' => [],
                 'label' => 'Test',
                 'fileExtensions' => [],
                 'icon' => 'actions-bolt',
                 'confirm' => true,
+                'fields' => [],
             ]],
             $definition->getTag(FieldButtonRegistry::class)
         );
@@ -57,7 +61,8 @@ final class YamlPassTest extends YamlPassTestCase
         self::assertSame(InvokableFieldValue::class, $definition->getClass());
         self::assertSame(
             [[
-                'fields' => ['pages.title', 'pages.subtitle'],
+                'kind' => FieldInformation::class,
+                'targets' => ['pages.title', 'pages.subtitle'],
                 'setting' => [],
                 'label' => 'Test',
                 'fileExtensions' => ['jpg'],
@@ -126,6 +131,15 @@ final class YamlPassTest extends YamlPassTestCase
 
         self::assertSame(ChangeCase::class, $value->getClass());
         self::assertSame(LetterCase::Upper, $value->getArgument('$to'));
+    }
+
+    #[Test]
+    public function missingOptionIsNotLeftToAutowiring(): void
+    {
+        $value = $this->getButtonValue('!ResizeImage { value: !FieldValue, maxWidth: 1, maxHeight: 1 }');
+
+        self::assertArrayHasKey('$format', $value->getArguments());
+        self::assertNull($value->getArgument('$format'));
     }
 
     #[Test]
@@ -294,7 +308,7 @@ final class YamlPassTest extends YamlPassTestCase
 
     public static function invalidIntegrationDataProvider(): array
     {
-        $available = 'Available: !FieldButton, !FieldInformation, !MediaButton, '
+        $available = 'Available: !FieldButton, !FieldInformation, !MediaButton, !FolderButton, '
             . '!RecordButton, !DashboardWidget, !ItemContentElement, !ListContentElement.';
 
         return [
@@ -339,7 +353,7 @@ final class YamlPassTest extends YamlPassTestCase
             ],
             'widget with unknown input' => [
                 "integrations:\n  test: !DashboardWidget { label: T, value: !Input { name: city } }",
-                '"!Input" needs the "name" of a field.',
+                '"!Input" cannot be used here without "fields".',
             ],
             'widget with wrong size' => [
                 "integrations:\n  test: !DashboardWidget { label: T, width: huge, value: !Language }",
@@ -353,7 +367,7 @@ final class YamlPassTest extends YamlPassTestCase
             'widget with unknown field option' => [
                 "integrations:\n  test: !DashboardWidget\n    label: T\n"
                     . "    fields: { a: { label: A, type: input, required: true } }\n    value: !Language",
-                'Field "a" cannot have "required" in a dashboard widget.',
+                'Field "a" cannot have "required" here.',
             ],
             'widget with incomplete field' => [
                 "integrations:\n  test: !DashboardWidget\n    label: T\n"
@@ -373,6 +387,76 @@ final class YamlPassTest extends YamlPassTestCase
                 "integrations:\n  test: !DashboardWidget\n    label: T\n"
                     . "    itemTitle: name\n    template: Own\n    value: !Language",
                 'neither of them can be combined with "template"',
+            ],
+            'button with unknown input field' => [
+                <<<'YAML'
+                    integrations:
+                      test: !RecordButton
+                        table: pages
+                        label: T
+                        fields: { prompt: { label: P, type: text } }
+                        value: !Input { name: promt }
+                    YAML,
+                '"!Input" needs the "name" of a field. Available: prompt.',
+            ],
+            'button with invalid field' => [
+                <<<'YAML'
+                    integrations:
+                      test: !FieldButton
+                        field: pages.title
+                        label: T
+                        fields: { prompt: { label: P, type: link } }
+                        value: !FieldValue
+                    YAML,
+                'must be one of: check, input, number, select, text.',
+            ],
+            'folder button with field value' => [
+                <<<'YAML'
+                    integrations:
+                      test: !FolderButton
+                        label: T
+                        value: !FieldValue
+                    YAML,
+                '"!FieldValue" cannot be used here',
+            ],
+            'widget that saves a file' => [
+                <<<'YAML'
+                    integrations:
+                      test: !DashboardWidget
+                        label: T
+                        value: !SaveFile { value: x, name: x }
+                    YAML,
+                '"!SaveFile" cannot be used here',
+            ],
+            'information that saves a file' => [
+                <<<'YAML'
+                    integrations:
+                      test: !FieldInformation
+                        field: pages.title
+                        label: T
+                        value: !SaveFile { value: x, name: x }
+                    YAML,
+                '"!SaveFile" cannot be used here',
+            ],
+            'content element that saves a file' => [
+                <<<'YAML'
+                    integrations:
+                      test: !ItemContentElement
+                        label: T
+                        value: !SaveFile { value: x, name: x }
+                    YAML,
+                '"!SaveFile" cannot be used here',
+            ],
+            'cache that saves a file' => [
+                <<<'YAML'
+                    integrations:
+                      test: !FolderButton
+                        label: T
+                        value: !Cache
+                          lifetime: 60
+                          value: !SaveFile { value: x, name: x }
+                    YAML,
+                '"!SaveFile" cannot be inside of "!Cache"',
             ],
             'no arguments' => ['integrations: { test: !FieldButton }', '"!FieldButton" needs named arguments.'],
         ];

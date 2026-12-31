@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Button;
 
-use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Integration\Field\FieldException;
-use Mabolek\Highlevel\Integration\Field\FieldRunner;
-use Mabolek\Highlevel\Integration\Field\RecordSaver;
+use Mabolek\Highlevel\Integration\Field\FileRelations;
+use Mabolek\Highlevel\Integration\InputFields;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Attribute\AsController;
@@ -33,8 +32,7 @@ final readonly class ButtonController
     public function __construct(
         private ButtonRegistry $registry,
         private ButtonRecords $records,
-        private FieldRunner $runner,
-        private RecordSaver $saver,
+        private ButtonRunner $buttonRunner,
         private ResourceFactory $resourceFactory,
     ) {
     }
@@ -53,16 +51,30 @@ final readonly class ButtonController
         }
 
         $records = [];
+        $isFileField = FileRelations::isFileField($table, $button['field']);
 
         try {
+            if ($button['kind'] === FolderButton::class) {
+                $folder = $this->records->findFolder($this->getInput($request, 'target'));
+                $records[] = [
+                    'uid' => $folder->getCombinedIdentifier(),
+                    'title' => $folder->getName(),
+                    'text' => '',
+                    'isFilled' => false,
+                ];
+            }
+
             foreach ($this->records->find($button, $table, $this->getInput($request, 'target')) as $record) {
+                $value = $button['field'] === '' ? '' : (string)$record[$button['field']];
                 $records[] = [
                     'uid' => (int)$record['uid'],
                     'title' => $this->getTitle($table, $record),
-                    'text' => $button['field'] === '' ? '' : (string)$record[$button['field']],
+                    // The value of a field with files is their number.
+                    'text' => $isFileField ? '' : $value,
+                    'isFilled' => $isFileField ? (int)$value > 0 : $value !== '',
                 ];
             }
-        } catch (ResourceException $exception) {
+        } catch (AccessDeniedException | ResourceException $exception) {
             return $this->error($exception->getMessage(), 403);
         }
 
@@ -70,6 +82,7 @@ final readonly class ButtonController
             'label' => $this->getLanguageService()->sL($button['label']),
             'confirm' => $button['confirm'],
             'savesText' => $button['field'] !== '',
+            'fields' => InputFields::describe($button['fields']),
             'records' => $records,
             'labels' => array_combine(
                 self::LABEL_NAMES,
@@ -94,36 +107,31 @@ final readonly class ButtonController
             return $this->error('Unknown button.', 404);
         }
 
-        $record = BackendUtility::getRecordWSOL($table, (int)$this->getInput($request, 'uid')) ?? [];
-
-        if (!$this->records->isAvailable($button, $table, $record)) {
-            return $this->error('Access denied.', 403);
-        }
-
-        $field = $button['field'];
-        $oldText = $field === '' ? '' : (string)$record[$field];
-
-        // Somebody else can add a text while the button is used for a long list.
-        if ($oldText !== '' && $this->getInput($request, 'onlyEmpty') === '1') {
-            return new JsonResponse(['isChanged' => false, 'text' => $oldText]);
-        }
+        $uid = $this->getInput($request, 'uid');
 
         try {
-            $text = $this->runner->run(
-                $this->registry,
-                $identifier,
-                new FieldContext($table, $field, (string)$record['uid'], $oldText, $record, $request)
+            $input = InputFields::read(
+                $button['fields'],
+                (array)(((array)$request->getParsedBody())['input'] ?? [])
             );
-            $isChanged = $field !== '' && $text !== '' && $text !== $oldText;
 
-            if ($isChanged) {
-                $this->saver->save($table, $field, (int)$record['uid'], $text);
-            }
+            return new JsonResponse(
+                $button['kind'] === FolderButton::class
+                    ? $this->buttonRunner->runForFolder($identifier, $uid, $input, $request)
+                    : $this->buttonRunner->runForRecord(
+                        $identifier,
+                        $table,
+                        (int)$uid,
+                        $input,
+                        $request,
+                        $this->getInput($request, 'onlyEmpty') === '1'
+                    )
+            );
+        } catch (AccessDeniedException | ResourceException $exception) {
+            return $this->error($exception->getMessage(), 403);
         } catch (FieldException $exception) {
             return $this->error($exception->getMessage(), 500);
         }
-
-        return new JsonResponse(['isChanged' => $isChanged, 'text' => $text]);
     }
 
     private function getTitle(string $table, array $record): string

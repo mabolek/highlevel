@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Button;
 
+use Mabolek\Highlevel\File\FileWriter;
 use Mabolek\Highlevel\Integration\Field\RecordAccess;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Folder;
@@ -25,6 +26,18 @@ final readonly class AvailableButtons
      * @return array<string, array> Identifier => configuration
      */
     public function findForResource(ResourceInterface $resource): array
+    {
+        return [...$this->findMediaButtons($resource), ...$this->findFolderButtons($resource)];
+    }
+
+    private function findFolderButtons(ResourceInterface $resource): array
+    {
+        return $resource instanceof Folder && FileWriter::isWritable($resource)
+            ? $this->registry->findByKind(FolderButton::class, 'sys_file')
+            : [];
+    }
+
+    private function findMediaButtons(ResourceInterface $resource): array
     {
         $buttons = $this->registry->findByKind(MediaButton::class, 'sys_file_metadata');
 

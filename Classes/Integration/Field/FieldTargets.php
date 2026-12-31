@@ -24,7 +24,7 @@ final readonly class FieldTargets
     public function resolve(array $configuration, array $tca): iterable
     {
         $targets = $configuration['setting'] === []
-            ? $configuration['fields']
+            ? $configuration['targets']
             : GeneralUtility::trimExplode(',', $this->settings->get(...$configuration['setting']), true);
 
         foreach ($targets as $target) {

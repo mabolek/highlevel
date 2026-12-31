@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Field;
 
+use Mabolek\Highlevel\Integration\InputFields;
 use Mabolek\Highlevel\Value\FileResolver;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 
@@ -12,6 +13,8 @@ use TYPO3\CMS\Backend\Utility\BackendUtility;
  */
 final readonly class FieldFormData
 {
+    private const LABELS = 'LLL:EXT:highlevel/Resources/Private/Language/locallang.xlf:button.';
+
     public function __construct(
         private FileResolver $fileResolver,
     ) {
@@ -30,6 +33,23 @@ final readonly class FieldFormData
             'data-uid' => (string)$data['databaseRow']['uid'],
             'data-element' => $data['parameterArray']['itemFormElName'],
         ];
+    }
+
+    /**
+     * @return array<string, string> What the JavaScript needs to ask for input, or nothing if the button has no fields
+     */
+    public function getInputAttributes(array $button): array
+    {
+        if ($button['fields'] === []) {
+            return [];
+        }
+
+        return ['data-input' => json_encode([
+            'title' => $GLOBALS['LANG']->sL($button['label']),
+            'fields' => InputFields::describe($button['fields']),
+            'cancel' => $GLOBALS['LANG']->sL(self::LABELS . 'cancel'),
+            'start' => $GLOBALS['LANG']->sL(self::LABELS . 'start'),
+        ], JSON_THROW_ON_ERROR)];
     }
 
     /**

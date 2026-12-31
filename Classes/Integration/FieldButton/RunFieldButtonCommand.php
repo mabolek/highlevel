@@ -7,6 +7,7 @@ namespace Mabolek\Highlevel\Integration\FieldButton;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Integration\Field\FieldException;
 use Mabolek\Highlevel\Integration\Field\FieldRunner;
+use Mabolek\Highlevel\Integration\Field\FileRelations;
 use Mabolek\Highlevel\Integration\Field\RecordSaver;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -32,6 +33,7 @@ final class RunFieldButtonCommand extends Command
         private readonly FieldRunner $runner,
         private readonly RecordFinder $recordFinder,
         private readonly RecordSaver $saver,
+        private readonly FileRelations $fileRelations,
     ) {
         parent::__construct();
     }
@@ -106,6 +108,13 @@ final class RunFieldButtonCommand extends Command
             );
         }
 
+        if ($this->registry->get($identifier)['fields'] !== []) {
+            throw new \InvalidArgumentException(
+                'The button "' . $identifier . '" asks for input, so it only works in the backend.',
+                1767267928
+            );
+        }
+
         return $identifier;
     }
 
@@ -114,7 +123,11 @@ final class RunFieldButtonCommand extends Command
      */
     private function getTarget(string $identifier, ?string $target): string
     {
-        $targets = $this->registry->getTargets($identifier);
+        // Only texts: a mistake could fill the storage with files.
+        $targets = array_values(array_filter(
+            $this->registry->getTargets($identifier),
+            static fn(string $target): bool => !FileRelations::isFileField(...explode('.', $target))
+        ));
 
         if ($target === null && count($targets) === 1) {
             return $targets[0];
@@ -213,6 +226,8 @@ final class RunFieldButtonCommand extends Command
                     $identifier,
                     $this->createContext($table, $field, $record)
                 );
+                $this->fileRelations->check([], $newValue);
+                $newValue = (string)$newValue;
 
                 if ($newValue === '' || $newValue === $oldValue) {
                     $unchanged++;

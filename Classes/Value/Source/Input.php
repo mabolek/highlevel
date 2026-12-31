@@ -11,7 +11,7 @@ use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
- * What somebody entered in a field of the content element or dashboard widget.
+ * What somebody entered in a field of the content element or dashboard widget, or after clicking a button.
  */
 #[YamlValue('Input')]
 final readonly class Input implements ValueProvider, CacheKeyPart

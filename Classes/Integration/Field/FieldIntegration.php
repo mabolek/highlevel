@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Field;
 
-use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\DependencyInjection\ValueConverter;
 use Mabolek\Highlevel\DependencyInjection\ValueScope;
 use Mabolek\Highlevel\Integration\Integration;
 use Mabolek\Highlevel\Integration\IntegrationAttribute;
 use Mabolek\Highlevel\Integration\Registry;
 use Mabolek\Highlevel\Settings\ExtensionSetting;
-use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
 use Mabolek\Highlevel\Value\Source\ItemsPerPage;
 use Mabolek\Highlevel\Value\Source\PageNumber;
@@ -20,15 +18,12 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Yaml\Tag\TaggedValue;
-use TYPO3\CMS\Core\Resource\File;
 
 /**
  * Something that uses a record or one of its fields. The name of the YAML tag is the short name of the attribute.
  */
 abstract class FieldIntegration implements Integration
 {
-    public const PARAMETERS = ['string', File::class, FieldContext::class];
-
     /**
      * @return list<class-string<IntegrationAttribute>>
      */
@@ -89,10 +84,14 @@ abstract class FieldIntegration implements Integration
 
         $attributeClass = array_combine($this->getYamlTags(), $this->getAttributeClasses())[$yamlTag];
         $attribute = new $attributeClass(...$arguments);
-        $definition = is_string($value)
-            ? new Definition($value)
-            : (new Definition(InvokableFieldValue::class))
-            ->setArgument('$value', $converter->convert($value, $this->createScope()));
+
+        if (is_string($value)) {
+            $definition = new Definition($value);
+        } else {
+            $scope = $this->createScope($attributeClass, array_keys($arguments['fields'] ?? []));
+            $definition = (new Definition(InvokableFieldValue::class))
+                ->setArgument('$value', $converter->convert($value, $scope));
+        }
 
         return [
             'highlevel.' . $extensionKey . '.' . $name => $definition
@@ -101,11 +100,27 @@ abstract class FieldIntegration implements Integration
         ];
     }
 
-    private function createScope(): ValueScope
+    private function createScope(string $attributeClass, array $inputFields): ValueScope
     {
         return new ValueScope(
-            self::PARAMETERS,
-            [Input::class, ItemId::class, ItemsPerPage::class, PageNumber::class, PageOffset::class]
+            FieldPass::getParameters($attributeClass),
+            [
+                ItemId::class,
+                ItemsPerPage::class,
+                PageNumber::class,
+                PageOffset::class,
+                ...$this->getUnavailableValues($attributeClass),
+            ],
+            $inputFields
         );
+    }
+
+    /**
+     * @param class-string<IntegrationAttribute> $attributeClass
+     * @return list<class-string> Values that cannot be used, in addition to those that belong to lists
+     */
+    protected function getUnavailableValues(string $attributeClass): array
+    {
+        return [];
     }
 }

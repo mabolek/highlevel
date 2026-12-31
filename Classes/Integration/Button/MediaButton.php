@@ -18,6 +18,8 @@ final readonly class MediaButton extends Button
      * @param bool $confirm Whether editors are asked before existing texts are replaced
      * @param list<string> $fileExtensions Only for these files
      * @param bool $recursive Whether files in subfolders are included
+     * @param array<string, array> $fields What to ask the editor first. Name => "label", "type", "description",
+     *     "default", "required", and "items" for "select"
      */
     public function __construct(
         string $label,
@@ -26,8 +28,9 @@ final readonly class MediaButton extends Button
         bool $confirm = true,
         public array $fileExtensions = [],
         bool $recursive = true,
+        array $fields = [],
     ) {
-        parent::__construct($label, $field, $icon, $confirm, $recursive);
+        parent::__construct($label, $field, $icon, $confirm, $recursive, $fields);
     }
 
     public function toArray(): array

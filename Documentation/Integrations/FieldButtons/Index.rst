@@ -34,6 +34,8 @@ In YAML
         -   Whether the editor is asked before an existing text is replaced. Default: ``true``. See :ref:`button-confirm`.
     *   -   ``fileExtensions``
         -   For buttons in ``sys_file_metadata`` and ``sys_file_reference``: the files the button works with, such as :yaml:`[jpg, png]`. It is not shown for others. Default: all files
+    *   -   ``fields``
+        -   What to ask the editor first. See :ref:`button-fields`.
     *   -   ``value``
         -   *Required.* A :ref:`value <values>` that returns the new value, or the name of a PHP class with an :php:`__invoke()` method.
 
@@ -98,6 +100,9 @@ can be edited. Fields that do not exist are ignored, so you can name fields of e
 
 Buttons are never shown next to read-only and rich text fields.
 
+Fields for files, such as ``tt_content.image``, also work if you name them. The button is then next to the buttons for adding
+files, and its value must be a file. See :ref:`files-and-images`.
+
 Let Administrators Choose the Fields
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -119,6 +124,63 @@ The list of fields can come from an extension setting:
         value: !ChangeCase { value: !FieldValue, to: upper }
 
 In PHP, write :php:`#[FieldButton(new ExtensionSetting('my_extension', 'fields'), label: '…')]`.
+
+..  _button-fields:
+
+Ask the Editor First
+--------------------
+
+With ``fields``, the button opens a small form, and :yaml:`!Input` gets what was entered:
+
+..  code-block:: yaml
+    :caption: EXT:my_extension/Configuration/Highlevel.yaml
+
+    integrations:
+      suggestTitle: !FieldButton
+        field: pages.title
+        label: 'Suggest a Title'
+        fields:
+          topic:
+            label: 'What is the page about?'
+            type: text
+            required: true
+          style:
+            label: 'Style'
+            type: select
+            items:
+              - { label: 'Factual', value: factual }
+              - { label: 'Playful', value: playful }
+        value: !RestRequest
+          method: POST
+          url: 'https://api.example.com/titles'
+          json:
+            topic: !Input { name: topic }
+            style: !Input { name: style }
+          responsePath: title
+
+Media, folder, and record buttons have the same option. If one of them is used for many files or records, the editor is
+only asked once.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 20 80
+
+    *   -   Key
+        -   Description
+    *   -   ``label``
+        -   *Required.* Can be a language label.
+    *   -   ``type``
+        -   *Required.* ``input`` for one line, ``text`` for several, ``number`` for whole numbers, ``check``, or ``select``
+    *   -   ``items``
+        -   *Required* for ``select``. A list with a ``label`` and a ``value`` for each option
+    *   -   ``default``
+        -   What is there before the editor changes it
+    *   -   ``required``
+        -   ``true`` if the editor must fill in the field. Default: ``false``
+    *   -   ``description``
+        -   A text below the label
+
+Buttons with ``fields`` cannot be used on the command line, because nobody is there to answer.
 
 ..  _button-confirm:
 
@@ -192,7 +254,8 @@ right away, so nothing is lost if you stop the command.
 By default, only empty fields are filled. A button that changes the current text therefore needs ``--overwrite``.
 
 Only records in which an editor would see the button are used. Deleted records, missing files, files with other
-extensions, and versions in workspaces are left out. Display conditions of fields (``displayCond``) are not checked.
+extensions, and versions in workspaces are left out. Display conditions of fields (``displayCond``) are not checked. Fields
+for files cannot be filled from the command line.
 
 If something goes wrong with a record, the command shows the reason and goes on with the next one. After 10 errors in a row,
 it stops, because the service is probably down.

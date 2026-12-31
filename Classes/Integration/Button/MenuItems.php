@@ -65,6 +65,10 @@ final class MenuItems extends AbstractProvider
         return [
             'data-callback-module' => '@mabolek/highlevel/button',
             'data-identifier' => $itemName,
+            // For files and folders, the context menu has a different table.
+            'data-button-table' => $this->table === 'sys_file'
+                ? $this->registry->get($itemName)['tables'][0] ?? ''
+                : $this->table,
         ];
     }
 

@@ -1,7 +1,9 @@
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
 import Modal from '@typo3/backend/modal.js';
 import Notification from '@typo3/backend/notification.js';
+import { MessageUtility } from '@typo3/backend/utility/message-utility.js';
 import { html } from 'lit';
+import { askForInput } from '@mabolek/highlevel/input-dialog.js';
 
 export default class FieldButton {
   constructor(selector) {
@@ -12,18 +14,35 @@ export default class FieldButton {
   }
 
   async run(button) {
-    const { identifier, table, field, uid, element } = button.dataset;
+    const { identifier, table, field, uid, element, objectGroup } = button.dataset;
+    const input = button.dataset.input ? await askForInput(JSON.parse(button.dataset.input)) : {};
+
+    if (input === null) {
+      return;
+    }
+
     const hidden = document.querySelector(`[name="${CSS.escape(element)}"]`);
     const visible = document.querySelector(`[data-formengine-input-name="${CSS.escape(element)}"]`) ?? hidden;
 
-    const oldValue = hidden.value;
-
     button.classList.add('disabled');
+    button.setAttribute('aria-busy', 'true');
 
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.highlevel_field_button)
-        .post({ identifier, table, field, uid, value: oldValue });
-      const { value } = await response.resolve();
+        .post({ identifier, table, field, uid, value: hidden.value, input });
+      const { value, file } = await response.resolve();
+
+      // Fields with files add it in the same way as a file from the file browser.
+      if (file !== undefined) {
+        MessageUtility.send({
+          actionName: 'typo3:foreignRelation:insert',
+          objectGroup,
+          table: 'sys_file',
+          uid: file,
+        });
+
+        return;
+      }
 
       if (hidden.value !== '' && hidden.value !== value && !(await this.isConfirmed(button, hidden.value, value))) {
         return;
@@ -35,9 +54,10 @@ export default class FieldButton {
     } catch (error) {
       const body = await error.response?.json().catch(() => null);
 
-      Notification.error(button.querySelector('[title]')?.title ?? 'Action failed', body?.message ?? 'The request failed.');
+      Notification.error(button.querySelector('[title]')?.title ?? button.textContent.trim(), body?.message ?? 'The request failed.');
     } finally {
       button.classList.remove('disabled');
+      button.removeAttribute('aria-busy');
     }
   }
 

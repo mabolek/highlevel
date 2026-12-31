@@ -37,7 +37,8 @@ final readonly class ResizeImage extends TextTransform
         // Shorter content cannot be an image, and PHP complains about it.
         $size = strlen($value) < 12 ? false : getimagesizefromstring($value);
 
-        if ($size === false) {
+        // Since PHP 8.5, SVG files have a size as well.
+        if ($size === false || $size['mime'] === 'image/svg+xml') {
             throw new \RuntimeException('Only images with pixels can be resized.', 1767267910);
         }
 

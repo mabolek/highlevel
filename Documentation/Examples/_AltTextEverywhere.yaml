@@ -1,0 +1,24 @@
+values:
+  DescribeImage: !Steps
+    - !FileContent
+    - !Base64Encode
+    - !RestRequest
+      method: POST
+      url: 'https://api.example.com/describe'
+      headers:
+        X-API-Key: !Setting { extension: my_extension, name: apiKey }
+      json: { image: !Previous }
+      responsePath: text
+
+integrations:
+  field: !FieldButton
+    field: [sys_file_metadata.alternative, sys_file_reference.alternative]
+    label: 'Generate Text Alternative'
+    fileExtensions: [jpg, png]
+    value: !DescribeImage
+
+  media: !MediaButton
+    field: alternative
+    label: 'Generate Text Alternative'
+    fileExtensions: [jpg, png]
+    value: !DescribeImage

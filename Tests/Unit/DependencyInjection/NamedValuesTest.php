@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\DependencyInjection\NamedValues;
-use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonRegistry;
 use Mabolek\Highlevel\Value\Transform\Trim;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -147,7 +147,7 @@ final class NamedValuesTest extends YamlPassTestCase
         self::assertTrue($container->hasDefinition('highlevel.my_extension.contentElement.news'));
         self::assertSame(
             ['my_extension', 'fields'],
-            $container->getDefinition('highlevel.my_extension.test')->getTag(FieldButton::class)[0]['setting']
+            $container->getDefinition('highlevel.my_extension.test')->getTag(FieldButtonRegistry::class)[0]['setting']
         );
     }
 

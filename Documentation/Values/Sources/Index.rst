@@ -21,21 +21,21 @@ Sources get something from outside your configuration.
     *   -   An API key or another setting
         -   :yaml:`!Setting`
         -   Everywhere
-    *   -   The text in the form field
+    *   -   The text in the field
         -   :yaml:`!FieldValue`
-        -   Fields
+        -   Fields and buttons
     *   -   Another field of the same record
         -   :yaml:`!RecordField`
-        -   Everywhere
-    *   -   The language of the page or record
+        -   Everywhere except widgets
+    *   -   The language of the page, record, or user
         -   :yaml:`!Language`
         -   Everywhere
     *   -   The image or document of a record
         -   :yaml:`!FileContent`
-        -   Fields of files
-    *   -   What the editor entered
+        -   Fields and media buttons
+    *   -   What somebody entered
         -   :yaml:`!Input`
-        -   Content elements
+        -   Content elements and widgets
     *   -   The item of a single view page
         -   :yaml:`!ItemId`
         -   ``singleView.value`` of lists

@@ -8,9 +8,7 @@ use Mabolek\Highlevel\Context\FieldContext;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
-use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Http\JsonResponse;
-use TYPO3\CMS\Core\Type\Bitmask\Permission;
 
 /**
  * Answers the requests of forms, after checking that the editor can change the field.
@@ -19,6 +17,7 @@ final readonly class FieldRequestHandler
 {
     public function __construct(
         private FieldRunner $runner,
+        private RecordAccess $access,
     ) {
     }
 
@@ -31,7 +30,7 @@ final readonly class FieldRequestHandler
             return $this->error('Unknown integration.', 404);
         }
 
-        if (!$this->isAllowed($GLOBALS['BE_USER'], $context)) {
+        if (!$this->access->isAllowed($context->getTable(), $context->getField(), $context->getRecord())) {
             return $this->error('Access denied.', 403);
         }
 
@@ -61,25 +60,6 @@ final readonly class FieldRequestHandler
         $value = ((array)$request->getParsedBody())[$name] ?? null;
 
         return is_scalar($value) ? (string)$value : null;
-    }
-
-    private function isAllowed(BackendUserAuthentication $user, FieldContext $context): bool
-    {
-        if (!$user->check('tables_modify', $context->getTable())) {
-            return false;
-        }
-
-        if (
-            (bool)($GLOBALS['TCA'][$context->getTable()]['columns'][$context->getField()]['exclude'] ?? false)
-            && !$user->check('non_exclude_fields', $context->getTable() . ':' . $context->getField())
-        ) {
-            return false;
-        }
-
-        $pid = (int)($context->getRecord()['pid'] ?? 0);
-
-        return $pid === 0
-            || BackendUtility::readPageAccess($pid, $user->getPagePermsClause(Permission::CONTENT_EDIT)) !== false;
     }
 
     private function error(string $message, int $status): JsonResponse

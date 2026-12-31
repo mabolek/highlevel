@@ -11,9 +11,9 @@ use Mabolek\Highlevel\Integration\Field\FieldIntegration;
  */
 final class FieldInformationIntegration extends FieldIntegration
 {
-    protected function getAttributeClass(): string
+    protected function getAttributeClasses(): array
     {
-        return FieldInformation::class;
+        return [FieldInformation::class];
     }
 
     protected function getRegistryClass(): string

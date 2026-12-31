@@ -7,6 +7,7 @@ namespace Mabolek\Highlevel\Integration\FieldButton;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Integration\Field\FieldException;
 use Mabolek\Highlevel\Integration\Field\FieldRunner;
+use Mabolek\Highlevel\Integration\Field\RecordSaver;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Formatter\OutputFormatter;
@@ -18,9 +19,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
-use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Http\ServerRequest;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 #[AsCommand('highlevel:button:run', 'Uses a field button for many records')]
 final class RunFieldButtonCommand extends Command
@@ -32,6 +31,7 @@ final class RunFieldButtonCommand extends Command
         private readonly FieldButtonRegistry $registry,
         private readonly FieldRunner $runner,
         private readonly RecordFinder $recordFinder,
+        private readonly RecordSaver $saver,
     ) {
         parent::__construct();
     }
@@ -217,7 +217,7 @@ final class RunFieldButtonCommand extends Command
                 if ($newValue === '' || $newValue === $oldValue) {
                     $unchanged++;
                 } else {
-                    $this->save($table, $field, $lastUid, $newValue);
+                    $this->saver->save($table, $field, $lastUid, $newValue);
                     $changed++;
                 }
 
@@ -250,25 +250,6 @@ final class RunFieldButtonCommand extends Command
             $record,
             (new ServerRequest())->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE)
         );
-    }
-
-    /**
-     * DataHandler takes care of the history, the cache of pages, and everything else that happens in a form.
-     *
-     * @throws FieldException
-     */
-    private function save(string $table, string $field, int $uid, string $value): void
-    {
-        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        $dataHandler->start([$table => [$uid => [$field => $value]]], []);
-        $dataHandler->process_datamap();
-
-        if ($dataHandler->errorLog !== []) {
-            throw new FieldException(
-                'The text could not be saved: ' . implode(' ', $dataHandler->errorLog),
-                1767267898
-            );
-        }
     }
 
     private function writeRecord(

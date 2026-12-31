@@ -25,7 +25,7 @@ This is the simplest way. The class looks like one for a button, and can be both
 *   A ``string`` parameter of :php:`__invoke()` gets ``value`` from YAML. In steps, that is the previous result by
     default.
 *   ``File`` and all :ref:`contexts <contexts>` work as well. With ``FieldContext`` or ``ContentElementContext``, the value
-    can only be used for fields or in content elements. ``Context`` works everywhere.
+    can only be used for fields and buttons, or in content elements. ``Context`` works everywhere.
 *   All other keys in YAML are arguments of the constructor. Give them default values, so that they are optional.
 *   The method must return a ``string`` or an ``array``.
 *   For an argument with a fixed set of options, use a backed enum as its type. A wrong option then stops

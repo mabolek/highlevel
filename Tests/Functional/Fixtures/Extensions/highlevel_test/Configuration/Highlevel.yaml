@@ -1,4 +1,7 @@
 values:
+  ShoutedContent: !Steps
+    - !FileContent
+    - !test:Shout
   ServiceRequest: !RestRequest
     url: 'https://service.example.com/{path}'
     headers:
@@ -55,6 +58,69 @@ integrations:
     label: 'Content'
     fileExtensions: [txt]
     value: !FileContent
+
+  describeMedia: !MediaButton
+    label: 'Describe'
+    icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
+    field: alternative
+    fileExtensions: [TXT]
+    value: !ShoutedContent
+  describeFlatMedia: !MediaButton
+    label: 'Describe Without Subfolders'
+    field: alternative
+    recursive: false
+    value: !ShoutedContent
+  shortTitles: !RecordButton
+    table: pages
+    label: 'Short Titles'
+    field: nav_title
+    recursive: true
+    value: !Crop { value: !RecordField { name: title }, maxCharacters: 4 }
+  tellTitle: !RecordButton
+    table: pages
+    label: 'Tell Title'
+    value: !RecordField { name: title }
+  shoutHeader: !RecordButton
+    table: tt_content
+    label: 'Shout'
+    field: header
+    confirm: false
+    value: !test:Shout { value: !FieldValue }
+  shoutText: !RecordButton
+    table: tt_content
+    label: 'Shout Text'
+    field: bodytext
+    value: !test:Shout { value: !FieldValue }
+  setWidth: !RecordButton
+    table: sys_file_metadata
+    label: 'Set Width'
+    field: width
+    value: !Wrap { value: '1' }
+  orders: !DashboardWidget
+    label: 'Orders'
+    icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
+    width: medium
+    fields:
+      status: { label: 'Status', type: select, items: [{ label: 'Open', value: open }, { label: 'Paid', value: paid }] }
+      limit: { label: 'Limit', type: number, default: 3 }
+      details: { label: 'Details', type: check }
+      search: { label: 'Search', type: input, description: 'Part of the name' }
+    value: !RestRequest
+      url: 'https://service.example.com/orders'
+      query:
+        status: !Input { name: status }
+        limit: !Input { name: limit }
+        language: !Language
+      responsePath: orders
+    itemTitle: name
+    itemLink: url
+  answer: !DashboardWidget
+    label: 'Answer'
+    value: !RestRequest { url: 'https://service.example.com/answer', responsePath: answer }
+  ownWidget: !DashboardWidget
+    label: 'Own'
+    template: Own
+    value: !RestRequest { url: 'https://service.example.com/answer' }
 
   events: !ListContentElement
     label: 'Events'

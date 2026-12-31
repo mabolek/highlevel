@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\ContentElement;
 
+use Mabolek\Highlevel\DependencyInjection\ConsumerServices;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
@@ -34,7 +35,7 @@ final class ContentElementPass implements CompilerPassInterface
             foreach ($tags as $tag) {
                 $element = $tag['configuration'];
                 $class = $container->getDefinition($id)->getClass() ?? $id;
-                $extensionKey = $tag['extension'] ?? $this->findExtensionKey($class);
+                $extensionKey = $tag['extension'] ?? ConsumerServices::findExtensionKey($class, $this->namespaces);
                 $contentType = strtolower(str_replace('_', '', $extensionKey) . '_' . $element['name']);
 
                 if (isset($elements[$contentType])) {
@@ -73,19 +74,5 @@ final class ContentElementPass implements CompilerPassInterface
         $container->setDefinition($invokableId, ContentElementIntegration::createInvokable($class));
 
         return new Reference($invokableId);
-    }
-
-    private function findExtensionKey(string $class): string
-    {
-        foreach ($this->namespaces as $namespace => $extensionKey) {
-            if (str_starts_with($class, $namespace)) {
-                return $extensionKey;
-            }
-        }
-
-        throw new \LogicException(
-            $class . ' is a content element, but its extension does not require mabolek/highlevel in composer.json.',
-            1767267835
-        );
     }
 }

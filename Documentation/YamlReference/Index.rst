@@ -19,54 +19,66 @@ Sources
 
 ..  list-table::
     :header-rows: 1
-    :widths: 25 35 15 25
+    :widths: 24 30 14 20 12
 
     *   -   Value
         -   Result
-        -   Fields
+        -   Fields and buttons
         -   Content elements
+        -   Widgets
     *   -   :ref:`!FieldValue <yaml-fieldvalue>`
         -   The value of the field
         -   ✓
+        -
         -
     *   -   :ref:`!FileContent <yaml-filecontent>`
         -   The content of the file
         -   ✓
         -
+        -
     *   -   :ref:`!Input <yaml-input>`
         -   What the editor entered
         -
+        -   ✓
         -   ✓
     *   -   :ref:`!ItemId <yaml-itemid>`
         -   The identifier of the item
         -
         -   Only in ``singleView.value``
+        -
     *   -   :ref:`!ItemsPerPage <yaml-pagination>`
         -   The number of items per page
         -
         -   With ``pagination``
+        -
     *   -   :ref:`!PageNumber <yaml-pagination>`
         -   The current page of a list
         -
         -   With ``pagination``
+        -
     *   -   :ref:`!PageOffset <yaml-pagination>`
         -   The number of items to skip
         -
         -   With ``pagination``
+        -
     *   -   :ref:`!Language <yaml-language>`
         -   The language of the page or record
+        -   ✓
         -   ✓
         -   ✓
     *   -   :ref:`!RecordField <yaml-recordfield>`
         -   Another field of the record
         -   ✓
         -   ✓
+        -
     *   -   :ref:`!RestRequest <yaml-restrequest>`
         -   The response of a service
         -   ✓
         -   ✓
+        -   ✓
     *   -   :ref:`!Setting <yaml-setting>`
         -   An extension setting
+        -   ✓
         -   ✓
         -   ✓
 
@@ -75,22 +87,23 @@ Sources
 !FieldValue
 ~~~~~~~~~~~
 
-The current value of the field next to the button, including changes that have not been saved. No arguments.
+The current value of the field. In a form, this includes changes that have not been saved. For a media or record button, it is
+the saved value, or empty if the button has no ``field``. No arguments.
 
 ..  _yaml-filecontent:
 
 !FileContent
 ~~~~~~~~~~~~
 
-The content of the file that belongs to the record. It works for buttons in ``sys_file_metadata`` and
-``sys_file_reference``. No arguments.
+The content of the file that belongs to the record. It works for ``sys_file_metadata`` and ``sys_file_reference``, and
+therefore also for files and folders in the Media module. No arguments.
 
 ..  _yaml-input:
 
 !Input
 ~~~~~~
 
-What the editor entered in a field of the content element.
+What the editor entered in a field of the content element, or the user in the settings of a dashboard widget.
 
 ..  list-table::
     :header-rows: 1
@@ -114,8 +127,8 @@ The identifier of the item that a single view page shows. No arguments.
 !Language
 ~~~~~~~~~
 
-The language of the page in a content element, and the language of the record in a field button, for example ``en``. It
-comes from the ``locale`` in the site configuration.
+The language of the page in a content element, and the language of the record everywhere else, for example ``en``. It
+comes from the ``locale`` in the site configuration. In a dashboard widget, it is the language of the user.
 
 ..  list-table::
     :header-rows: 1
@@ -752,22 +765,26 @@ Flow
 
 ..  list-table::
     :header-rows: 1
-    :widths: 25 35 15 25
+    :widths: 24 30 14 20 12
 
     *   -   Value
         -   Result
-        -   Fields
+        -   Fields and buttons
         -   Content elements
+        -   Widgets
     *   -   :ref:`!Cache <yaml-cache>`
         -   A remembered value
+        -   ✓
         -   ✓
         -   ✓
     *   -   :ref:`!Previous <yaml-previous>`
         -   The result of the step before
         -   In steps
         -   In steps
+        -   In steps
     *   -   :ref:`!Steps <yaml-steps>`
         -   The result of the last step
+        -   ✓
         -   ✓
         -   ✓
 

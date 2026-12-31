@@ -149,8 +149,7 @@ editor. Errors in the code and messages of HTTP clients are not shown, because t
 Permissions
 -----------
 
-Editors can only use a button if they may edit the table, the field, and the page of the record. For files, they also
-need read access. Highlevel checks this on the server for every click.
+Editors can only use a button if they may edit the record and the field. For files, this includes the file mount. Highlevel checks this on the server for every click.
 
 ..  _button-command:
 

@@ -33,6 +33,15 @@ The same button as a :ref:`PHP class <field-buttons>`:
     :language: php
     :caption: EXT:my_extension/Classes/GenerateAltText.php
 
+Text Alternatives in All Places
+-------------------------------
+
+Write the value once with a name, and use it for the field, for files, and for whole folders:
+
+..  literalinclude:: /Examples/_AltTextEverywhere.yaml
+    :language: yaml
+    :caption: EXT:my_extension/Configuration/Highlevel.yaml
+
 Generate and Translate
 ----------------------
 

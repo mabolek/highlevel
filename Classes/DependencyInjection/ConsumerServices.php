@@ -44,6 +44,25 @@ final class ConsumerServices
         return [$yamlFiles, $namespaces];
     }
 
+    /**
+     * @param array<string, string> $namespaces Namespace => extension key
+     * @throws \LogicException
+     */
+    public static function findExtensionKey(string $class, array $namespaces): string
+    {
+        foreach ($namespaces as $namespace => $extensionKey) {
+            if (str_starts_with($class, $namespace)) {
+                return $extensionKey;
+            }
+        }
+
+        throw new \LogicException(
+            $class . ' uses an attribute of Highlevel, but its extension does not require mabolek/highlevel in '
+                . 'composer.json.',
+            1767267835
+        );
+    }
+
     private static function readComposerJson(string $path): array
     {
         if (!file_exists($path . '/composer.json')) {

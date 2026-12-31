@@ -13,6 +13,9 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 abstract class AbstractHighlevelTestCase extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = [
+        'typo3/cms-dashboard',
+        'typo3/cms-filelist',
+        'typo3/cms-filemetadata',
         'typo3/cms-fluid-styled-content',
     ];
 

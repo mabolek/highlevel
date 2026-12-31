@@ -1,6 +1,6 @@
 # Highlevel
 
-Build TYPO3 integrations from a single file. A PHP class with an attribute, or a few lines of YAML, adds a button to a backend field or a content element with data from a web service.
+Build TYPO3 integrations from a single file. A PHP class with an attribute, or a few lines of YAML, adds buttons and texts to backend forms, buttons to lists and context menus, dashboard widgets, and content elements with data from a web service.
 
 ```yaml
 # Configuration/Highlevel.yaml in your extension

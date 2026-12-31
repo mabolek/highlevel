@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\FieldButton;
 
+use Mabolek\Highlevel\Integration\Field\RecordSchema;
 use Mabolek\Highlevel\Value\FileResolver;
-use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Database\Query\Restriction\WorkspaceRestriction;
-use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 
 /**
  * Finds the records in which an editor would see a button.
@@ -24,7 +23,7 @@ final readonly class RecordFinder
     public function __construct(
         private ConnectionPool $connectionPool,
         private FieldButtonRegistry $registry,
-        private TcaSchemaFactory $schemaFactory,
+        private RecordSchema $schema,
     ) {
     }
 
@@ -110,9 +109,6 @@ final readonly class RecordFinder
         return $query;
     }
 
-    /**
-     * The type of a record decides which fields it has and can change their configuration.
-     */
     private function isButtonVisible(
         string $identifier,
         string $table,
@@ -127,18 +123,7 @@ final readonly class RecordFinder
             return false;
         }
 
-        $schema = $this->schemaFactory->get($table);
-        $type = BackendUtility::getTCAtypeValue($table, $record);
-
-        if ($schema->hasSubSchema($type)) {
-            $schema = $schema->getSubSchema($type);
-        }
-
-        if (!$schema->hasField($field)) {
-            return false;
-        }
-
-        $configuration = $schema->getField($field)->getConfiguration();
+        $configuration = $this->schema->getFieldConfiguration($table, $field, $record);
 
         return isset($configuration['fieldControl'][$identifier])
             && !($configuration['readOnly'] ?? false)

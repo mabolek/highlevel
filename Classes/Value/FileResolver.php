@@ -43,6 +43,11 @@ final readonly class FileResolver
             throw new \RuntimeException('You do not have access to this file.', 1767267807);
         }
 
+        // Otherwise, a service would be asked about an empty file.
+        if (!$file->exists()) {
+            throw new \RuntimeException('The file does not exist anymore.', 1767267907);
+        }
+
         return $file;
     }
 

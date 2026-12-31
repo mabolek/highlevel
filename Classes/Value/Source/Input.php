@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value\Source;
 
 use Mabolek\Highlevel\Cache\CacheKeyPart;
-use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Context\InputContext;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
- * What the editor entered in a field of the content element.
+ * What somebody entered in a field of the content element or dashboard widget.
  */
 #[YamlValue('Input')]
 final readonly class Input implements ValueProvider, CacheKeyPart
@@ -23,7 +23,7 @@ final readonly class Input implements ValueProvider, CacheKeyPart
 
     public function resolve(Context $context): mixed
     {
-        return $context instanceof ContentElementContext ? $context->getInput()[$this->name] ?? '' : '';
+        return $context instanceof InputContext ? $context->getInput()[$this->name] ?? '' : '';
     }
 
     public function getCacheKeyPart(Context $context): string

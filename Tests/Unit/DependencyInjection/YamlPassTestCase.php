@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\DependencyInjection\YamlPass;
+use Mabolek\Highlevel\Integration\Button\ButtonIntegration;
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementIntegration;
+use Mabolek\Highlevel\Integration\DashboardWidget\DashboardWidgetIntegration;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationIntegration;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\CustomValue;
@@ -91,7 +93,13 @@ abstract class YamlPassTestCase extends UnitTestCase
         try {
             (new YamlPass(
                 $files,
-                [new FieldButtonIntegration(), new FieldInformationIntegration(), new ContentElementIntegration()]
+                [
+                    new FieldButtonIntegration(),
+                    new FieldInformationIntegration(),
+                    new ButtonIntegration(),
+                    new DashboardWidgetIntegration(),
+                    new ContentElementIntegration(),
+                ]
             ))->process($container);
         } finally {
             array_map(unlink(...), $files);

@@ -1,0 +1,29 @@
+"pages"
+,"uid","pid","title","slug","sys_language_uid","l10n_parent","perms_userid","perms_groupid","perms_user","perms_group","perms_everybody"
+,5,2,"Child of Events","/events/child",0,0,1,1,31,31,31
+,6,1,"Only Visible","/visible",0,0,1,1,31,31,1
+,8,1,"Ereignisse","/ereignisse",1,2,1,1,31,31,31
+,9,1,"Nur sichtbar","/nur-sichtbar",1,6,1,1,31,31,31
+"tt_content"
+,"uid","pid","CType","header"
+,3,2,"html","Forbidden type"
+,4,0,"header","On the root"
+"sys_filemounts"
+,"uid","pid","title","identifier"
+,2,0,"Sub","1:/sub/"
+"be_groups"
+,"uid","pid","title","tables_modify","non_exclude_fields","db_mountpoints","file_mountpoints","file_permissions","explicit_allowdeny","pagetypes_select"
+,4,0,"Pages and Files","pages,sys_file_metadata","pages:nav_title,sys_file_metadata:alternative",1,1,"readFolder,readFile","","1"
+,6,0,"No Metadata","tt_content","",1,1,"readFolder,readFile","",""
+,5,0,"Sub","sys_file_metadata","sys_file_metadata:alternative",1,2,"readFolder,readFile","",""
+"be_users"
+,"uid","pid","username","password","admin","usergroup"
+,5,0,"pages","x",0,"4"
+,6,0,"sub","x",0,"5"
+,7,0,"no-metadata","x",0,"6"
+"sys_file"
+,"uid","pid","storage","type","identifier","identifier_hash","folder_hash","extension","mime_type","name","sha1","size"
+,30,0,1,2,"/picture.png","h30","42099b4af021e53fd8fd4e056c2568d7c2e3ffa8","png","image/png","picture.png","s30",5
+"sys_file_metadata"
+,"uid","pid","file"
+,30,0,30

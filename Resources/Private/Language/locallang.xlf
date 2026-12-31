@@ -32,6 +32,66 @@
             <trans-unit id="confirm.replace">
                 <source>Replace</source>
             </trans-unit>
+            <trans-unit id="button.all">
+                <source>All</source>
+            </trans-unit>
+            <trans-unit id="button.cancel">
+                <source>Cancel</source>
+            </trans-unit>
+            <trans-unit id="button.changed">
+                <source>Changed:</source>
+            </trans-unit>
+            <trans-unit id="button.close">
+                <source>Close</source>
+            </trans-unit>
+            <trans-unit id="button.current">
+                <source>Current Text</source>
+            </trans-unit>
+            <trans-unit id="button.done">
+                <source>Done</source>
+            </trans-unit>
+            <trans-unit id="button.empty">
+                <source>Only Without Text</source>
+            </trans-unit>
+            <trans-unit id="button.failed">
+                <source>Failed:</source>
+            </trans-unit>
+            <trans-unit id="button.found">
+                <source>Found:</source>
+            </trans-unit>
+            <trans-unit id="button.keep">
+                <source>Keep Current Text</source>
+            </trans-unit>
+            <trans-unit id="button.nothing">
+                <source>There is nothing to do.</source>
+            </trans-unit>
+            <trans-unit id="button.replace">
+                <source>Replace</source>
+            </trans-unit>
+            <trans-unit id="button.start">
+                <source>Start</source>
+            </trans-unit>
+            <trans-unit id="button.stop">
+                <source>Stop</source>
+            </trans-unit>
+            <trans-unit id="button.stopped">
+                <source>Stopped.</source>
+            </trans-unit>
+            <trans-unit id="button.tooManyErrors">
+                <source>Stopped after 10 errors in a row.</source>
+            </trans-unit>
+            <trans-unit id="button.unchanged">
+                <source>Unchanged:</source>
+            </trans-unit>
+            <trans-unit id="button.withText">
+                <source>Already have a text:</source>
+            </trans-unit>
+            <trans-unit id="widget.empty">
+                <source>There is nothing to show.</source>
+            </trans-unit>
+            <trans-unit id="widget.error">
+                <source>The data could not be loaded.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

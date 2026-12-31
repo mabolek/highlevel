@@ -6,11 +6,11 @@
 Integrations
 ============
 
-An integration is a place in TYPO3 where a :ref:`value <values>` is used. There are four kinds:
+An integration is a place in TYPO3 where a :ref:`value <values>` is used. These are the kinds:
 
 ..  list-table::
     :header-rows: 1
-    :widths: 25 25 25 25
+    :widths: 25 27 27 21
 
     *   -   Kind
         -   Tag in YAML
@@ -24,6 +24,18 @@ An integration is a place in TYPO3 where a :ref:`value <values>` is used. There 
         -   ``!FieldInformation``
         -   ``#[FieldInformation]``
         -   A text to show above the field
+    *   -   :ref:`Media button <media-button>`
+        -   ``!MediaButton``
+        -   ``#[MediaButton]``
+        -   A new text for the metadata of files, or a message
+    *   -   :ref:`Record button <record-button>`
+        -   ``!RecordButton``
+        -   ``#[RecordButton]``
+        -   A new text for a field of the record, or a message
+    *   -   :ref:`Dashboard widget <dashboard-widgets>`
+        -   ``!DashboardWidget``
+        -   ``#[DashboardWidget]``
+        -   A text, a number, or a list to show
     *   -   :ref:`Item content element <item-content-elements>`
         -   ``!ItemContentElement``
         -   ``#[ItemContentElement]``

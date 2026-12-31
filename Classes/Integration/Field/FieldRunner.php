@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Integration\Field;
 
 use Mabolek\Highlevel\Context\FieldContext;
+use Mabolek\Highlevel\Integration\ErrorMessage;
+use Mabolek\Highlevel\Integration\Registry;
 use Mabolek\Highlevel\Value\ArgumentResolver;
 use Mabolek\Highlevel\Value\FileResolver;
-use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -25,7 +26,7 @@ final readonly class FieldRunner
     /**
      * @throws FieldException
      */
-    public function run(FieldRegistry $registry, string $identifier, FieldContext $context): string
+    public function run(Registry $registry, string $identifier, FieldContext $context): string
     {
         try {
             return $this->getText($registry, $identifier, $context);
@@ -40,14 +41,14 @@ final readonly class FieldRunner
                 ]
             );
 
-            throw new FieldException($this->getMessage($exception), 1767267894, $exception);
+            throw new FieldException(ErrorMessage::from($exception), 1767267894, $exception);
         }
     }
 
     /**
      * @throws \RuntimeException
      */
-    private function getText(FieldRegistry $registry, string $identifier, FieldContext $context): string
+    private function getText(Registry $registry, string $identifier, FieldContext $context): string
     {
         $entry = $registry->get($identifier) ?? throw new \RuntimeException(
             'Unknown integration.',
@@ -65,16 +66,5 @@ final readonly class FieldRunner
         $arguments = $this->argumentResolver->resolve($entry['parameters'], $context, $context->getValue());
 
         return (string)$registry->getValue($identifier)(...$arguments);
-    }
-
-    /**
-     * Only messages that were written for people. Those of HTTP clients contain the address, which can include a key,
-     * and errors in the code mean nothing to an editor.
-     */
-    private function getMessage(\Throwable $exception): string
-    {
-        return $exception instanceof \Error || $exception instanceof ClientExceptionInterface
-            ? 'Something went wrong. The reason is in the TYPO3 log.'
-            : $exception->getMessage();
     }
 }

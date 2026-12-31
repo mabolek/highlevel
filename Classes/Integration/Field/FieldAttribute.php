@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Field;
 
+use Mabolek\Highlevel\Integration\IntegrationAttribute;
 use Mabolek\Highlevel\Settings\ExtensionSetting;
 
 /**
  * What everything that belongs to a form field has in common.
  */
-abstract readonly class FieldAttribute
+abstract readonly class FieldAttribute implements IntegrationAttribute
 {
     /**
      * @param string|list<string>|ExtensionSetting $field "table.field" targets, or a setting with a comma-separated

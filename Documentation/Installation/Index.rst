@@ -11,6 +11,8 @@ Requirements
 
 *   TYPO3 v14.3.11 or later
 *   PHP 8.2 or later
+*   For dashboard widgets: :composer:`typo3/cms-dashboard`
+*   For files and folders: :composer:`typo3/cms-filelist`
 *   For content elements: :composer:`typo3/cms-fluid-styled-content` or a site package that provides
     :typoscript:`lib.contentElement`
 

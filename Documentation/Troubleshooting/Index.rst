@@ -30,7 +30,7 @@ Messages When Flushing the Cache
     *   -   "!…" needs a "value"
         -   Outside of steps, there is no previous result. Add ``value``.
     *   -   "!…" cannot be used here
-        -   For example, :yaml:`!Input` only works in content elements, and :yaml:`!FieldValue` only in field buttons and field information.
+        -   For example, :yaml:`!Input` only works in content elements and dashboard widgets, and :yaml:`!FieldValue` only for fields and buttons.
     *   -   Step … does not use the result of step …
         -   Add :yaml:`!Previous` where the result belongs, or remove the step before.
     *   -   "…" of "!…" must be one of: …
@@ -45,6 +45,8 @@ Messages When Flushing the Cache
         -   Write :yaml:`cache: { lifetime: 900 }`, not :yaml:`cache: 900`.
     *   -   … expects "table.field" targets
         -   Check the field names, also in the extension settings.
+    *   -   "field" must be the name of one field without the table …
+        -   For media and record buttons, write :yaml:`field: alternative` instead of :yaml:`field: sys_file_metadata.alternative`. The table is already clear.
     *   -   The name is already used in …
         -   Another value has the same name, in YAML or in PHP. Rename one of them.
     *   -   The values use each other in a circle …
@@ -56,14 +58,22 @@ Messages When Flushing the Cache
     *   -   no such table: cache_highlevel
         -   Run :bash:`ddev typo3 extension:setup`.
 
-The Button Is Not There
------------------------
+The Field Button Is Not There
+-----------------------------
 
 *   Did you flush the caches?
 *   Does your extension :ref:`require Highlevel in its composer.json <prepare-extension>`?
 *   Does the field exist? Unknown fields are ignored.
 *   Is it a rich text or read-only field? They cannot have buttons.
 *   Does your extension have a :file:`Services.yaml` without :yaml:`autoconfigure: true`?
+
+The Media or Record Button Is Not There
+---------------------------------------
+
+*   In the tiles view of the Media module, files have no buttons. Use the context menu.
+*   Does the record have the field? For example, only some types of content elements have ``bodytext``.
+*   Does the file have one of the ``fileExtensions``?
+*   May the user edit the record and the field? Administrators can always see all buttons.
 
 The Content Element Stays Empty
 -------------------------------

@@ -56,6 +56,8 @@ Highlevel has two building blocks:
     Overview <Integrations/Index>
     Integrations/FieldButtons/Index
     Integrations/FieldInformation/Index
+    Integrations/MediaAndRecordButtons/Index
+    Integrations/DashboardWidgets/Index
     Integrations/ContentElements/Index
     Integrations/ItemContentElements/Index
     Integrations/ListContentElements/Index

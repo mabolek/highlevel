@@ -223,7 +223,7 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
                 403,
             ],
             'editor with access to files' => [2, self::FILE_INFORMATION, self::METADATA, 200],
-            'editor without access to files' => [4, self::FILE_INFORMATION, self::METADATA, 500],
+            'editor without access to files' => [4, self::FILE_INFORMATION, self::METADATA, 403],
             'unknown button' => [1, 'unknown', self::HEADER, 404],
             'button of a different field' => [1, self::SHOUT, ['field' => 'bodytext'] + self::HEADER, 404],
             'button of a different table' => [
@@ -258,7 +258,7 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
         Service::answer('/describe', ['text' => 'A picture']);
         $this->click(self::DESCRIBE, self::METADATA);
 
-        self::assertSame(500, $this->click(self::DESCRIBE, self::METADATA, userUid: 4)->getStatusCode());
+        self::assertSame(403, $this->click(self::DESCRIBE, self::METADATA, userUid: 4)->getStatusCode());
     }
 
     #[Test]

@@ -91,5 +91,4 @@ Errors and Permissions
 If something goes wrong, the message is shown in the same place in red. The rules for messages are the same as
 :ref:`for buttons <button-errors>`, and the full exception is in the TYPO3 log. The editor can go on working.
 
-The text is only loaded if the editor may edit the table, the field, and the page of the record. For files, read access is
-needed as well.
+The text is only loaded if the editor may edit the record and the field. For files, this includes the file mount.

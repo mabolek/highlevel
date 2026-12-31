@@ -6,8 +6,8 @@ namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementPass;
 use Mabolek\Highlevel\Integration\Field\InvokableFieldValue;
-use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
-use Mabolek\Highlevel\Integration\FieldInformation\FieldInformation;
+use Mabolek\Highlevel\Integration\FieldButton\FieldButtonRegistry;
+use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationRegistry;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\InvokableValue;
@@ -38,7 +38,7 @@ final class YamlPassTest extends YamlPassTestCase
                 'icon' => 'actions-bolt',
                 'confirm' => true,
             ]],
-            $definition->getTag(FieldButton::class)
+            $definition->getTag(FieldButtonRegistry::class)
         );
     }
 
@@ -62,9 +62,9 @@ final class YamlPassTest extends YamlPassTestCase
                 'label' => 'Test',
                 'fileExtensions' => ['jpg'],
             ]],
-            $definition->getTag(FieldInformation::class)
+            $definition->getTag(FieldInformationRegistry::class)
         );
-        self::assertSame([], $definition->getTag(FieldButton::class));
+        self::assertSame([], $definition->getTag(FieldButtonRegistry::class));
     }
 
     #[Test]
@@ -78,7 +78,7 @@ final class YamlPassTest extends YamlPassTestCase
                 value: !FieldValue
             YAML)->getDefinition('highlevel.my_extension.test');
 
-        self::assertSame(['my_extension', 'fields'], $definition->getTag(FieldButton::class)[0]['setting']);
+        self::assertSame(['my_extension', 'fields'], $definition->getTag(FieldButtonRegistry::class)[0]['setting']);
     }
 
     #[Test]
@@ -294,7 +294,8 @@ final class YamlPassTest extends YamlPassTestCase
 
     public static function invalidIntegrationDataProvider(): array
     {
-        $available = 'Available: !FieldButton, !FieldInformation, !ItemContentElement, !ListContentElement.';
+        $available = 'Available: !FieldButton, !FieldInformation, !MediaButton, '
+            . '!RecordButton, !DashboardWidget, !ItemContentElement, !ListContentElement.';
 
         return [
             'unknown top-level key' => [
@@ -313,6 +314,65 @@ final class YamlPassTest extends YamlPassTestCase
             'integration instead of value' => [
                 "values:\n  Test: !FieldButton { label: 'Test' }",
                 'Unknown value "!FieldButton".',
+            ],
+            'media button with table in field' => [
+                "integrations:\n  test: !MediaButton\n    label: T\n"
+                    . "    field: sys_file_metadata.title\n    value: !FieldValue",
+                '"field" must be the name of one field without the table, but it is "sys_file_metadata.title".',
+            ],
+            'record button without table' => [
+                "integrations:\n  test: !RecordButton { label: T, value: !FieldValue }",
+                '($table) not passed',
+            ],
+            'record button for files' => [
+                "integrations:\n  test: !RecordButton { table: pages, label: T, fileExtensions: [], value: x }",
+                'Unknown named parameter $fileExtensions',
+            ],
+            'recursive button for other tables' => [
+                "integrations:\n  test: !RecordButton\n    table: tt_content\n    label: T\n"
+                    . "    recursive: true\n    value: x",
+                '"recursive" only works with the table "pages".',
+            ],
+            'widget with field value' => [
+                "integrations:\n  test: !DashboardWidget { label: T, value: !FieldValue }",
+                '"!FieldValue" cannot be used here',
+            ],
+            'widget with unknown input' => [
+                "integrations:\n  test: !DashboardWidget { label: T, value: !Input { name: city } }",
+                '"!Input" needs the "name" of a field.',
+            ],
+            'widget with wrong size' => [
+                "integrations:\n  test: !DashboardWidget { label: T, width: huge, value: !Language }",
+                '"height" and "width" must be one of: small, medium, large.',
+            ],
+            'widget with wrong field type' => [
+                "integrations:\n  test: !DashboardWidget\n    label: T\n"
+                    . "    fields: { a: { label: A, type: link } }\n    value: !Language",
+                'The "type" of field "a" must be one of: check, input, number, select.',
+            ],
+            'widget with unknown field option' => [
+                "integrations:\n  test: !DashboardWidget\n    label: T\n"
+                    . "    fields: { a: { label: A, type: input, required: true } }\n    value: !Language",
+                'Field "a" cannot have "required" in a dashboard widget.',
+            ],
+            'widget with incomplete field' => [
+                "integrations:\n  test: !DashboardWidget\n    label: T\n"
+                    . "    fields: { a: { type: input } }\n    value: !Language",
+                'Field "a" needs a "label" and a "type".',
+            ],
+            'widget with empty select' => [
+                "integrations:\n  test: !DashboardWidget\n    label: T\n"
+                    . "    fields: { a: { label: A, type: select } }\n    value: !Language",
+                'Field "a" needs "items" with a "label" and a "value".',
+            ],
+            'widget with link but without title' => [
+                "integrations:\n  test: !DashboardWidget { label: T, itemLink: url, value: !Language }",
+                '"itemLink" needs "itemTitle"',
+            ],
+            'widget with title and template' => [
+                "integrations:\n  test: !DashboardWidget\n    label: T\n"
+                    . "    itemTitle: name\n    template: Own\n    value: !Language",
+                'neither of them can be combined with "template"',
             ],
             'no arguments' => ['integrations: { test: !FieldButton }', '"!FieldButton" needs named arguments.'],
         ];
@@ -345,7 +405,7 @@ final class YamlPassTest extends YamlPassTestCase
                 value: !RestRequest { url: 'https://example.com' }
             YAML);
 
-        self::assertCount(1, $container->findTaggedServiceIds(FieldButton::class));
+        self::assertCount(1, $container->findTaggedServiceIds(FieldButtonRegistry::class));
         self::assertSame(
             [false, true],
             array_map(
@@ -373,7 +433,7 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function emptyFileIsAccepted(): void
     {
-        self::assertSame([], $this->process('')->findTaggedServiceIds(FieldButton::class));
+        self::assertSame([], $this->process('')->findTaggedServiceIds(FieldButtonRegistry::class));
     }
 
     #[Test]

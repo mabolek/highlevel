@@ -9,7 +9,9 @@ services:
     exclude:
       - '../Classes/DependencyInjection'
       - '../Classes/Integration/*/*{Integration,Pass}.php'
+      - '../Classes/Integration/Button/{Button,MediaButton,RecordButton}.php'
       - '../Classes/Integration/ContentElement/{ItemContentElement,ListContentElement,Pagination,SingleView}.php'
+      - '../Classes/Integration/DashboardWidget/{DashboardWidget,DashboardWidgetRenderer}.php'
       - '../Classes/Integration/FieldButton/FieldButton.php'
       - '../Classes/Integration/FieldInformation/FieldInformation.php'
       - '../Classes/Settings/ExtensionSetting.php'

@@ -11,9 +11,9 @@ use Mabolek\Highlevel\Integration\Field\FieldIntegration;
  */
 final class FieldButtonIntegration extends FieldIntegration
 {
-    protected function getAttributeClass(): string
+    protected function getAttributeClasses(): array
     {
-        return FieldButton::class;
+        return [FieldButton::class];
     }
 
     protected function getRegistryClass(): string

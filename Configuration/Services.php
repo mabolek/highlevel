@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Mabolek\Highlevel\DependencyInjection\ConsumerServices;
 use Mabolek\Highlevel\DependencyInjection\YamlPass;
+use Mabolek\Highlevel\Integration\Button\ButtonIntegration;
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementIntegration;
+use Mabolek\Highlevel\Integration\DashboardWidget\DashboardWidgetIntegration;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationIntegration;
 use Mabolek\Highlevel\Value\YamlValue;
@@ -18,6 +20,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $integrations = [
         new FieldButtonIntegration(),
         new FieldInformationIntegration(),
+        new ButtonIntegration(),
+        new DashboardWidgetIntegration($namespaces),
         new ContentElementIntegration($namespaces),
     ];
 

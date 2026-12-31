@@ -25,6 +25,15 @@ Attributes
     *   -   ``#[FieldInformation]``
         -   Class
         -   Creates :ref:`field information <field-information>`. Arguments: ``field``, ``label``, ``fileExtensions``
+    *   -   ``#[MediaButton]``
+        -   Class
+        -   Creates a :ref:`button for files and folders <media-button>`. Arguments: ``label``, ``field``, ``icon``, ``confirm``, ``fileExtensions``, ``recursive``
+    *   -   ``#[RecordButton]``
+        -   Class
+        -   Creates a :ref:`button for records and pages <record-button>`. Arguments: ``table``, ``label``, ``field``, ``icon``, ``confirm``, ``recursive``
+    *   -   ``#[DashboardWidget]``
+        -   Class
+        -   Creates a :ref:`dashboard widget <dashboard-widgets>`. Arguments: ``label``, ``description``, ``icon``, ``group``, ``height``, ``width``, ``fields``, ``itemTitle``, ``itemLink``, ``template``
     *   -   ``#[ItemContentElement]``
         -   Class
         -   Creates an :ref:`item content element <item-content-elements>`. Arguments: ``name``, ``label``, ``description``, ``icon``, ``group``, ``fields``, ``template``, ``cacheLifetime``
@@ -59,6 +68,10 @@ The namespaces follow the same groups as this documentation. All start with :php
         -   ``FieldButton``
     *   -   ``Integration\FieldInformation``
         -   ``FieldInformation``
+    *   -   ``Integration\Button``
+        -   ``MediaButton``, ``RecordButton``
+    *   -   ``Integration\DashboardWidget``
+        -   ``DashboardWidget``
     *   -   ``Integration\ContentElement``
         -   ``ItemContentElement``, ``ListContentElement``, ``SingleView``, ``Pagination``
     *   -   ``Value``
@@ -66,7 +79,7 @@ The namespaces follow the same groups as this documentation. All start with :php
     *   -   ``Value\Source``, ``Value\Transform``, ``Value\Flow``
         -   The :ref:`values <values>` that come with Highlevel
     *   -   ``Context``
-        -   ``Context``, ``FieldContext``, ``ContentElementContext``
+        -   ``Context``, ``FieldContext``, ``ContentElementContext``, ``DashboardWidgetContext``
     *   -   ``Cache``
         -   ``DataCache``, ``CacheKeyPart``
     *   -   ``Http``
@@ -96,7 +109,7 @@ A context tells your class where it is used. All contexts extend :php:`Context` 
     *   -   ``getPrevious()``
         -   The result of the previous step, or ``null``
 
-:php:`FieldContext` for field buttons and field information also has:
+:php:`FieldContext` for field buttons, field information, media buttons, and record buttons also has:
 
 ..  list-table::
     :header-rows: 1
@@ -127,6 +140,9 @@ A context tells your class where it is used. All contexts extend :php:`Context` 
         -   The current page of a list with pagination, starting with 1
     *   -   ``getItemsPerPage()``
         -   The number of items per page, or 0 without pagination
+
+
+:php:`DashboardWidgetContext` for dashboard widgets has no table and no record, but :php:`getInput()` as well.
 
 JsonClient
 ----------

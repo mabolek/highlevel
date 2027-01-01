@@ -8,7 +8,60 @@ values:
       X-API-Key: !Setting { extension: highlevel_test, name: apiKey }
     errorPath: error
 
+  # Every integration has to handle both ways to stop
+  Check: !Switch
+    cases:
+      quiet: !StopQuietly
+      error: !StopWithError { message: 'Not like this.' }
+      label: !StopWithError { message: 'LLL:EXT:highlevel/Resources/Private/Language/locallang.xlf:button.stopped' }
+
 integrations:
+  check: !FieldButton
+    field: tt_content.header
+    label: 'Check'
+    value: !Steps
+      - !Check { value: !RecordField { name: header } }
+      - !Wrap { after: '!' }
+  checkInformation: !FieldInformation
+    field: tt_content.header
+    label: 'Check'
+    value: !Steps
+      - !Check
+      - !Trim
+  checkRecord: !RecordButton
+    table: tt_content
+    label: 'Check'
+    value: !Steps
+      - !Check { value: !RecordField { name: header } }
+      - !Wrap { value: 'Good' }
+  checkText: !RecordButton
+    table: tt_content
+    label: 'Check'
+    field: subheader
+    value: !Steps
+      - !Check { value: !RecordField { name: header } }
+      - !Wrap { value: 'Good' }
+  checkFiles: !RecordButton
+    table: pages
+    label: 'Check'
+    field: media
+    value: !Check { value: !RecordField { name: title }, default: 'No file' }
+  checkWidget: !DashboardWidget
+    label: 'Check'
+    fields:
+      text: { label: 'Text', type: input }
+    template: Own
+    value: !Steps
+      - !Check { value: !Input { name: text } }
+      - !JsonDecode { value: '{"answer": "fine"}' }
+  checkElement: !ItemContentElement
+    label: 'Check'
+    fields:
+      text: { label: 'Text', type: input }
+    value: !Steps
+      - !Check { value: !Input { name: text } }
+      - !JsonRequest { url: 'https://service.example.com/check' }
+
   steps: !FieldButton
     field: tt_content.header
     label: 'Steps'

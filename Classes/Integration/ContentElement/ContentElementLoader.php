@@ -7,6 +7,8 @@ namespace Mabolek\Highlevel\Integration\ContentElement;
 use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Data\NestedArray;
 use Mabolek\Highlevel\Http\HttpStatusException;
+use Mabolek\Highlevel\Value\Flow\StopQuietlyException;
+use Mabolek\Highlevel\Value\Flow\StopWithErrorException;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
@@ -45,7 +47,7 @@ final readonly class ContentElementLoader
     }
 
     /**
-     * @return array<string, mixed> Template variables
+     * @return array<string, mixed>|null Template variables, or nothing if the value stopped quietly
      * @throws PropagateResponseException If the item or the page of the list does not exist
      */
     public function load(
@@ -53,11 +55,11 @@ final readonly class ContentElementLoader
         string $itemId,
         ServerRequestInterface $request,
         ContentObjectRenderer $contentObjectRenderer,
-    ): array {
+    ): ?array {
         $element = $this->registry->get($contentType);
         $input = $this->getInput($element, (string)($contentObjectRenderer->data['pi_flexform'] ?? ''));
         $cacheLifetime = $element['cacheLifetime'];
-        $variables = ['input' => $input, 'error' => false];
+        $variables = ['input' => $input, 'error' => false, 'errorMessage' => ''];
 
         try {
             $context = new ContentElementContext(
@@ -73,11 +75,7 @@ final readonly class ContentElementLoader
             if ($itemId !== '') {
                 $variables['listUri'] = $contentObjectRenderer->createUrl(['parameter' => 'current']);
                 $variables['item'] = $this->loadItem($contentType, $element, $context);
-                $title = $variables['item'][$element['singleView']['title']] ?? '';
-
-                if (is_scalar($title) && (string)$title !== '') {
-                    $this->titleProvider->setTitle((string)$title);
-                }
+                $this->setTitle($variables['item'][$element['singleView']['title']] ?? '');
             } elseif ($element['isList']) {
                 $variables = [
                     ...$variables,
@@ -91,19 +89,41 @@ final readonly class ContentElementLoader
                 $this->errorController->pageNotFoundAction($request, $exception->getMessage()),
                 1767267840
             );
+        } catch (StopQuietlyException) {
+            $variables = null;
         } catch (\Throwable $exception) {
-            $this->logger->error('Content element "{element}" could not load its data', [
-                'element' => $contentType,
-                'exception' => $exception,
-            ]);
-
             $variables['error'] = true;
+            $variables['errorMessage'] = $this->getErrorMessage($contentType, $exception);
             $cacheLifetime = min($cacheLifetime, self::ERROR_CACHE_LIFETIME);
         }
 
         $request->getAttribute('frontend.cache.collector')?->restrictMaximumLifetime($cacheLifetime);
 
         return $variables;
+    }
+
+    private function setTitle(mixed $title): void
+    {
+        if (is_scalar($title) && (string)$title !== '') {
+            $this->titleProvider->setTitle((string)$title);
+        }
+    }
+
+    /**
+     * Visitors only get to see messages that were written for them. All others are in the log.
+     */
+    private function getErrorMessage(string $contentType, \Throwable $exception): string
+    {
+        if ($exception instanceof StopWithErrorException) {
+            return $exception->getMessage();
+        }
+
+        $this->logger->error('Content element "{element}" could not load its data', [
+            'element' => $contentType,
+            'exception' => $exception,
+        ]);
+
+        return '';
     }
 
     private function getInput(array $element, string $flexForm): array

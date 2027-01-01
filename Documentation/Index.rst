@@ -72,6 +72,7 @@ Highlevel has two building blocks:
     Values/Transforming/Index
     Values/Files/Index
     Values/Steps/Index
+    Values/Conditions/Index
     Values/Caching/Index
     Values/NamedValues/Index
     Values/OwnValues/Index

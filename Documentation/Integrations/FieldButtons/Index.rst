@@ -208,6 +208,8 @@ If something goes wrong, the field keeps its value, and the editor sees a notifi
 exception. The full exception is in the TYPO3 log. In a PHP class, throw an exception with a message that helps the
 editor. Errors in the code and messages of HTTP clients are not shown, because they can contain addresses and keys.
 
+You can also :ref:`stop on purpose <stop>`, with a message or without an error.
+
 Permissions
 -----------
 

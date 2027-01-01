@@ -32,9 +32,9 @@ Both do the same. You can use them side by side in one extension.
     *   -   Use
         -   When
     *   -   **YAML**
-        -   You call a service, convert a value, or combine a few steps.
+        -   You call a service, convert a value, or combine a few steps and conditions.
     *   -   **A PHP class**
-        -   You need conditions, loops, your own error handling, or unit tests.
+        -   You need loops, complicated logic, your own error handling, or unit tests.
     *   -   **Both**
         -   You write one step in PHP and use it in YAML. See :ref:`own-values`.
 

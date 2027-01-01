@@ -13,6 +13,7 @@ use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
 use Mabolek\Highlevel\Value\Source\Pagination\PageOffset;
+use Mabolek\Highlevel\Value\Source\RecordField;
 use Mabolek\Highlevel\Value\Source\Request\JsonRequest;
 use Mabolek\Highlevel\Value\Source\Setting;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -64,6 +65,19 @@ final class YamlPassCacheTest extends YamlPassTestCase
             'argument of a class' => [
                 '!Wrap { value: a, before: !FieldValue, after: !CustomValue }',
                 [FieldValue::class, WholeContext::class],
+            ],
+            'conditions and all branches' => [
+                '!If { condition: !All [ !IsEqual { value: !FieldValue, to: !File } ], then: a, '
+                    . 'elseIf: [ { condition: !CustomValue, then: a } ], else: !RecordField { name: a } }',
+                [FieldValue::class, File::class, WholeContext::class, RecordField::class],
+            ],
+            'switch' => [
+                '!Switch { value: !FieldValue, cases: { a: !FileContent }, default: !StopQuietly }',
+                [FieldValue::class, File::class],
+            ],
+            'step without else goes on with what it has' => [
+                '!Steps [ !If { condition: !FileContent, then: !StopQuietly }, !Trim ]',
+                [File::class, Previous::class],
             ],
             'unknown value provider' => ['!CustomValue', [WholeContext::class]],
             'transforming adds nothing' => [

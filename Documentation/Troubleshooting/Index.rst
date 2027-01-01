@@ -37,6 +37,10 @@ Messages When Flushing the Cache
         -   Add ``fields`` to the button, with one entry for each :yaml:`!Input`.
     *   -   Field "…" cannot have "…" here
         -   The fields of buttons and widgets have fewer options than the ones of content elements. The message lists them.
+    *   -   "!If" needs "else", because it is not in "!Steps"
+        -   Add ``else``, or :yaml:`else: !StopQuietly` to do nothing. The same applies to ``default`` in :yaml:`!Switch`.
+    *   -   Step … always stops, so the steps after it are never used
+        -   Put the stop into an :yaml:`!If`, or move it to the end.
     *   -   Step … does not use the result of step …
         -   Add :yaml:`!Previous` where the result belongs, or remove the step before.
     *   -   "…" of "!…" must be one of: …

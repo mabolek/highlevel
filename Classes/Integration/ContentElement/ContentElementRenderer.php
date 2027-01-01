@@ -25,6 +25,11 @@ final class ContentElementRenderer extends AbstractContentObject
         $contentType = $conf['element'];
         $element = $this->registry->get($contentType);
         $itemId = $this->loader->getItemId($contentType, $this->request);
+        $variables = $this->loader->load($contentType, $itemId, $this->request, $this->cObj);
+
+        if ($variables === null) {
+            return '';
+        }
         $typoScript = $this->request->getAttribute('frontend.typoscript')->getSetupArray();
 
         $conf = array_replace_recursive(
@@ -42,9 +47,7 @@ final class ContentElementRenderer extends AbstractContentObject
                 'templateName' => $itemId === '' ? $element['template'] : $element['singleView']['template'],
                 'dataProcessing.' => [
                     '1767267847' => VariablesProcessor::class,
-                    '1767267847.' => [
-                        'variables' => $this->loader->load($contentType, $itemId, $this->request, $this->cObj),
-                    ],
+                    '1767267847.' => ['variables' => $variables],
                 ],
             ]
         );

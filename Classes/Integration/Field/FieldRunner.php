@@ -10,6 +10,8 @@ use Mabolek\Highlevel\Integration\ErrorMessage;
 use Mabolek\Highlevel\Integration\Registry;
 use Mabolek\Highlevel\Value\ArgumentResolver;
 use Mabolek\Highlevel\Value\FileResolver;
+use Mabolek\Highlevel\Value\Flow\StopQuietlyException;
+use Mabolek\Highlevel\Value\Flow\StopWithErrorException;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Resource\File;
 
@@ -27,12 +29,17 @@ final readonly class FieldRunner
     }
 
     /**
+     * @return string|File|null Nothing if the value stopped quietly
      * @throws FieldException
      */
-    public function run(Registry $registry, string $identifier, Context $context): string|File
+    public function run(Registry $registry, string $identifier, Context $context): string|File|null
     {
         try {
             return $this->getResult($registry, $identifier, $context);
+        } catch (StopQuietlyException) {
+            return null;
+        } catch (StopWithErrorException $exception) {
+            throw new FieldException($exception->getMessage(), 1767267954, $exception);
         } catch (\Throwable $exception) {
             $this->logger->error(
                 'Integration "{identifier}" failed for {table}:{uid}',

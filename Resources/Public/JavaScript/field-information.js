@@ -43,7 +43,7 @@ export default class FieldInformation {
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.highlevel_field_information).post(body);
 
-      text = (await response.resolve()).value;
+      text = (await response.resolve()).value ?? '';
     } catch (error) {
       text = (await error.response?.json().catch(() => null))?.message ?? 'The request failed.';
       hasFailed = true;

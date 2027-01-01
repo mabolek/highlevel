@@ -143,7 +143,7 @@ class Button {
   }
 
   async run({ label, labels }, identifier, table, { records, onlyEmpty, input }) {
-    const result = { changed: 0, unchanged: 0, errors: [], text: '', stoppedBecause: '' };
+    const result = { changed: 0, unchanged: 0, errors: [], text: '', isStopped: false, stoppedBecause: '' };
     const progress = records.length > 1 ? this.showProgress(label, labels, records.length) : null;
     let errorsInARow = 0;
 
@@ -161,12 +161,13 @@ class Button {
       progress?.update(index, title);
 
       try {
-        const { isChanged, text } = await this.request(
+        const { isChanged, text, isStopped = false } = await this.request(
           'highlevel_button_run',
           { identifier, table, uid, onlyEmpty: onlyEmpty ? '1' : '0', input }
         );
 
         result.text = text;
+        result.isStopped = isStopped;
         result[isChanged ? 'changed' : 'unchanged']++;
         errorsInARow = 0;
       } catch (error) {
@@ -213,10 +214,10 @@ class Button {
     };
   }
 
-  finish({ label, labels, savesText }, table, { changed, unchanged, errors, text, stoppedBecause }) {
+  finish({ label, labels, savesText }, table, { changed, unchanged, errors, text, isStopped, stoppedBecause }) {
     const isOne = changed + unchanged + errors.length === 1 && stoppedBecause === '';
     const summary = !savesText || isOne
-      ? text || (savesText ? labels.nothing : labels.done)
+      ? text || (savesText || (isOne && isStopped) ? labels.nothing : labels.done)
       : `${labels.changed} ${changed}, ${labels.unchanged} ${unchanged}, ${labels.failed} ${errors.length}`;
 
     if (isOne && errors.length === 1) {
@@ -224,7 +225,10 @@ class Button {
     } else if (errors.length > 0) {
       this.showErrors(label, labels, errors, [stoppedBecause, summary]);
     } else {
-      Notification[stoppedBecause === '' ? 'success' : 'warning'](label, `${stoppedBecause} ${summary}`.trim());
+      // The value has decided that there is nothing to do, which is neither a success nor a problem.
+      const type = isOne && isStopped ? 'info' : 'success';
+
+      Notification[stoppedBecause === '' ? type : 'warning'](label, `${stoppedBecause} ${summary}`.trim());
     }
 
     if (changed > 0) {

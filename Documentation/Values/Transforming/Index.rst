@@ -106,7 +106,7 @@ There are two kinds of templates. Both get their variables from ``value``, or fr
         -   !FluidTemplate
     *   -   **Good for**
         -   Short texts, such as prompts for AI services
-        -   HTML, conditions, and loops
+        -   HTML, and conditions and loops inside the template
     *   -   **The template is**
         -   A text in YAML or a setting
         -   A Fluid file

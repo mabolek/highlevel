@@ -7,6 +7,8 @@ namespace Mabolek\Highlevel\Integration\DashboardWidget;
 use Mabolek\Highlevel\Context\DashboardWidgetContext;
 use Mabolek\Highlevel\Integration\ErrorMessage;
 use Mabolek\Highlevel\Integration\InputFields;
+use Mabolek\Highlevel\Value\Flow\StopQuietlyException;
+use Mabolek\Highlevel\Value\Flow\StopWithErrorException;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Settings\SettingDefinition;
@@ -69,6 +71,10 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
             $content = $this->widget['template'] === ''
                 ? $this->render($context, 'Default', $this->prepare($value))
                 : $this->render($context, $this->widget['template'], ['value' => $value, 'input' => $input]);
+        } catch (StopQuietlyException) {
+            $content = $this->render($context, 'Default', []);
+        } catch (StopWithErrorException $exception) {
+            $content = $this->render($context, 'Default', ['error' => $exception->getMessage()]);
         } catch (\Throwable $exception) {
             $this->logger->error('Dashboard widget "{widget}" failed', [
                 'widget' => $this->configuration->getIdentifier(),

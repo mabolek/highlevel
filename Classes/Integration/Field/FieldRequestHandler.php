@@ -18,6 +18,8 @@ use TYPO3\CMS\Core\Resource\File;
  */
 final readonly class FieldRequestHandler
 {
+    private const NOTHING_TO_DO = 'LLL:EXT:highlevel/Resources/Private/Language/locallang.xlf:button.nothing';
+
     public function __construct(
         private FieldRunner $runner,
         private RecordAccess $access,
@@ -46,6 +48,13 @@ final readonly class FieldRequestHandler
 
         try {
             $result = $this->runner->run($registry, $identifier, $context);
+
+            if ($result === null) {
+                return new JsonResponse([
+                    'isStopped' => true,
+                    'message' => $GLOBALS['LANG']->sL(self::NOTHING_TO_DO),
+                ]);
+            }
 
             // Information is shown next to the field and has nothing to do with its type.
             if ($registry instanceof FieldButtonRegistry) {

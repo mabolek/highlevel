@@ -226,6 +226,15 @@ final class RunFieldButtonCommand extends Command
                     $identifier,
                     $this->createContext($table, $field, $record)
                 );
+
+                if ($newValue === null) {
+                    $unchanged++;
+                    $errorsInARow = 0;
+                    $this->writeRecord($io, $table, $record, 'Nothing to do');
+
+                    continue;
+                }
+
                 $this->fileRelations->check([], $newValue);
                 $newValue = (string)$newValue;
 

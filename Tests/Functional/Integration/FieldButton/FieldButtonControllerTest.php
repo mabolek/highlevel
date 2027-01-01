@@ -210,6 +210,34 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
         self::assertCount(2, Service::$requests);
     }
 
+    #[Test]
+    public function buttonCanStop(): void
+    {
+        $button = 'highlevel-highlevel_test-check';
+        $target = ['table' => 'tt_content', 'field' => 'header', 'uid' => '1'];
+
+        self::assertSame('Editable!', $this->getValue($this->click($button, $target, 'Editable')));
+
+        $this->getConnectionPool()->getConnectionForTable('tt_content')
+            ->update('tt_content', ['header' => 'quiet'], ['uid' => 1]);
+        $response = $this->click($button, $target);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(
+            ['isStopped' => true, 'message' => 'There is nothing to do.'],
+            json_decode((string)$response->getBody(), true)
+        );
+
+        foreach (['error' => 'Not like this.', 'label' => 'Stopped.'] as $header => $message) {
+            $this->getConnectionPool()->getConnectionForTable('tt_content')
+                ->update('tt_content', ['header' => $header], ['uid' => 1]);
+            $response = $this->click($button, $target);
+
+            self::assertSame(500, $response->getStatusCode());
+            self::assertSame($message, $this->getMessage($response));
+        }
+    }
+
     public static function accessDataProvider(): array
     {
         return [

@@ -27,7 +27,7 @@ Steps
 *   In the first step, they use the current value of the field. In a content element, it is empty. Values that can work with
     a file, such as :yaml:`!FileContent`, start with the current file instead.
 *   Every step must use the result of the step before, or :bash:`cache:flush` fails. This prevents work that nobody
-    sees.
+    sees. Checks are an exception, see :ref:`check-step`.
 *   If the step before returned a list or an object, :yaml:`!Extract { path: data.id }` gets one part of it.
 *   Every step must be able to work with the result of the step before. For example, :yaml:`!Trim` cannot work with a list. If this
     is already clear from the configuration, :bash:`cache:flush` fails.
@@ -48,7 +48,9 @@ Steps or Wrapping?
         -   A sequence, where each step works with the result of the one before
     *   -   :ref:`Wrapping <wrapping>`
         -   A small conversion inside an argument, or several values in one request
+    *   -   :ref:`Conditions <conditions>`
+        -   Doing something only sometimes, or stopping early
     *   -   **A PHP class**
-        -   Conditions, loops, or combining several earlier results
+        -   Loops, or combining several earlier results
 
 You can mix them.

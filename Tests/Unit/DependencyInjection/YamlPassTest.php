@@ -243,7 +243,7 @@ final class YamlPassTest extends YamlPassTestCase
 
         return [
             'missing value for button' => ['~', '"value" must be'],
-            'unknown value' => ['!Unknown', 'Unknown value "!Unknown". Available: !Base64Encode'],
+            'unknown value' => ['!Unknown', 'Unknown value "!Unknown". Available: !All'],
             'missing value' => ['!UpperCase', '"!UpperCase" needs a "value"'],
             'list instead of arguments' => ['!Base64Encode [ !FieldValue ]', 'needs named arguments'],
             'text instead of file' => ['!FileName { value: a }', '"!FileName" needs a file, but gets text.'],
@@ -260,6 +260,10 @@ final class YamlPassTest extends YamlPassTestCase
             ],
             'argument for class without arguments' => ['!FieldValue { a: 1 }', 'has no "a". Available: nothing.'],
             'cache of a file' => ['!Cache { lifetime: 5, value: !File }', 'cannot remember a file'],
+            'cache of a file after a check' => [
+                '!Cache { lifetime: 5, value: !Steps [ !File, !If { condition: a, then: !StopQuietly } ] }',
+                'cannot remember a file',
+            ],
             'value for content elements' => ['!Input { name: city }', 'cannot be used here'],
             'item ID in button' => ['!ItemId', 'cannot be used here'],
             'page number in button' => ['!PageNumber', 'cannot be used here'],
@@ -290,6 +294,51 @@ final class YamlPassTest extends YamlPassTestCase
                 sprintf($request, 'cache: { lifetime: 5, stael: 5 }'),
                 'Unknown cache option "stael"',
             ],
+            'if without else' => [
+                '!If { condition: !FieldValue, then: a }',
+                '"!If" needs "else", because it is not in "!Steps". To do nothing, use "else: !StopQuietly".',
+            ],
+            'if without then' => ['!If { condition: !FieldValue, else: a }', '"!If" needs "then".'],
+            'misspelled elseIf' => [
+                '!If { condition: a, then: a, elseif: [], else: a }',
+                '"!If" has no "elseif". Available: condition, then, else, elseIf.',
+            ],
+            'elseIf without list' => [
+                '!If { condition: a, then: a, elseIf: { condition: a, then: a }, else: a }',
+                '"elseIf" of "!If" needs a list.',
+            ],
+            'elseIf without then' => [
+                '!If { condition: a, then: a, elseIf: [ { condition: a, than: a } ], else: a }',
+                '"elseIf" of "!If" needs a list.',
+            ],
+            'switch without cases' => ['!Switch { value: !FieldValue, default: a }', '"!Switch" needs "cases"'],
+            'switch without default' => [
+                '!Switch { value: !FieldValue, cases: { a: a } }',
+                '"!Switch" needs "default"',
+            ],
+            'switch without value' => ['!Switch { cases: { a: a }, default: a }', '"!Switch" needs "value".'],
+            'switch with a file' => [
+                '!Switch { value: !File, cases: { a: a }, default: a }',
+                '"!Switch" needs text, but gets a file.',
+            ],
+            'one condition instead of a list' => ['!All { value: !FieldValue }', '"!All" needs a list of conditions.'],
+            'no conditions' => ['!Any []', '"!Any" needs a list of conditions.'],
+            'steps after a stop' => [
+                '!Steps [ !StopQuietly, !Trim ]',
+                'Step 1 (!StopQuietly) always stops, so the steps after it are never used.',
+            ],
+            'branches without text' => [
+                '!Steps [ !If { condition: a, then: !File, else: !StopQuietly }, !Trim ]',
+                '"!Trim" needs text, but gets a file.',
+            ],
+            'branches ignore result' => [
+                '!Steps [ !FieldValue, !If { condition: a, then: b, else: c } ]',
+                'Step 2 (!If) does not use the result of step 1',
+            ],
+            'check between steps is not their result' => [
+                '!Steps [ !FieldValue, !If { condition: a, then: !StopQuietly }, !RecordField { name: a } ]',
+                'Step 3 (!RecordField) does not use the result of step 1',
+            ],
             'cache without value' => ['!Cache { lifetime: 5 }', '"!Cache" needs a "value"'],
             'cache without lifetime' => ['!Cache { value: !FieldValue }', 'needs a "lifetime"'],
             'cache of plain text' => ['!Cache { value: a, lifetime: 5 }', 'must be a tag'],
@@ -307,6 +356,51 @@ final class YamlPassTest extends YamlPassTestCase
         $this->expectExceptionMessage($expectedMessage);
 
         $this->processFieldButton($value);
+    }
+
+    /**
+     * After a check, steps go on as if it was not there.
+     */
+    #[Test]
+    #[DataProvider('checkDataProvider')]
+    public function checkDoesNotCountAsStep(string $check): void
+    {
+        $steps = $this->getButtonValue('!Steps [ ' . $check . ', !FileContent, ' . $check . ', !Base64Encode ]')
+            ->getArgument('$steps');
+
+        self::assertSame(File::class, $steps[1]->getArgument('$value')->getClass());
+        self::assertSame(Previous::class, $steps[3]->getArgument('$value')->getClass());
+    }
+
+    public static function checkDataProvider(): array
+    {
+        return [
+            'if' => ['!If { condition: !FieldValue, then: !StopQuietly }'],
+            'else' => ["!If { condition: !FieldValue, then: !Previous, else: !StopWithError { message: 'No' } }"],
+            'else if' => [
+                '!If { condition: a, then: !StopQuietly, elseIf: [ { condition: b, then: !StopQuietly } ] }',
+            ],
+            'nested' => ['!If { condition: a, then: !If { condition: b, then: !StopQuietly } }'],
+            'switch' => ['!Switch { value: !FieldValue, cases: { a: !StopQuietly } }'],
+            'steps that end with a stop' => ['!If { condition: a, then: !Steps [ !Trim, !StopQuietly ] }'],
+        ];
+    }
+
+    #[Test]
+    public function branchesAndConditionsUsePreviousResult(): void
+    {
+        $steps = $this->getButtonValue(
+            '!Steps [ !FieldValue, !If { condition: !Not { value: !IsEmpty }, then: !Trim }, '
+                . '!Switch { cases: { a: b } } ]'
+        )->getArgument('$steps');
+
+        $condition = $steps[1]->getArgument('$condition')->getArgument('$value');
+
+        self::assertSame(Previous::class, $condition->getArgument('$value')->getClass());
+        self::assertSame(Previous::class, $steps[1]->getArgument('$then')->getArgument('$value')->getClass());
+        self::assertSame(Previous::class, $steps[1]->getArgument('$else')->getClass());
+        self::assertSame(Previous::class, $steps[2]->getArgument('$value')->getClass());
+        self::assertSame(Previous::class, $steps[2]->getArgument('$default')->getClass());
     }
 
     public static function invalidContentElementValueDataProvider(): array

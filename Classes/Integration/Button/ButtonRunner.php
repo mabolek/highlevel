@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Button;
 
+use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Context\FolderContext;
 use Mabolek\Highlevel\Integration\Field\FieldException;
@@ -20,6 +21,9 @@ use TYPO3\CMS\Core\Resource\File;
  */
 final readonly class ButtonRunner
 {
+    /** The value used StopQuietly. */
+    private const STOPPED = ['isChanged' => false, 'text' => '', 'isStopped' => true];
+
     public function __construct(
         private ButtonRegistry $registry,
         private ButtonRecords $records,
@@ -31,7 +35,7 @@ final readonly class ButtonRunner
     }
 
     /**
-     * @return array{isChanged: bool, text: string}
+     * @return array{isChanged: bool, text: string, isStopped?: bool}
      */
     public function runForFolder(
         string $identifier,
@@ -39,18 +43,16 @@ final readonly class ButtonRunner
         array $input,
         ServerRequestInterface $request,
     ): array {
-        $context = new FolderContext($this->records->findFolder($folder), $input, $request);
-        $result = $this->runner->run($this->registry, $identifier, $context);
-
-        return $result instanceof File
-            ? ['isChanged' => true, 'text' => $result->getName()]
-            : ['isChanged' => false, 'text' => $result];
+        return $this->runWithoutField(
+            $identifier,
+            new FolderContext($this->records->findFolder($folder), $input, $request)
+        );
     }
 
     /**
      * @param bool $onlyEmpty Keep the record as it is if the field is filled. Somebody else can do that while the
      *     button is used for a long list.
-     * @return array{isChanged: bool, text: string}
+     * @return array{isChanged: bool, text: string, isStopped?: bool}
      * @throws AccessDeniedException
      */
     public function runForRecord(
@@ -86,13 +88,15 @@ final readonly class ButtonRunner
         };
     }
 
-    private function runWithoutField(string $identifier, FieldContext $context): array
+    private function runWithoutField(string $identifier, Context $context): array
     {
         $result = $this->runner->run($this->registry, $identifier, $context);
 
-        return $result instanceof File
-            ? ['isChanged' => true, 'text' => $result->getName()]
-            : ['isChanged' => false, 'text' => $result];
+        return match (true) {
+            $result === null => self::STOPPED,
+            $result instanceof File => ['isChanged' => true, 'text' => $result->getName()],
+            default => ['isChanged' => false, 'text' => $result],
+        };
     }
 
     private function runForText(string $identifier, FieldContext $context, bool $onlyEmpty): array
@@ -104,6 +108,10 @@ final readonly class ButtonRunner
         }
 
         $text = $this->runner->run($this->registry, $identifier, $context);
+
+        if ($text === null) {
+            return self::STOPPED;
+        }
 
         if ($text instanceof File) {
             throw new FieldException('This field needs a text, but got a file.', 1767267922);
@@ -141,6 +149,11 @@ final readonly class ButtonRunner
         // Checked first, so that no file is created that cannot be added.
         $this->fileRelations->checkNumber($configuration, $numberOfFiles);
         $file = $this->runner->run($this->registry, $identifier, $context);
+
+        if ($file === null) {
+            return self::STOPPED;
+        }
+
         $this->fileRelations->check($configuration, $file);
 
         if (!$file instanceof File) {

@@ -30,7 +30,13 @@ export default class FieldButton {
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.highlevel_field_button)
         .post({ identifier, table, field, uid, value: hidden.value, input });
-      const { value, file } = await response.resolve();
+      const { value, file, isStopped, message } = await response.resolve();
+
+      if (isStopped) {
+        Notification.info(this.getLabel(button), message);
+
+        return;
+      }
 
       // Fields with files add it in the same way as a file from the file browser.
       if (file !== undefined) {
@@ -54,11 +60,15 @@ export default class FieldButton {
     } catch (error) {
       const body = await error.response?.json().catch(() => null);
 
-      Notification.error(button.querySelector('[title]')?.title ?? button.textContent.trim(), body?.message ?? 'The request failed.');
+      Notification.error(this.getLabel(button), body?.message ?? 'The request failed.');
     } finally {
       button.classList.remove('disabled');
       button.removeAttribute('aria-busy');
     }
+  }
+
+  getLabel(button) {
+    return button.querySelector('[title]')?.title ?? button.textContent.trim();
   }
 
   isConfirmed(button, currentValue, newValue) {

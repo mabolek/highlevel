@@ -15,9 +15,18 @@ use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FieldDescription;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FileName;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
+use Mabolek\Highlevel\Value\Condition\All;
+use Mabolek\Highlevel\Value\Condition\Any;
+use Mabolek\Highlevel\Value\Condition\IsEmpty;
+use Mabolek\Highlevel\Value\Condition\IsEqual;
+use Mabolek\Highlevel\Value\Condition\Not;
 use Mabolek\Highlevel\Value\Flow\Cache;
+use Mabolek\Highlevel\Value\Flow\IfElse;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
+use Mabolek\Highlevel\Value\Flow\StopQuietly;
+use Mabolek\Highlevel\Value\Flow\StopWithError;
+use Mabolek\Highlevel\Value\Flow\SwitchCase;
 use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
@@ -50,10 +59,19 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 abstract class YamlPassTestCase extends UnitTestCase
 {
     private const VALUES = [
+        'All' => All::class,
+        'Any' => Any::class,
         'Base64Encode' => Base64Encode::class,
         'Cache' => Cache::class,
         'ChangeCase' => ChangeCase::class,
         'Crop' => Crop::class,
+        'If' => IfElse::class,
+        'IsEmpty' => IsEmpty::class,
+        'IsEqual' => IsEqual::class,
+        'Not' => Not::class,
+        'StopQuietly' => StopQuietly::class,
+        'StopWithError' => StopWithError::class,
+        'Switch' => SwitchCase::class,
         'FieldValue' => FieldValue::class,
         'Extract' => Extract::class,
         'File' => File::class,

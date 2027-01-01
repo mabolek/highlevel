@@ -1064,6 +1064,8 @@ These values replace the text functions of TypoScript's stdWrap. There is no fix
         -   ``!Wrap``. What is inside or outside depends on the order of the steps.
     *   -   ``ifEmpty``, ``ifBlank``, ``ifNull``
         -   ``!IfEmpty``. Different from ``ifEmpty`` in stdWrap, 0 is not empty.
+    *   -   ``if``, ``required``
+        -   :ref:`!If <yaml-if>` with :ref:`conditions <condition-values>`
     *   -   ``override``
         -   ``!IfEmpty``, with the override as ``value`` and the original as ``then``
     *   -   ``replacement``
@@ -1086,6 +1088,224 @@ These values replace the text functions of TypoScript's stdWrap. There is no fix
 Functions that evaluate their content or load something else, such as ``insertData`` and ``cObject``, have no replacement. See
 :ref:`security`.
 
+..  _reference-conditions:
+
+Conditions
+----------
+
+All work everywhere. Except for :yaml:`!All` and :yaml:`!Any`, they have the argument ``value``. You can leave it out in steps. See
+:ref:`conditions`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 35 65
+
+    *   -   Value
+        -   True if
+    *   -   :ref:`!All <yaml-all>`
+        -   All conditions are true
+    *   -   :ref:`!Any <yaml-any>`
+        -   At least one condition is true
+    *   -   :ref:`!Contains <yaml-contains>`
+        -   A text or a list contains something
+    *   -   :ref:`!IsEmpty <yaml-isempty>`
+        -   There is no text or no item
+    *   -   :ref:`!IsEqual <yaml-isequal>`
+        -   Two texts are the same
+    *   -   :ref:`!IsGreater <yaml-isgreater>`
+        -   A number is higher
+    *   -   :ref:`!IsLess <yaml-isless>`
+        -   A number is lower
+    *   -   :ref:`!IsOneOf <yaml-isoneof>`
+        -   A text is in a list
+    *   -   :ref:`!Matches <yaml-matches>`
+        -   A regular expression finds something
+    *   -   :ref:`!Not <yaml-not>`
+        -   A condition is not true
+
+
+..  _yaml-all:
+
+!All
+~~~~
+
+True if all conditions in the list are true. Stops at the first one that is not, and does not load the ones after it. Has no
+named arguments.
+
+..  code-block:: yaml
+
+    !All
+      - !Setting { extension: my_extension, name: isActive }
+      - !IsEmpty { value: !FieldValue }
+
+
+..  _yaml-any:
+
+!Any
+~~~~
+
+True if at least one condition in the list is true. Stops at the first one that is, and does not load the ones after it. Has
+no named arguments.
+
+..  code-block:: yaml
+
+    !Any
+      - !IsEmpty { value: !FieldValue }
+      - !IsEqual { value: !FieldValue, to: 'Untitled' }
+
+
+..  _yaml-contains:
+
+!Contains
+~~~~~~~~~
+
+True if a text contains another one, or if a list has an item with exactly this text. Uppercase and lowercase letters are
+different.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``search``
+        -   *Required.* A text or another value
+
+..  code-block:: yaml
+
+    !Contains { value: !FieldValue, search: 'TYPO3' }
+
+
+..  _yaml-isempty:
+
+!IsEmpty
+~~~~~~~~
+
+True if a text is empty or has only spaces, or if a list has no items. The number 0 is not empty. No arguments except
+``value``.
+
+..  code-block:: yaml
+
+    !IsEmpty { value: !FieldValue }
+
+
+..  _yaml-isequal:
+
+!IsEqual
+~~~~~~~~
+
+True if two texts are exactly the same. Numbers are compared as text, so 1 and 1.0 are different.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``to``
+        -   *Required.* A text, a number, or another value
+
+..  code-block:: yaml
+
+    !IsEqual { value: !FieldValue, to: !RecordField { name: header } }
+
+
+..  _yaml-isgreater:
+
+!IsGreater
+~~~~~~~~~~
+
+True if a number is higher than another one. Throws an error if one of them is not a number.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``than``
+        -   *Required.* A number or another value
+
+..  code-block:: yaml
+
+    !IsGreater { value: !Length { value: !FieldValue }, than: 125 }
+
+
+..  _yaml-isless:
+
+!IsLess
+~~~~~~~
+
+True if a number is lower than another one. Throws an error if one of them is not a number.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``than``
+        -   *Required.* A number or another value
+
+..  code-block:: yaml
+
+    !IsLess { value: !RecordField { name: width }, than: 50 }
+
+
+..  _yaml-isoneof:
+
+!IsOneOf
+~~~~~~~~
+
+True if a text is exactly the same as one in a list.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``values``
+        -   *Required.* A list of texts, numbers, or other values
+
+..  code-block:: yaml
+
+    !IsOneOf { value: !Language, values: [de, fr] }
+
+
+..  _yaml-matches:
+
+!Matches
+~~~~~~~~
+
+True if a regular expression finds something in a text.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``pattern``
+        -   *Required.* With delimiters, such as ``/^[A-Z]/``. Add ``i`` at the end to ignore the case, and ``u`` for letters such as ä.
+
+..  code-block:: yaml
+
+    !Matches { value: !FieldValue, pattern: '/^https?:/i' }
+
+
+..  _yaml-not:
+
+!Not
+~~~~
+
+Turns a condition around. No arguments except ``value``.
+
+..  code-block:: yaml
+
+    !Not { value: !IsEmpty { value: !FieldValue } }
+
+
 ..  _reference-flow:
 
 Flow
@@ -1105,6 +1325,11 @@ Flow
         -   ✓
         -   ✓
         -   ✓
+    *   -   :ref:`!If <yaml-if>`
+        -   The value of the first true condition
+        -   ✓
+        -   ✓
+        -   ✓
     *   -   :ref:`!Previous <yaml-previous>`
         -   The result of the step before
         -   In steps
@@ -1112,6 +1337,21 @@ Flow
         -   In steps
     *   -   :ref:`!Steps <yaml-steps>`
         -   The result of the last step
+        -   ✓
+        -   ✓
+        -   ✓
+    *   -   :ref:`!StopQuietly <yaml-stopquietly>`
+        -   None. Everything ends.
+        -   ✓
+        -   ✓
+        -   ✓
+    *   -   :ref:`!StopWithError <yaml-stopwitherror>`
+        -   None. Everything ends with a message.
+        -   ✓
+        -   ✓
+        -   ✓
+    *   -   :ref:`!Switch <yaml-switch>`
+        -   The value of the matching case
         -   ✓
         -   ✓
         -   ✓
@@ -1137,6 +1377,36 @@ Remembers the result of another value. See :ref:`caching`.
         -   How much longer the old result can be used after an error, in seconds. Default: ``0``
 
 
+..  _yaml-if:
+
+!If
+~~~
+
+Uses the value of the first condition that is true. See :ref:`if`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``condition``
+        -   *Required.* See :ref:`condition-values`
+    *   -   ``then``
+        -   *Required.* The value if the condition is true
+    *   -   ``elseIf``
+        -   A list of more conditions. Each item has a ``condition`` and ``then``.
+    *   -   ``else``
+        -   The value if no condition is true. *Required* outside of steps. Default in steps: the previous result
+
+..  code-block:: yaml
+
+    !If
+      condition: !IsEmpty { value: !FieldValue }
+      then: !RecordField { name: header }
+      else: !FieldValue
+
+
 ..  _yaml-previous:
 
 !Previous
@@ -1151,3 +1421,58 @@ The result of the previous step in :ref:`!Steps <yaml-steps>`. No arguments. To 
 ~~~~~~
 
 Runs a list of values from top to bottom. It has no named arguments. See :ref:`steps`.
+
+..  _yaml-stopquietly:
+
+!StopQuietly
+~~~~~~~~~~~~
+
+Ends everything without an error and changes nothing. No arguments. See :ref:`stop`.
+
+..  _yaml-stopwitherror:
+
+!StopWithError
+~~~~~~~~~~~~~~
+
+Ends everything and shows a message. See :ref:`stop`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``message``
+        -   *Required.* A text, a label that starts with ``LLL:``, or another value
+
+..  code-block:: yaml
+
+    !StopWithError { message: 'Please enter a title first.' }
+
+
+..  _yaml-switch:
+
+!Switch
+~~~~~~~
+
+Uses the value of the case with the same text. See :ref:`switch`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``value``
+        -   The text to compare. *Required* outside of steps. Default in steps: the previous result
+    *   -   ``cases``
+        -   *Required.* Text: value
+    *   -   ``default``
+        -   The value if no case matches. *Required* outside of steps. Default in steps: the previous result
+
+..  code-block:: yaml
+
+    !Switch
+      value: !Language
+      cases: { de: 'Hallo', fr: 'Bonjour' }
+      default: Hello

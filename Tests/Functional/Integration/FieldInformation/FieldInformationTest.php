@@ -58,6 +58,19 @@ final class FieldInformationTest extends AbstractHighlevelTestCase
         self::assertSame(['value' => $expected], json_decode((string)$response->getBody(), true));
     }
 
+    #[Test]
+    public function informationCanStop(): void
+    {
+        $identifier = 'highlevel-highlevel_test-checkinformation';
+        $quiet = $this->load($identifier, self::HEADER + ['value' => 'quiet']);
+        $error = $this->load($identifier, self::HEADER + ['value' => 'error']);
+
+        self::assertSame(200, $quiet->getStatusCode());
+        self::assertTrue(json_decode((string)$quiet->getBody(), true)['isStopped']);
+        self::assertSame(500, $error->getStatusCode());
+        self::assertSame(['message' => 'Not like this.'], json_decode((string)$error->getBody(), true));
+    }
+
     public static function accessDataProvider(): array
     {
         return [

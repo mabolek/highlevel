@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\DependencyInjection;
 
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Value\Condition\All;
+use Mabolek\Highlevel\Value\Condition\Any;
 use Mabolek\Highlevel\Value\Flow\Cache;
+use Mabolek\Highlevel\Value\Flow\IfElse;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
+use Mabolek\Highlevel\Value\Flow\SwitchCase;
 use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\Request\Request;
@@ -27,6 +31,9 @@ use TYPO3\CMS\Core\Resource\File as FileResource;
  */
 final class ValueConverter
 {
+    /** The type of a value that never has a result, because it stops */
+    private const STOPS = ['never'];
+
     private readonly CacheDefinitionFactory $cacheFactory;
 
     /**
@@ -89,10 +96,11 @@ final class ValueConverter
             return array_map(fn(mixed $item): mixed => $this->convertAny($item, $scope, $position), $value);
         }
 
-        if (!$value instanceof TaggedValue) {
-            return $value;
-        }
+        return $value instanceof TaggedValue ? $this->convertTag($value, $scope, $position) : $value;
+    }
 
+    private function convertTag(TaggedValue $value, ValueScope $scope, ?StepPosition $position): Definition
+    {
         $name = $value->getTag();
         $class = $this->findClass($name);
         $this->checkAvailability($name, $class, $value->getValue(), $scope, $position);
@@ -100,6 +108,15 @@ final class ValueConverter
         return match (true) {
             $class === Steps::class => $this->convertSteps($value->getValue(), $scope, $position),
             $class === Cache::class => $this->convertCache($this->getArguments($value), $scope, $position),
+            $class === IfElse::class => $this->convertIf($this->getArguments($value), $scope, $position),
+            $class === SwitchCase::class => $this->convertSwitch($this->getArguments($value), $scope, $position),
+            in_array($class, [All::class, Any::class], true) => $this->convertConditions(
+                $name,
+                $class,
+                $value->getValue(),
+                $scope,
+                $position
+            ),
             is_subclass_of($class, ValueTransformer::class) => $this->convertTransformer(
                 $name,
                 $class,
@@ -173,6 +190,107 @@ final class ValueConverter
         }
 
         return $arguments;
+    }
+
+    /**
+     * @throws \InvalidArgumentException
+     */
+    private function convertIf(array $arguments, ValueScope $scope, ?StepPosition $position): Definition
+    {
+        $branches = $arguments['elseIf'] ?? [];
+
+        foreach (is_array($branches) && array_is_list($branches) ? $branches : [null] as $branch) {
+            if (!is_array($branch) || count($branch) !== 2 || !isset($branch['condition'], $branch['then'])) {
+                throw new \InvalidArgumentException(
+                    '"elseIf" of "!If" needs a list. Each item has a "condition" and "then".',
+                    1767267948
+                );
+            }
+        }
+
+        return $this->convertObject(
+            'If',
+            IfElse::class,
+            $this->addLastBranch('If', 'else', $arguments, $position),
+            $scope,
+            $position
+        );
+    }
+
+    /**
+     * @throws \InvalidArgumentException
+     */
+    private function convertSwitch(array $arguments, ValueScope $scope, ?StepPosition $position): Definition
+    {
+        if (!is_array($arguments['cases'] ?? null) || $arguments['cases'] === []) {
+            throw new \InvalidArgumentException('"!Switch" needs "cases", such as "de: !Trim".', 1767267949);
+        }
+
+        if ($position !== null) {
+            $arguments['value'] ??= new TaggedValue('Previous', '');
+        }
+
+        $definition = $this->convertObject(
+            'Switch',
+            SwitchCase::class,
+            $this->addLastBranch('Switch', 'default', $arguments, $position),
+            $scope,
+            $position
+        );
+
+        $types = $this->getTypes($definition->getArgument('$value'), $position);
+
+        if (!ValueType::canMatch($types, ['string'])) {
+            throw new \InvalidArgumentException(
+                '"!Switch" needs text, but gets ' . ValueType::describe($types) . '.',
+                1767267950
+            );
+        }
+
+        return $definition;
+    }
+
+    /**
+     * Without "else" or "default", steps go on with the result they have. Anywhere else, there is none.
+     *
+     * @throws \InvalidArgumentException
+     */
+    private function addLastBranch(string $name, string $branch, array $arguments, ?StepPosition $position): array
+    {
+        if (array_key_exists($branch, $arguments)) {
+            return $arguments;
+        }
+
+        if ($position === null) {
+            throw new \InvalidArgumentException(sprintf(
+                '"!%s" needs "%s", because it is not in "!Steps". To do nothing, use "%s: !StopQuietly".',
+                $name,
+                $branch,
+                $branch
+            ), 1767267951);
+        }
+
+        return [...$arguments, $branch => new TaggedValue('Previous', '')];
+    }
+
+    /**
+     * @param class-string $class
+     * @throws \InvalidArgumentException
+     */
+    private function convertConditions(
+        string $name,
+        string $class,
+        mixed $conditions,
+        ValueScope $scope,
+        ?StepPosition $position,
+    ): Definition {
+        if (!is_array($conditions) || $conditions === [] || !array_is_list($conditions)) {
+            throw new \InvalidArgumentException('"!' . $name . '" needs a list of conditions.', 1767267952);
+        }
+
+        return DefinitionFactory::create($class, [
+            'conditions' => $this->convertAny($conditions, $scope, $position),
+        ]);
     }
 
     private function convertCache(array $arguments, ValueScope $scope, ?StepPosition $position): Definition
@@ -377,10 +495,73 @@ final class ValueConverter
         return match ($class) {
             Previous::class => $position->previousTypes ?? ['mixed'],
             TransformedValue::class => TransformerSignature::fromClass($arguments['$transformer']->getClass())->output,
-            Steps::class => $this->getTypes(end($arguments['$steps']), null),
-            Cache::class => $this->getTypes($arguments['$value'], null),
+            Steps::class => $this->getTypesOfSteps($arguments['$steps'], $position),
+            Cache::class => $this->getTypes($arguments['$value'], $position),
+            IfElse::class, SwitchCase::class => $this->getTypesOfBranches($value, $position),
             default => ValueType::fromReflection((new \ReflectionMethod($class, 'resolve'))->getReturnType(), true),
         };
+    }
+
+    /**
+     * @param non-empty-list<Definition> $steps
+     * @return list<string>
+     */
+    private function getTypesOfSteps(array $steps, ?StepPosition $position): array
+    {
+        foreach ($steps as $step) {
+            $position = new StepPosition(false, $this->getTypes($step, $position));
+        }
+
+        return $position->previousTypes;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getTypesOfBranches(Definition $value, ?StepPosition $position): array
+    {
+        $types = array_merge(...array_map(
+            fn(mixed $branch): array => $this->getTypes($branch, $position),
+            $this->getBranches($value)
+        ));
+
+        // Branches that stop have no result.
+        $types = array_values(array_unique(array_diff($types, self::STOPS)));
+
+        return $types === [] ? self::STOPS : $types;
+    }
+
+    /**
+     * @param Definition $value Of IfElse or SwitchCase
+     * @return non-empty-list<mixed> Everything that can become the result
+     */
+    private function getBranches(Definition $value): array
+    {
+        $arguments = $value->getArguments();
+
+        return $value->getClass() === IfElse::class
+            ? [$arguments['$then'], ...array_column($arguments['$elseIf'] ?? [], 'then'), $arguments['$else']]
+            : [...array_values($arguments['$cases']), $arguments['$default']];
+    }
+
+    /**
+     * Whether a value only decides if the steps go on, and has no result of its own.
+     */
+    private function isOnlyCheck(mixed $value): bool
+    {
+        if (!$value instanceof Definition || !in_array($value->getClass(), [IfElse::class, SwitchCase::class], true)) {
+            return false;
+        }
+
+        foreach ($this->getBranches($value) as $branch) {
+            $goesOn = $branch instanceof Definition && $branch->getClass() === Previous::class;
+
+            if (!$goesOn && $this->getTypes($branch, null) !== self::STOPS && !$this->isOnlyCheck($branch)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -475,6 +656,7 @@ final class ValueConverter
         }
 
         $definitions = [];
+        $stepWithResult = 0;
 
         // The first step gets what the steps around it have, or the text in the field.
         $position ??= new StepPosition(true, ['string']);
@@ -504,17 +686,32 @@ final class ValueConverter
 
             $definition = $this->convertAny($step, $scope, $position);
 
-            if ($index > 0 && !$this->usesPrevious($definition)) {
+            $types = $this->getTypes($definition, $position);
+
+            if ($types === self::STOPS && $index < count($steps) - 1) {
+                throw new \InvalidArgumentException(sprintf(
+                    'Step %d (!%s) always stops, so the steps after it are never used.',
+                    $index + 1,
+                    $step->getTag()
+                ), 1767267953);
+            }
+
+            if ($stepWithResult > 0 && $types !== self::STOPS && !$this->usesPrevious($definition)) {
                 throw new \InvalidArgumentException(sprintf(
                     'Step %d (!%s) does not use the result of step %d. Add "!Previous" where it belongs.',
                     $index + 1,
                     $step->getTag(),
-                    $index
+                    $stepWithResult
                 ), 1767267818);
             }
 
             $definitions[] = $definition;
-            $position = new StepPosition(false, $this->getTypes($definition, $position));
+
+            // After a check, everything is as it was before. The next step can still be the first one with a result.
+            if (!$this->isOnlyCheck($definition)) {
+                $position = new StepPosition(false, $types);
+                $stepWithResult = $index + 1;
+            }
         }
 
         return DefinitionFactory::create(Steps::class, ['steps' => $definitions]);

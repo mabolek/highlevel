@@ -7,6 +7,7 @@ namespace Mabolek\Highlevel\Tests\Unit\Cache;
 use Mabolek\Highlevel\Cache\DataCache;
 use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Http\HttpStatusException;
+use Mabolek\Highlevel\Value\Flow\StopQuietlyException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Log\NullLogger;
@@ -49,6 +50,20 @@ final class DataCacheTest extends UnitTestCase
     {
         self::assertSame('result 1', $this->subject->remember('a', 60, $this->create(...)));
         self::assertSame('result 2', $this->subject->remember('b', 60, $this->create(...)));
+    }
+
+    #[Test]
+    public function olderResultIsNotUsedIfValueStops(): void
+    {
+        $this->cache->set(hash('sha256', 'key'), [
+            'value' => 'old',
+            'freshUntil' => time() - 1,
+            'usableUntil' => time() + 60,
+        ]);
+
+        $this->expectException(StopQuietlyException::class);
+
+        $this->subject->remember('key', 60, static fn(): never => throw new StopQuietlyException(), 60);
     }
 
     public static function emptyResultDataProvider(): array

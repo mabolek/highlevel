@@ -6,6 +6,7 @@ namespace Mabolek\Highlevel\Cache;
 
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Http\HttpStatusException;
+use Mabolek\Highlevel\Value\Flow\StopException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
@@ -31,6 +32,7 @@ final readonly class DataCache
      * @param int $lifetime How long the result is fresh, in seconds
      * @param int $stale How much longer it can be used if $create fails, in seconds
      * @param Context|null $context Pass it on in a content element, so that the page is not cached longer than the data
+     * @throws StopException If $create stops on purpose
      * @throws \Throwable The exception from $create, if there is no result that can be used
      */
     public function remember(
@@ -52,6 +54,9 @@ final readonly class DataCache
 
         try {
             $value = $create();
+        } catch (StopException $exception) {
+            // On purpose, so older data must not take its place
+            throw $exception;
         } catch (\Throwable $exception) {
             // "It does not exist" is an answer, not a failure.
             $isGone = $exception instanceof HttpStatusException && in_array($exception->getCode(), [404, 410], true);

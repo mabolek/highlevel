@@ -122,6 +122,29 @@ final class ListAndSingleViewTest extends AbstractContentElementTestCase
     }
 
     #[Test]
+    public function elementThatStopsQuietlyIsNotRendered(): void
+    {
+        $this->createElement(10, self::EVENTS_PAGE, 'checkelement', ['text' => 'quiet']);
+
+        self::assertStringNotContainsString('c10', $this->openAndGetBody('/events'));
+    }
+
+    #[Test]
+    public function elementThatStopsWithErrorHasMessage(): void
+    {
+        Service::answer('/check', ['name' => 'Good']);
+        $this->createElement(10, self::EVENTS_PAGE, 'checkelement', ['text' => 'error']);
+        $this->createElement(11, self::EVENTS_PAGE, 'checkelement', ['text' => 'label']);
+        $this->createElement(12, self::EVENTS_PAGE, 'checkelement', ['text' => 'other']);
+
+        $html = $this->openAndGetBody('/events');
+
+        self::assertStringContainsString('<p class="check">Error: Not like this.</p>', $html);
+        self::assertStringContainsString('<p class="check">Error: Stopped.</p>', $html);
+        self::assertStringContainsString('<p class="check">Good</p>', $html);
+    }
+
+    #[Test]
     public function templateCanBeOverridden(): void
     {
         $path = $this->instancePath . '/typo3temp/var/tests/templates/';

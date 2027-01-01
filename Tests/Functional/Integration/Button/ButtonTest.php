@@ -34,6 +34,9 @@ final class ButtonTest extends AbstractHighlevelTestCase
     private const SHORT_TITLES = 'highlevel-highlevel_test-shorttitles';
     private const TELL_TITLE = 'highlevel-highlevel_test-telltitle';
     private const RENDER_TITLE = 'highlevel-highlevel_test-rendertitle';
+    private const CHECK_RECORD = 'highlevel-highlevel_test-checkrecord';
+    private const CHECK_TEXT = 'highlevel-highlevel_test-checktext';
+    private const CHECK_FILES = 'highlevel-highlevel_test-checkfiles';
     private const COPY = 'highlevel-highlevel_test-copy';
     private const GENERATE = 'highlevel-highlevel_test-generateinfolder';
     private const GREET = 'highlevel-highlevel_test-greetfolder';
@@ -130,6 +133,34 @@ final class ButtonTest extends AbstractHighlevelTestCase
 
         self::assertSame(['isChanged' => true, 'text' => $expected], $this->getData($response));
         self::assertSame($expected, $this->getText($table, $field, $uid));
+    }
+
+    public static function stopDataProvider(): array
+    {
+        return [
+            'without field' => [self::CHECK_RECORD, 'tt_content', 'header'],
+            'field with text' => [self::CHECK_TEXT, 'tt_content', 'header'],
+            'field with files' => [self::CHECK_FILES, 'pages', 'title'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('stopDataProvider')]
+    public function buttonCanStop(string $button, string $table, string $field): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable($table);
+        $connection->update($table, [$field => 'quiet'], ['uid' => 1]);
+
+        self::assertSame(
+            ['isChanged' => false, 'text' => '', 'isStopped' => true],
+            $this->getData($this->useButton($button, $table, 1))
+        );
+
+        $connection->update($table, [$field => 'error'], ['uid' => 1]);
+        $response = $this->useButton($button, $table, 1);
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertSame(['message' => 'Not like this.'], $this->getData($response));
     }
 
     #[Test]
@@ -291,6 +322,7 @@ final class ButtonTest extends AbstractHighlevelTestCase
                 '1',
                 [
                     self::COUNT_PAGE,
+                    self::CHECK_FILES,
                     self::SHORT_TITLES,
                     self::TELL_TITLE,
                     self::IMAGE_FOR_PAGE,
@@ -317,7 +349,12 @@ final class ButtonTest extends AbstractHighlevelTestCase
             'missing folder' => [1, 'sys_file', '1:/missing/', []],
             'file' => [1, 'sys_file', '1:/right.txt', [self::MEDIA, self::FLAT_MEDIA]],
             'file with another extension' => [1, 'sys_file', '1:/c.pdf', [self::FLAT_MEDIA]],
-            'content element' => [1, 'tt_content', '1', [self::COUNT_RECORD, self::SHOUT]],
+            'content element' => [
+                1,
+                'tt_content',
+                '1',
+                [self::COUNT_RECORD, self::CHECK_RECORD, self::CHECK_TEXT, self::SHOUT],
+            ],
             'editor on a content element that cannot be changed' => [2, 'tt_content', '2', []],
             'editor on a file that can be changed' => [5, 'sys_file', '1:/right.txt', [self::MEDIA, self::FLAT_MEDIA]],
             'editor on a file without access to metadata' => [7, 'sys_file', '1:/right.txt', []],

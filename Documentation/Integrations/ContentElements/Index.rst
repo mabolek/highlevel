@@ -132,6 +132,9 @@ care of the header, the frame, and the spacing:
     *   -   ``{error}``
         -   Everywhere
         -   ``true`` if the value could not be loaded. ``{item}`` and ``{items}`` are missing then.
+    *   -   ``{errorMessage}``
+        -   Everywhere
+        -   The message of :ref:`!StopWithError <stop>`. It is empty for all other errors, because their messages are not for visitors.
     *   -   ``{data}``
         -   Everywhere
         -   The database record of the content element

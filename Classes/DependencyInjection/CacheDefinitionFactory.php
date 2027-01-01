@@ -6,9 +6,15 @@ namespace Mabolek\Highlevel\DependencyInjection;
 
 use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Cache\WholeContext;
+use Mabolek\Highlevel\Value\Condition\All;
+use Mabolek\Highlevel\Value\Condition\Any;
 use Mabolek\Highlevel\Value\Flow\Cache;
+use Mabolek\Highlevel\Value\Flow\IfElse;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
+use Mabolek\Highlevel\Value\Flow\StopQuietly;
+use Mabolek\Highlevel\Value\Flow\StopWithError;
+use Mabolek\Highlevel\Value\Flow\SwitchCase;
 use Mabolek\Highlevel\Value\Source\Request\Request;
 use Mabolek\Highlevel\Value\TransformedValue;
 use Symfony\Component\DependencyInjection\Definition;
@@ -18,8 +24,18 @@ use Symfony\Component\DependencyInjection\Definition;
  */
 final class CacheDefinitionFactory
 {
-    /** The result of these values depends on their arguments only. */
-    private const TRANSFORM_NAMESPACE = 'Mabolek\\Highlevel\\Value\\Transform\\';
+    /** The result of transformers here depends on their arguments only. */
+    private const OWN_NAMESPACE = 'Mabolek\\Highlevel\\Value\\';
+
+    /** The result of these depends on their arguments only. */
+    private const WITHOUT_OWN_DEPENDENCIES = [
+        All::class,
+        Any::class,
+        IfElse::class,
+        StopQuietly::class,
+        StopWithError::class,
+        SwitchCase::class,
+    ];
 
     /**
      * @param array $options "lifetime" and "stale"
@@ -128,7 +144,7 @@ final class CacheDefinitionFactory
         if (is_subclass_of($class, CacheKeyPart::class)) {
             $dependencies[] = $transformer;
         } elseif (
-            !str_starts_with($class, self::TRANSFORM_NAMESPACE)
+            !str_starts_with($class, self::OWN_NAMESPACE)
             && TransformerSignature::fromClass($class)->context !== ''
         ) {
             $dependencies[] = DefinitionFactory::create(WholeContext::class);
@@ -151,7 +167,7 @@ final class CacheDefinitionFactory
         }
 
         // Only the ones that come with Highlevel. Nobody knows what those of other extensions read.
-        if (is_subclass_of($class, Request::class)) {
+        if (is_subclass_of($class, Request::class) || in_array($class, self::WITHOUT_OWN_DEPENDENCIES, true)) {
             return [];
         }
 

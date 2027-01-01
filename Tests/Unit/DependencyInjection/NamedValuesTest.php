@@ -168,7 +168,7 @@ final class NamedValuesTest extends YamlPassTestCase
             'not a tag' => [['values: { Text: abc }'], 'It must be a tag'],
             'unknown value that is never used' => [
                 ['values: { Text: !Steps [!FieldValue, !Unknown] }'],
-                'Unknown value "!Unknown". Available: !Base64Encode',
+                'Unknown value "!Unknown". Available: !All',
             ],
             'circle' => [
                 ['values: { A: !Cache { value: !B }, B: !Steps [!C], C: !A }'],

@@ -138,6 +138,30 @@ final class RunFieldButtonCommandTest extends AbstractHighlevelTestCase
     }
 
     #[Test]
+    public function recordsCanStop(): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable('tt_content');
+
+        foreach (['quiet', 'error', 'other'] as $index => $header) {
+            $connection->insert('tt_content', ['uid' => $index + 20, 'pid' => 1, 'header' => $header]);
+        }
+
+        $tester = $this->runButton([
+            'button' => 'highlevel-highlevel_test-check',
+            'field' => 'tt_content.header',
+            '--overwrite' => true,
+        ]);
+
+        self::assertStringContainsString('1 changed, 1 unchanged, 1 failed', $tester->getDisplay());
+        self::assertStringContainsString('20 quiet: Nothing to do', $tester->getDisplay());
+        self::assertStringContainsString('21 error: Not like this.', $tester->getDisplay());
+        self::assertSame(
+            [20 => 'quiet', 21 => 'error', 22 => 'other!'],
+            $this->getTexts('tt_content', 'header')
+        );
+    }
+
+    #[Test]
     public function stopsIfServiceIsDown(): void
     {
         $connection = $this->getConnectionPool()->getConnectionForTable('tt_content');

@@ -41,4 +41,24 @@ final class ValueResolver
     {
         return ValueType::convert(self::resolve($value, $context), ['string']);
     }
+
+    /**
+     * @throws \RuntimeException If the value is not a number
+     */
+    public static function number(mixed $value, Context $context): float
+    {
+        $number = self::text($value, $context);
+
+        return is_numeric($number)
+            ? (float)$number
+            : throw new \RuntimeException('Expected a number, but got "' . $number . '".', 1767267946);
+    }
+
+    /**
+     * An empty text, an empty list, and 0 are not true. This is the same in PHP and Fluid.
+     */
+    public static function isTrue(mixed $value, Context $context): bool
+    {
+        return (bool)self::resolve($value, $context);
+    }
 }

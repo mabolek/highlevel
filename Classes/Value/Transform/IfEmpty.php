@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value\Transform;
 
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Value\Condition\IsEmpty;
 use Mabolek\Highlevel\Value\ValueResolver;
 use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
@@ -25,12 +26,6 @@ final readonly class IfEmpty implements ValueTransformer
 
     public function __invoke(mixed $value, Context $context): mixed
     {
-        $isEmpty = match (true) {
-            is_array($value) => $value === [],
-            is_object($value) => false,
-            default => trim((string)$value) === '',
-        };
-
-        return $isEmpty ? ValueResolver::resolve($this->then, $context) : $value;
+        return (new IsEmpty())($value) ? ValueResolver::resolve($this->then, $context) : $value;
     }
 }

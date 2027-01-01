@@ -129,6 +129,19 @@ final class DashboardWidgetTest extends AbstractHighlevelTestCase
     }
 
     #[Test]
+    public function widgetCanStop(): void
+    {
+        $identifier = 'widget-highlevel-highlevel_test-checkwidget';
+
+        self::assertSame('<b>fine</b>', trim($this->render($identifier, ['text' => 'fine'])));
+        self::assertStringContainsString(
+            'There is nothing to show.',
+            $this->render($identifier, ['text' => 'quiet'])
+        );
+        self::assertStringContainsString('Not like this.', $this->render($identifier, ['text' => 'error']));
+    }
+
+    #[Test]
     public function phpClassIsUsed(): void
     {
         self::assertStringContainsString('Hello &lt;you&gt;', $this->render(self::GREETING));

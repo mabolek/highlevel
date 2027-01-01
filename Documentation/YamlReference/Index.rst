@@ -1443,7 +1443,7 @@ Ends everything and shows a message. See :ref:`stop`.
     *   -   Argument
         -   Description
     *   -   ``message``
-        -   *Required.* A text, a label that starts with ``LLL:``, or another value
+        -   *Required.* A text, a :ref:`label <localization>`, or another value
 
 ..  code-block:: yaml
 

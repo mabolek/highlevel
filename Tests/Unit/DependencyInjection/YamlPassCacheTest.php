@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
 use Mabolek\Highlevel\Cache\WholeContext;
+use Mabolek\Highlevel\Localization\Label;
 use Mabolek\Highlevel\Value\Flow\Cache;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
@@ -70,6 +71,10 @@ final class YamlPassCacheTest extends YamlPassTestCase
                 '!If { condition: !All [ !IsEqual { value: !FieldValue, to: !File } ], then: a, '
                     . 'elseIf: [ { condition: !CustomValue, then: a } ], else: !RecordField { name: a } }',
                 [FieldValue::class, File::class, WholeContext::class, RecordField::class],
+            ],
+            'label' => [
+                "!JsonRequest { url: 'https://example.com', query: { a: 'LLL:b' } }",
+                [Label::class],
             ],
             'switch' => [
                 '!Switch { value: !FieldValue, cases: { a: !FileContent }, default: !StopQuietly }',

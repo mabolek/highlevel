@@ -69,8 +69,9 @@ final readonly class JsonClient
             return new NestedArray((array)Json::decode($content));
         } catch (InvalidDataException $exception) {
             throw new InvalidResponseException(
-                'The answer of the service cannot be used. ' . $exception->getMessage(),
-                1767267882
+                'The answer of the service cannot be used. %s',
+                1767267882,
+                [$exception]
             );
         }
     }

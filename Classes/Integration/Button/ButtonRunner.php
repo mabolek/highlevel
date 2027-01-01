@@ -114,7 +114,7 @@ final readonly class ButtonRunner
         }
 
         if ($text instanceof File) {
-            throw new FieldException('This field needs a text, but got a file.', 1767267922);
+            throw new FieldException('This field needs a text, but got a file.', 1767267959);
         }
 
         $isChanged = $text !== '' && $text !== $oldText;

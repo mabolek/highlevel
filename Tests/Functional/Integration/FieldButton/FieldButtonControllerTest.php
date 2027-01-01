@@ -172,6 +172,29 @@ final class FieldButtonControllerTest extends AbstractHighlevelTestCase
     }
 
     #[Test]
+    public function messagesAreInLanguageOfUser(): void
+    {
+        $this->importCSVDataSet(dirname(__DIR__, 2) . '/Fixtures/Database/ManyFiles.csv');
+        $this->getConnectionPool()->getConnectionForTable('be_users')
+            ->update('be_users', ['lang' => 'de'], ['uid' => 1]);
+        Service::answer('/describe', ['error' => 'No credits'], 422);
+
+        $messages = array_map(fn(ResponseInterface $response): string => $this->getMessage($response), [
+            $this->click(self::DESCRIBE, self::METADATA),
+            $this->click(self::DESCRIBE, ['uid' => '13'] + self::METADATA),
+            $this->click('mabolek-highleveltest-broken', self::HEADER, 'client'),
+            $this->click('mabolek-highleveltest-broken', self::HEADER, 'label'),
+        ]);
+
+        self::assertSame([
+            'No credits (Status 422)',
+            'Das geht nur mit diesen Dateien: txt.',
+            'Fehler, siehe Log.',
+            'Heute nicht.',
+        ], $messages);
+    }
+
+    #[Test]
     public function errorOfServiceIsShownAndNotCached(): void
     {
         Service::answer('/describe', ['error' => 'No credits'], 422);

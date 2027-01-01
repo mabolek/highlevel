@@ -7,6 +7,7 @@ namespace Mabolek\Highlevel\Integration\DashboardWidget;
 use Mabolek\Highlevel\Context\DashboardWidgetContext;
 use Mabolek\Highlevel\Integration\ErrorMessage;
 use Mabolek\Highlevel\Integration\InputFields;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\Flow\StopQuietlyException;
 use Mabolek\Highlevel\Value\Flow\StopWithErrorException;
 use Mabolek\Highlevel\Value\ValueProvider;
@@ -48,7 +49,7 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
             $definitions[] = new SettingDefinition(
                 key: $name,
                 type: self::SETTING_TYPES[$field['type']],
-                default: InputFields::getDefault($field),
+                default: InputFields::getDefault($field, $GLOBALS['LANG']),
                 label: $field['label'],
                 description: $field['description'] ?? '',
                 enum: InputFields::getOptions($field),
@@ -74,17 +75,24 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
         } catch (StopQuietlyException) {
             $content = $this->render($context, 'Default', []);
         } catch (StopWithErrorException $exception) {
-            $content = $this->render($context, 'Default', ['error' => $exception->getMessage()]);
+            $content = $this->renderError($context, $exception);
         } catch (\Throwable $exception) {
             $this->logger->error('Dashboard widget "{widget}" failed', [
                 'widget' => $this->configuration->getIdentifier(),
                 'exception' => $exception,
             ]);
 
-            $content = $this->render($context, 'Default', ['error' => ErrorMessage::from($exception)]);
+            $content = $this->renderError($context, $exception);
         }
 
         return new WidgetResult(content: $content, refreshable: true);
+    }
+
+    private function renderError(WidgetContext $context, \Throwable $exception): string
+    {
+        return $this->render($context, 'Default', [
+            'error' => ErrorMessage::from($exception, $GLOBALS['LANG']),
+        ]);
     }
 
     private function render(WidgetContext $context, string $template, array $variables): string
@@ -104,7 +112,7 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
 
     /**
      * @return array<string, mixed> Variables for the default template
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     private function prepare(mixed $value): array
     {
@@ -122,7 +130,7 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
 
     /**
      * @return array{title: string, link: string}
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     private function prepareItem(mixed $item): array
     {
@@ -130,12 +138,12 @@ final readonly class DashboardWidgetRenderer implements WidgetRendererInterface
         $title = is_array($item) ? $item[$key] ?? null : $item;
 
         if (!is_scalar($title)) {
-            throw new \RuntimeException(
-                $key === ''
-                    ? 'The items of the list are no texts. Use "itemTitle" to say where the title is, or a template.'
-                    : 'An item of the list has no text called "' . $key . '".',
-                1767267906
-            );
+            throw $key === ''
+                ? new LocalizedException(
+                    'The items of the list are no texts. Use "itemTitle" to say where the title is, or a template.',
+                    1767267906
+                )
+                : new LocalizedException('An item of the list has no text called "%s".', 1767267957, [$key]);
         }
 
         $link = is_array($item) ? $item[$this->widget['itemLink']] ?? '' : '';

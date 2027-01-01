@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Integration;
 
 use Mabolek\Highlevel\Integration\Field\FieldException;
+use Mabolek\Highlevel\Localization\Label;
+use TYPO3\CMS\Core\Localization\LanguageService;
 
 /**
  * The fields of dashboard widgets and buttons. They look like the ones of content elements, but have fewer options.
@@ -34,9 +36,15 @@ final class InputFields
      *
      * @param array $field Valid configuration
      */
-    public static function getDefault(array $field): string|int|bool
+    public static function getDefault(array $field, LanguageService $languageService): string|int|bool
     {
-        return $field['default'] ?? match ($field['type']) {
+        $default = $field['default'] ?? null;
+
+        if (Label::isLabel($default)) {
+            return $languageService->sL($default);
+        }
+
+        return $default ?? match ($field['type']) {
             'check' => false,
             'number' => 0,
             'select' => (string)array_key_first(self::getOptions($field)),
@@ -73,13 +81,14 @@ final class InputFields
                     'number' => (int)$value,
                     default => trim((string)$value),
                 }
-            : self::getDefault($field);
+            : self::getDefault($field, $GLOBALS['LANG']);
 
             // Browsers check this too, but services can cost money for each request.
             if (($field['required'] ?? false) && in_array($values[$name], ['', false], true)) {
                 throw new FieldException(
-                    '"' . $GLOBALS['LANG']->sL($field['label']) . '" is required.',
-                    1767267928
+                    '"%s" is required.',
+                    1767267956,
+                    [$GLOBALS['LANG']->sL($field['label'])]
                 );
             }
         }
@@ -101,7 +110,7 @@ final class InputFields
                 'type' => $field['type'],
                 'label' => $languageService->sL($field['label']),
                 'description' => $languageService->sL($field['description'] ?? ''),
-                'default' => self::getDefault($field),
+                'default' => self::getDefault($field, $languageService),
                 'isRequired' => $field['required'] ?? false,
                 'options' => array_map(
                     static fn(string $label, int|string $value): array => [

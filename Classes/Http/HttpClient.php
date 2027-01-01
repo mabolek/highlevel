@@ -13,6 +13,8 @@ use Mabolek\Highlevel\Data\InvalidDataException;
 use Mabolek\Highlevel\Data\Json;
 use Mabolek\Highlevel\Data\NestedArray;
 use Mabolek\Highlevel\Data\Xml;
+use Mabolek\Highlevel\Localization\LocalizedException;
+use Mabolek\Highlevel\Localization\Phrase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Http\RequestFactory;
@@ -77,7 +79,13 @@ final readonly class HttpClient
             $detail = $errorPath === '' ? null : $this->findError((string)$response->getBody(), $errorPath);
 
             throw new HttpStatusException(
-                'The service answered with status ' . $status . (is_string($detail) ? ': ' . $detail : '.'),
+                is_string($detail)
+                    ? new Phrase(
+                        'The service answered with status %s: %s',
+                        'error.statusWithDetail',
+                        [$status, $detail]
+                    )
+                    : new Phrase('The service answered with status %s.', 'error.status', [$status]),
                 $status
             );
         }
@@ -89,13 +97,13 @@ final readonly class HttpClient
      * Never passes on the original exception, because its message contains the address, and that can contain a key.
      *
      * @throws ConnectionException
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     private function send(string $method, string $url, array $options): ResponseInterface
     {
         // The address can come from a service, so it could also be something like "file:///etc/passwd".
         if (preg_match('#^https?://#i', $url) !== 1) {
-            throw new \RuntimeException('Only addresses with http or https can be used.', 1767267912);
+            throw new LocalizedException('Only addresses with http or https can be used.', 1767267912);
         }
 
         try {

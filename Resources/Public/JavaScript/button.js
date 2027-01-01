@@ -1,3 +1,4 @@
+import messages from '~labels/highlevel.errors';
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
 import Modal, { Types } from '@typo3/backend/modal.js';
 import Notification from '@typo3/backend/notification.js';
@@ -74,7 +75,7 @@ class Button {
 
       return await response.resolve();
     } catch (error) {
-      throw new Error((await error.response?.json().catch(() => null))?.message ?? 'The request failed.');
+      throw new Error((await error.response?.json().catch(() => null))?.message ?? messages.get('error.request'));
     }
   }
 

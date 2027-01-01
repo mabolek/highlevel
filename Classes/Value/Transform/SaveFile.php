@@ -8,6 +8,7 @@ use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Context\FolderContext;
 use Mabolek\Highlevel\File\FileWriter;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\FileResolver;
 use Mabolek\Highlevel\Value\Precondition;
 use Mabolek\Highlevel\Value\ValueProvider;
@@ -56,7 +57,11 @@ final readonly class SaveFile implements ValueTransformer, Precondition
         $folder = $this->findFolder($context);
 
         if (!FileWriter::isWritable($folder)) {
-            throw new \RuntimeException('You cannot add files to the folder "' . $folder->getName() . '".', 1767267918);
+            throw new LocalizedException(
+                'You cannot add files to the folder "%s".',
+                1767267918,
+                [$folder->getName()]
+            );
         }
     }
 
@@ -77,7 +82,7 @@ final readonly class SaveFile implements ValueTransformer, Precondition
 
         return $folder instanceof Folder
             ? $folder
-            : throw new \RuntimeException('You do not have access to this folder.', 1767267920);
+            : throw new LocalizedException('You do not have access to this folder.', 1767267920);
     }
 
     private function findUploadFolder(FieldContext $context): Folder
@@ -93,6 +98,6 @@ final readonly class SaveFile implements ValueTransformer, Precondition
 
         return $folder instanceof Folder
             ? $folder
-            : throw new \RuntimeException('There is no folder for uploads.', 1767267921);
+            : throw new LocalizedException('There is no folder for uploads.', 1767267921);
     }
 }

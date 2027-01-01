@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Integration\Field;
 
 use Mabolek\Highlevel\Context\FieldContext;
+use Mabolek\Highlevel\Integration\ErrorMessage;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonRegistry;
 use Mabolek\Highlevel\Integration\InputFields;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
@@ -35,15 +37,15 @@ final readonly class FieldRequestHandler
         try {
             $context = $this->createContext($request, $fields);
         } catch (FieldException $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->error($exception, 500);
         }
 
         if (!$registry->isInField($identifier, $context->getTable(), $context->getField())) {
-            return $this->error('Unknown integration.', 404);
+            return $this->error(new LocalizedException('Unknown integration.', 1767267961), 404);
         }
 
         if (!$this->access->isAllowed($context->getTable(), $context->getField(), $context->getRecord())) {
-            return $this->error('Access denied.', 403);
+            return $this->error(new LocalizedException('Access denied.', 1767267962), 403);
         }
 
         try {
@@ -66,7 +68,7 @@ final readonly class FieldRequestHandler
 
             return new JsonResponse($result instanceof File ? ['file' => $result->getUid()] : ['value' => $result]);
         } catch (FieldException $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->error($exception, 500);
         }
     }
 
@@ -96,8 +98,8 @@ final readonly class FieldRequestHandler
         return is_scalar($value) ? (string)$value : null;
     }
 
-    private function error(string $message, int $status): JsonResponse
+    private function error(\Throwable $exception, int $status): JsonResponse
     {
-        return new JsonResponse(['message' => $message], $status);
+        return new JsonResponse(['message' => ErrorMessage::from($exception, $GLOBALS['LANG'])], $status);
     }
 }

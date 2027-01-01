@@ -11,6 +11,7 @@ use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonRegistry;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformation;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationRegistry;
+use Mabolek\Highlevel\Localization\Label;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\NotInvokable;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
 use Mabolek\Highlevel\Value\Flow\Previous;
@@ -294,6 +295,10 @@ final class YamlPassTest extends YamlPassTestCase
                 sprintf($request, 'cache: { lifetime: 5, stael: 5 }'),
                 'Unknown cache option "stael"',
             ],
+            'label for something that is not a text' => [
+                "!JsonRequest { url: a, responsePath: 'LLL:b' }",
+                '"responsePath" of "!JsonRequest" cannot be a label.',
+            ],
             'if without else' => [
                 '!If { condition: !FieldValue, then: a }',
                 '"!If" needs "else", because it is not in "!Steps". To do nothing, use "else: !StopQuietly".',
@@ -370,6 +375,27 @@ final class YamlPassTest extends YamlPassTestCase
 
         self::assertSame(File::class, $steps[1]->getArgument('$value')->getClass());
         self::assertSame(Previous::class, $steps[3]->getArgument('$value')->getClass());
+    }
+
+    #[Test]
+    public function textsCanBeLabels(): void
+    {
+        $value = $this->getButtonValue(
+            "!JsonRequest { url: a, method: POST, data: { b: 'LLL:c', d: !Wrap { value: 'LLL:e', after: 'LLL:f' } } }"
+        );
+        $data = $value->getArgument('$data');
+        $wrap = $data['d']->getArgument('$transformer');
+
+        $labels = [
+            'c' => $data['b'],
+            'e' => $data['d']->getArgument('$value'),
+            'f' => $wrap->getArgument('$after'),
+        ];
+
+        foreach ($labels as $name => $label) {
+            self::assertSame(Label::class, $label->getClass());
+            self::assertSame('LLL:' . $name, $label->getArgument('$label'));
+        }
     }
 
     public static function checkDataProvider(): array

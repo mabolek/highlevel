@@ -49,7 +49,7 @@ integrations:
   checkWidget: !DashboardWidget
     label: 'Check'
     fields:
-      text: { label: 'Text', type: input }
+      text: { label: 'Text', type: input, default: 'LLL:EXT:highlevel_test/Resources/Private/Language/locallang.xlf:name' }
     template: Own
     value: !Steps
       - !Check { value: !Input { name: text } }
@@ -61,6 +61,23 @@ integrations:
     value: !Steps
       - !Check { value: !Input { name: text } }
       - !JsonRequest { url: 'https://service.example.com/check' }
+
+  localizedElement: !ItemContentElement
+    label: 'Localized'
+    fields:
+      name: { label: 'Name', type: input, default: 'LLL:EXT:highlevel_test/Resources/Private/Language/locallang.xlf:name' }
+    template: CheckElement
+    value: !JsonRequest
+      url: 'https://service.example.com/greet'
+      query:
+        text: !TextTemplate
+          template: 'LLL:EXT:highlevel_test/Resources/Private/Language/locallang.xlf:greeting'
+          value: { name: !Input { name: name } }
+      cache: { lifetime: 60 }
+  failingElement: !ItemContentElement
+    label: 'Failing'
+    template: CheckElement
+    value: !StopWithError { message: 'LLL:EXT:highlevel_test/Resources/Private/Language/locallang.xlf:failed' }
 
   steps: !FieldButton
     field: tt_content.header

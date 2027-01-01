@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\File;
 
+use Mabolek\Highlevel\Localization\LocalizedException;
 use TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior;
 use TYPO3\CMS\Core\Resource\Exception\FolderDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
@@ -42,20 +43,21 @@ final readonly class FileWriter
      *
      * @param string $name Any text. The extension is added if it is missing.
      * @param array<string, string> $metadata Field => text
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public function write(string $content, string $name, Folder $folder, array $metadata = []): File
     {
         if ($content === '') {
-            throw new \RuntimeException('There is no content for the file.', 1767267914);
+            throw new LocalizedException('There is no content for the file.', 1767267914);
         }
 
         $unknown = array_diff_key($metadata, $GLOBALS['TCA']['sys_file_metadata']['columns']);
 
         if ($unknown !== []) {
-            throw new \RuntimeException(
-                'Files have no metadata called "' . implode('", "', array_keys($unknown)) . '".',
-                1767267915
+            throw new LocalizedException(
+                'Files have no metadata called "%s".',
+                1767267915,
+                [implode('", "', array_keys($unknown))]
             );
         }
 
@@ -84,14 +86,15 @@ final readonly class FileWriter
      * Creates the folder if it does not exist.
      *
      * @param string $identifier Such as "1:/images/generated/"
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public function getFolder(string $identifier): Folder
     {
         if (preg_match('#^(\d+):/(.*)$#', $identifier, $matches) !== 1) {
-            throw new \RuntimeException(
-                '"' . $identifier . '" is no folder. It must look like "1:/images/".',
-                1767267916
+            throw new LocalizedException(
+                '"%s" is no folder. It must look like "1:/images/".',
+                1767267916,
+                [$identifier]
             );
         }
 
@@ -104,9 +107,10 @@ final readonly class FileWriter
 
     private function createFolder(int $storageUid, string $path): Folder
     {
-        $storage = $this->storageRepository->findByUid($storageUid) ?? throw new \RuntimeException(
-            'There is no file storage with the UID ' . $storageUid . '.',
-            1767267917
+        $storage = $this->storageRepository->findByUid($storageUid) ?? throw new LocalizedException(
+            'There is no file storage with the UID %s.',
+            1767267917,
+            [$storageUid]
         );
         // Not the first folder of the user, but the one that all identifiers start with
         $folder = $storage->getRootLevelFolder(false);

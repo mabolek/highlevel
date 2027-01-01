@@ -25,7 +25,6 @@ use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -167,7 +166,7 @@ final class ConditionTest extends UnitTestCase
         $this->expectException(StopWithErrorException::class);
         $this->expectExceptionMessage('field value');
 
-        (new StopWithError(self::createStub(LanguageServiceFactory::class), new FieldValue()))
+        (new StopWithError(new FieldValue()))
             ->resolve($this->createFieldContext());
     }
 }

@@ -61,6 +61,7 @@ Highlevel has two building blocks:
     Integrations/ContentElements/Index
     Integrations/ItemContentElements/Index
     Integrations/ListContentElements/Index
+    Integrations/Localization/Index
 
 ..  toctree::
     :caption: Values

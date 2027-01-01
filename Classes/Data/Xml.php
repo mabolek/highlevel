@@ -144,7 +144,11 @@ final class Xml
         try {
             return $create();
         } catch (\DOMException | \ValueError) {
-            throw new InvalidDataException('"' . $name . '" is not a valid name in XML.', 1767267937);
+            throw new InvalidDataException(
+                '"%s" is not a valid name in XML.',
+                1767267937,
+                [$name]
+            );
         }
     }
 
@@ -158,7 +162,11 @@ final class Xml
         }
 
         if ($value !== null && !is_scalar($value)) {
-            throw new InvalidDataException('"' . $name . '" must be a text.', 1767267938);
+            throw new InvalidDataException(
+                '"%s" must be a text.',
+                1767267938,
+                [$name]
+            );
         }
 
         if (preg_match(self::INVALID_CHARACTERS, (string)$value) !== 0) {

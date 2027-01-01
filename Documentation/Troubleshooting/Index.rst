@@ -31,6 +31,8 @@ Messages When Flushing the Cache
         -   A required argument is missing. See the :ref:`yaml-reference`.
     *   -   "!…" needs a "value"
         -   Outside of steps, there is no previous result. Add ``value``.
+    *   -   "…" of "!…" cannot be a label
+        -   Names, paths, and patterns are the same in every language. In your own class, use the type :php:`string|ValueProvider`.
     *   -   "!…" cannot be used here
         -   For example, :yaml:`!SaveFile` only works for buttons, and :yaml:`!FieldValue` only for fields and buttons.
     *   -   "!Input" cannot be used here without "fields"

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value\Transform;
 
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
 use Mabolek\Highlevel\Value\ValueTransformer;
@@ -36,9 +37,10 @@ final readonly class Replace implements ValueTransformer
         }
 
         // phpcs:ignore Generic.PHP.NoSilencedErrors -- PHP only has a warning for this, and it is handled here.
-        return @preg_replace($search, $replace, $value) ?? throw new \RuntimeException(
-            'The regular expression "' . $search . '" is wrong or too complicated for this text.',
-            1767267889
+        return @preg_replace($search, $replace, $value) ?? throw new LocalizedException(
+            'The regular expression "%s" is wrong or too complicated for this text.',
+            1767267889,
+            [$search]
         );
     }
 }

@@ -7,12 +7,16 @@ namespace Mabolek\Highlevel\Integration\ContentElement;
 use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Data\NestedArray;
 use Mabolek\Highlevel\Http\HttpStatusException;
+use Mabolek\Highlevel\Integration\ErrorMessage;
+use Mabolek\Highlevel\Localization\Label;
+use Mabolek\Highlevel\Localization\LanguageServices;
 use Mabolek\Highlevel\Value\Flow\StopQuietlyException;
 use Mabolek\Highlevel\Value\Flow\StopWithErrorException;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
+use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\PageTitle\RecordTitleProvider;
 use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
@@ -26,6 +30,7 @@ final readonly class ContentElementLoader
     private const ERROR_CACHE_LIFETIME = 60;
 
     public function __construct(
+        private LanguageServices $languageServices,
         private ContentElementRegistry $registry,
         private FlexFormTools $flexFormTools,
         private RecordTitleProvider $titleProvider,
@@ -57,7 +62,12 @@ final readonly class ContentElementLoader
         ContentObjectRenderer $contentObjectRenderer,
     ): ?array {
         $element = $this->registry->get($contentType);
-        $input = $this->getInput($element, (string)($contentObjectRenderer->data['pi_flexform'] ?? ''));
+        $languageService = $this->languageServices->get($request);
+        $input = $this->getInput(
+            $element,
+            (string)($contentObjectRenderer->data['pi_flexform'] ?? ''),
+            $languageService
+        );
         $cacheLifetime = $element['cacheLifetime'];
         $variables = ['input' => $input, 'error' => false, 'errorMessage' => ''];
 
@@ -86,14 +96,14 @@ final readonly class ContentElementLoader
             }
         } catch (ItemNotFoundException $exception) {
             throw new PropagateResponseException(
-                $this->errorController->pageNotFoundAction($request, $exception->getMessage()),
+                $this->errorController->pageNotFoundAction($request, $exception->translate($languageService)),
                 1767267840
             );
         } catch (StopQuietlyException) {
             $variables = null;
         } catch (\Throwable $exception) {
             $variables['error'] = true;
-            $variables['errorMessage'] = $this->getErrorMessage($contentType, $exception);
+            $variables['errorMessage'] = $this->getErrorMessage($contentType, $exception, $languageService);
             $cacheLifetime = min($cacheLifetime, self::ERROR_CACHE_LIFETIME);
         }
 
@@ -112,10 +122,13 @@ final readonly class ContentElementLoader
     /**
      * Visitors only get to see messages that were written for them. All others are in the log.
      */
-    private function getErrorMessage(string $contentType, \Throwable $exception): string
-    {
+    private function getErrorMessage(
+        string $contentType,
+        \Throwable $exception,
+        LanguageService $languageService,
+    ): string {
         if ($exception instanceof StopWithErrorException) {
-            return $exception->getMessage();
+            return ErrorMessage::from($exception, $languageService);
         }
 
         $this->logger->error('Content element "{element}" could not load its data', [
@@ -126,10 +139,15 @@ final readonly class ContentElementLoader
         return '';
     }
 
-    private function getInput(array $element, string $flexForm): array
+    private function getInput(array $element, string $flexForm, LanguageService $languageService): array
     {
         $values = $flexForm === '' ? [] : $this->flexFormTools->convertFlexFormContentToArray($flexForm);
-        $defaults = array_map(static fn(array $field): mixed => $field['default'] ?? '', $element['fields']);
+        $defaults = array_map(
+            static fn(array $field): mixed => Label::isLabel($field['default'] ?? '')
+                ? $languageService->sL($field['default'])
+                : $field['default'] ?? '',
+            $element['fields']
+        );
 
         return [...$defaults, ...$values];
     }
@@ -287,7 +305,7 @@ final readonly class ContentElementLoader
                 $item = $this->registry->getSingleViewValue($contentType)->resolve($context);
             } catch (HttpStatusException $exception) {
                 if (in_array($exception->getCode(), [404, 410], true)) {
-                    throw new ItemNotFoundException('Item not found.', 1767267844, $exception);
+                    throw new ItemNotFoundException('Item not found.', 1767267844, previous: $exception);
                 }
 
                 throw $exception;

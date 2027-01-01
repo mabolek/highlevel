@@ -1,3 +1,4 @@
+import labels from '~labels/highlevel.errors';
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
 
 export default class FieldInformation {
@@ -45,7 +46,7 @@ export default class FieldInformation {
 
       text = (await response.resolve()).value ?? '';
     } catch (error) {
-      text = (await error.response?.json().catch(() => null))?.message ?? 'The request failed.';
+      text = (await error.response?.json().catch(() => null))?.message ?? labels.get('error.request');
       hasFailed = true;
     }
 

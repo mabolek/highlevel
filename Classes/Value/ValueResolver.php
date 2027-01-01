@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value;
 
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Localization\LocalizedException;
 
 final class ValueResolver
 {
@@ -35,7 +36,7 @@ final class ValueResolver
     }
 
     /**
-     * @throws \RuntimeException If the value is a list, an object, or a file and cannot be used as text
+     * @throws LocalizedException If the value is a list, an object, or a file and cannot be used as text
      */
     public static function text(mixed $value, Context $context): string
     {
@@ -43,7 +44,7 @@ final class ValueResolver
     }
 
     /**
-     * @throws \RuntimeException If the value is not a number
+     * @throws LocalizedException If the value is not a number
      */
     public static function number(mixed $value, Context $context): float
     {
@@ -51,7 +52,11 @@ final class ValueResolver
 
         return is_numeric($number)
             ? (float)$number
-            : throw new \RuntimeException('Expected a number, but got "' . $number . '".', 1767267946);
+            : throw new LocalizedException(
+                'Expected a number, but got "%s".',
+                1767267946,
+                [$number]
+            );
     }
 
     /**

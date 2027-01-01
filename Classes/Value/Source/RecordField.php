@@ -6,6 +6,7 @@ namespace Mabolek\Highlevel\Value\Source;
 
 use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 
@@ -21,20 +22,21 @@ final readonly class RecordField implements ValueProvider, CacheKeyPart
     }
 
     /**
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public function resolve(Context $context): string
     {
         $record = $context->getRecord();
 
         if ($record === []) {
-            throw new \RuntimeException('Save the record first.', 1767267877);
+            throw new LocalizedException('Save the record first.', 1767267877);
         }
 
         if (!array_key_exists($this->name, $record)) {
-            throw new \RuntimeException(
-                'Records in ' . $context->getTable() . ' have no field "' . $this->name . '".',
-                1767267878
+            throw new LocalizedException(
+                'Records in %s have no field "%s".',
+                1767267878,
+                [$context->getTable(), $this->name]
             );
         }
 

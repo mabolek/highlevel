@@ -18,8 +18,9 @@ final class Json
             );
         } catch (\JsonException $exception) {
             throw new InvalidDataException(
-                'This cannot be written as JSON: ' . $exception->getMessage() . '.',
-                1767267934
+                'This cannot be written as JSON: %s.',
+                1767267934,
+                [$exception]
             );
         }
     }

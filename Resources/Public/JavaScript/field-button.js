@@ -1,3 +1,4 @@
+import labels from '~labels/highlevel.errors';
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
 import Modal from '@typo3/backend/modal.js';
 import Notification from '@typo3/backend/notification.js';
@@ -60,7 +61,7 @@ export default class FieldButton {
     } catch (error) {
       const body = await error.response?.json().catch(() => null);
 
-      Notification.error(this.getLabel(button), body?.message ?? 'The request failed.');
+      Notification.error(this.getLabel(button), body?.message ?? labels.get('error.request'));
     } finally {
       button.classList.remove('disabled');
       button.removeAttribute('aria-busy');

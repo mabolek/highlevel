@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value;
 
+use Mabolek\Highlevel\Localization\LocalizedException;
+use Mabolek\Highlevel\Localization\Phrase;
 use TYPO3\CMS\Core\Resource\File;
 
 /**
@@ -54,7 +56,7 @@ final class ValueType
      * Only turns numbers and the like into text. A file never becomes its content without being asked.
      *
      * @param list<string> $types What is accepted
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public static function convert(mixed $value, array $types): mixed
     {
@@ -69,17 +71,27 @@ final class ValueType
         }
 
         if (!in_array($type, $types, true)) {
-            throw new \RuntimeException(
-                'Expected ' . self::describe($types) . ', but got ' . self::NAMES[$type] . '.',
-                match ($type) {
-                    'array' => 1767267830,
-                    'string' => 1767267933,
-                    File::class => 1767267913,
-                }
-            );
+            throw new LocalizedException('Expected %s, but got %s.', 1767267830, [
+                array_reduce(
+                    $types,
+                    static fn(?Phrase $all, string $type): Phrase => $all === null
+                        ? self::createName($type)
+                        : new Phrase('%s or %s', 'type.or', [$all, self::createName($type)])
+                ),
+                self::createName($type),
+            ]);
         }
 
         return $type === 'string' ? (string)$value : $value;
+    }
+
+    private static function createName(string $type): Phrase
+    {
+        return match ($type) {
+            'string' => new Phrase('text', 'type.text'),
+            'array' => new Phrase('a list or an object', 'type.list'),
+            default => new Phrase('a file', 'type.file'),
+        };
     }
 
     /**

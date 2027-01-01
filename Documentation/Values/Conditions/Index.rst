@@ -132,7 +132,7 @@ Two values end everything, including the steps around them. No field is changed,
 
 *   :yaml:`!StopQuietly` if there is nothing to do, and that is fine.
 *   :yaml:`!StopWithError { message: 'The image is too small.' }` if somebody has to know about it. The message can be a label
-    that starts with ``LLL:``, or another value, such as :ref:`!TextTemplate <yaml-texttemplate>`.
+    (see :ref:`localization`) or another value, such as :ref:`!TextTemplate <yaml-texttemplate>`.
 
 ..  list-table::
     :header-rows: 1

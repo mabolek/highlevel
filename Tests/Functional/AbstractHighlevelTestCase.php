@@ -31,6 +31,15 @@ abstract class AbstractHighlevelTestCase extends FunctionalTestCase
                 'fields' => 'pages.title, *.subheader',
             ],
         ],
+        'LANG' => [
+            'resourceOverrides' => [
+                'de' => [
+                    'EXT:highlevel/Resources/Private/Language/locallang_errors.xlf' => [
+                        'EXT:highlevel_test/Resources/Private/Language/de.errors.xlf',
+                    ],
+                ],
+            ],
+        ],
         'HTTP' => [
             'handler' => [
                 'service' => Service::class . '::middleware',

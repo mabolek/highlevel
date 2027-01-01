@@ -142,6 +142,21 @@ final class DashboardWidgetTest extends AbstractHighlevelTestCase
     }
 
     #[Test]
+    public function defaultAndErrorAreInLanguageOfUser(): void
+    {
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->create('de');
+        $widget = $this->get(WidgetRegistry::class)
+            ->getAvailableWidget($this->request, 'widget-highlevel-highlevel_test-checkwidget');
+        self::assertInstanceOf(WidgetRendererInterface::class, $widget);
+
+        self::assertSame('du', $widget->getSettingsDefinitions()[0]->default);
+
+        Service::answer('/orders', 'Oops');
+
+        self::assertStringContainsString('Unbrauchbar. Kein JSON.', $this->render(self::ORDERS));
+    }
+
+    #[Test]
     public function phpClassIsUsed(): void
     {
         self::assertStringContainsString('Hello &lt;you&gt;', $this->render(self::GREETING));

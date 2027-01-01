@@ -6,6 +6,7 @@ namespace Mabolek\Highlevel\Value\Transform;
 
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Data\TemplateVariables;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -33,7 +34,11 @@ final readonly class FluidTemplate implements ValueTransformer
         $file = GeneralUtility::getFileAbsFileName($this->template);
 
         if ($file === '' || !is_file($file)) {
-            throw new \RuntimeException('There is no template "' . $this->template . '".', 1767267940);
+            throw new LocalizedException(
+                'There is no template "%s".',
+                1767267940,
+                [$this->template]
+            );
         }
 
         $folder = preg_match('#^EXT:[^/]+/Resources/Private/#', $this->template, $matches) === 1 ? $matches[0] : '';

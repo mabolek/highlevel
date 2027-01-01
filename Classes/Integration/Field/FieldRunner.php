@@ -8,6 +8,8 @@ use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Integration\ErrorMessage;
 use Mabolek\Highlevel\Integration\Registry;
+use Mabolek\Highlevel\Localization\LanguageServices;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ArgumentResolver;
 use Mabolek\Highlevel\Value\FileResolver;
 use Mabolek\Highlevel\Value\Flow\StopQuietlyException;
@@ -24,6 +26,7 @@ final readonly class FieldRunner
     public function __construct(
         private ArgumentResolver $argumentResolver,
         private FileResolver $fileResolver,
+        private LanguageServices $languageServices,
         private LoggerInterface $logger,
     ) {
     }
@@ -39,7 +42,7 @@ final readonly class FieldRunner
         } catch (StopQuietlyException) {
             return null;
         } catch (StopWithErrorException $exception) {
-            throw new FieldException($exception->getMessage(), 1767267954, $exception);
+            throw $this->createException($exception, $context);
         } catch (\Throwable $exception) {
             $this->logger->error(
                 'Integration "{identifier}" failed for {table}:{uid}',
@@ -51,25 +54,38 @@ final readonly class FieldRunner
                 ]
             );
 
-            throw new FieldException(ErrorMessage::from($exception), 1767267894, $exception);
+            throw $this->createException($exception, $context);
         }
     }
 
     /**
-     * @throws \RuntimeException
+     * With the message in the language of the user
+     */
+    private function createException(\Throwable $exception, Context $context): FieldException
+    {
+        return new FieldException(
+            ErrorMessage::from($exception, $this->languageServices->get($context->getRequest())),
+            1767267894,
+            previous: $exception
+        );
+    }
+
+    /**
+     * @throws LocalizedException
      */
     private function getResult(Registry $registry, string $identifier, Context $context): string|File
     {
-        $entry = $registry->get($identifier) ?? throw new \RuntimeException(
+        $entry = $registry->get($identifier) ?? throw new LocalizedException(
             'Unknown integration.',
             1767267892
         );
         $extensions = $entry['fileExtensions'];
 
         if (!$this->fileResolver->hasExtension($context->getTable(), $context->getRecord(), $extensions)) {
-            throw new \RuntimeException(
-                'This only works with these files: ' . implode(', ', $extensions) . '.',
-                1767267893
+            throw new LocalizedException(
+                'This only works with these files: %s.',
+                1767267893,
+                [implode(', ', $extensions)]
             );
         }
 

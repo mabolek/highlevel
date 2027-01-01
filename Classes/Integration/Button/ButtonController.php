@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Integration\Button;
 
+use Mabolek\Highlevel\Integration\ErrorMessage;
 use Mabolek\Highlevel\Integration\Field\FieldException;
 use Mabolek\Highlevel\Integration\Field\FileRelations;
 use Mabolek\Highlevel\Integration\InputFields;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Attribute\AsController;
@@ -47,7 +49,7 @@ final readonly class ButtonController
         $table = $this->getInput($request, 'table');
 
         if ($button === null || !in_array($table, $button['tables'], true)) {
-            return $this->error('Unknown button.', 404);
+            return $this->error(new LocalizedException('Unknown button.', 1767267963), 404);
         }
 
         $records = [];
@@ -75,7 +77,7 @@ final readonly class ButtonController
                 ];
             }
         } catch (AccessDeniedException | ResourceException $exception) {
-            return $this->error($exception->getMessage(), 403);
+            return $this->error($exception, 403);
         }
 
         return new JsonResponse([
@@ -104,7 +106,7 @@ final readonly class ButtonController
         $table = $this->getInput($request, 'table');
 
         if ($button === null || !in_array($table, $button['tables'], true)) {
-            return $this->error('Unknown button.', 404);
+            return $this->error(new LocalizedException('Unknown button.', 1767267963), 404);
         }
 
         $uid = $this->getInput($request, 'uid');
@@ -128,9 +130,9 @@ final readonly class ButtonController
                     )
             );
         } catch (AccessDeniedException | ResourceException $exception) {
-            return $this->error($exception->getMessage(), 403);
+            return $this->error($exception, 403);
         } catch (FieldException $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->error($exception, 500);
         }
     }
 
@@ -148,9 +150,12 @@ final readonly class ButtonController
         return is_scalar($value) ? (string)$value : '';
     }
 
-    private function error(string $message, int $status): JsonResponse
+    private function error(\Throwable $exception, int $status): JsonResponse
     {
-        return new JsonResponse(['message' => $message], $status);
+        return new JsonResponse(
+            ['message' => ErrorMessage::from($exception, $this->getLanguageService())],
+            $status
+        );
     }
 
     private function getLanguageService(): LanguageService

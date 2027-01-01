@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value;
 
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 
@@ -23,7 +24,7 @@ final readonly class FileResolver
 
     /**
      * @throws \LogicException
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public function resolve(Context $context): File
     {
@@ -34,18 +35,18 @@ final readonly class FileResolver
         $fileUid = (int)($context->getRecord()[$field] ?? 0);
 
         if ($fileUid === 0) {
-            throw new \RuntimeException('Save the record first.', 1767267806);
+            throw new LocalizedException('Save the record first.', 1767267806);
         }
 
         $file = $this->resourceFactory->getFileObject($fileUid);
 
         if (!$file->checkActionPermission('read')) {
-            throw new \RuntimeException('You do not have access to this file.', 1767267807);
+            throw new LocalizedException('You do not have access to this file.', 1767267807);
         }
 
         // Otherwise, a service would be asked about an empty file.
         if (!$file->exists()) {
-            throw new \RuntimeException('The file does not exist anymore.', 1767267907);
+            throw new LocalizedException('The file does not exist anymore.', 1767267907);
         }
 
         return $file;

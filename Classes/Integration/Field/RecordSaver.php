@@ -22,8 +22,9 @@ final readonly class RecordSaver
 
         if ($dataHandler->errorLog !== []) {
             throw new FieldException(
-                'The text could not be saved: ' . implode(' ', $dataHandler->errorLog),
-                1767267898
+                'The text could not be saved: %s',
+                1767267898,
+                [implode(' ', $dataHandler->errorLog)]
             );
         }
     }

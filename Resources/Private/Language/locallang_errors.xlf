@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:highlevel/Resources/Private/Language/locallang_errors.xlf" date="2027-01-01T12:00:00Z" product-name="highlevel">
+        <body>
+            <trans-unit id="error.1767267806">
+                <source>Save the record first.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267807">
+                <source>You do not have access to this file.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267809">
+                <source>There is no text at "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267810">
+                <source>There is nothing at "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267830">
+                <source>Expected %1$s, but got %2$s.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267831">
+                <source>"%1$s" cannot be used for "{%2$s}" in the URL.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267844">
+                <source>Item not found.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267845">
+                <source>Item not found.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267846">
+                <source>Item not found.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267864">
+                <source>Page not found.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267865">
+                <source>Page not found.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267877">
+                <source>Save the record first.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267878">
+                <source>Records in %1$s have no field "%2$s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267879">
+                <source>The page has no language.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267880">
+                <source>Save the record first.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267881">
+                <source>No site has a language with the ID %s.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267882">
+                <source>The answer of the service cannot be used. %s</source>
+            </trans-unit>
+            <trans-unit id="error.1767267883">
+                <source>The service could not be reached.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267887">
+                <source>"%s" is not a date.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267888">
+                <source>There is no hash algorithm "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267889">
+                <source>The regular expression "%s" is wrong or too complicated for this text.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267892">
+                <source>Unknown integration.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267893">
+                <source>This only works with these files: %s.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267898">
+                <source>The text could not be saved: %s</source>
+            </trans-unit>
+            <trans-unit id="error.1767267906">
+                <source>The items of the list are no texts. Use "itemTitle" to say where the title is, or a template.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267907">
+                <source>The file does not exist anymore.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267909">
+                <source>The text is not encoded with Base64.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267910">
+                <source>SVG files can only be resized with another "format".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267911">
+                <source>TYPO3 could not resize the image. Check the type of the file and the settings for images.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267912">
+                <source>Only addresses with http or https can be used.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267914">
+                <source>There is no content for the file.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267915">
+                <source>Files have no metadata called "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267916">
+                <source>"%s" is no folder. It must look like "1:/images/".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267917">
+                <source>There is no file storage with the UID %s.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267918">
+                <source>You cannot add files to the folder "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267920">
+                <source>You do not have access to this folder.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267921">
+                <source>There is no folder for uploads.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267922">
+                <source>This field needs a text, but got a file.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267923">
+                <source>The file "%s" was saved, but the field does not allow this type of file.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267924">
+                <source>The field cannot have more files.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267925">
+                <source>The file "%1$s" was saved, but could not be added: %2$s</source>
+            </trans-unit>
+            <trans-unit id="error.1767267926">
+                <source>Access denied.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267927">
+                <source>Access denied.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267930">
+                <source>This is not XML.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267931">
+                <source>XML that defines entities is not supported.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267934">
+                <source>This cannot be written as JSON: %s.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267935">
+                <source>This is not JSON.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267936">
+                <source>XML needs exactly one outermost element.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267937">
+                <source>"%s" is not a valid name in XML.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267938">
+                <source>"%s" must be a text.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267939">
+                <source>The text contains characters that cannot be in XML.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267940">
+                <source>There is no template "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267946">
+                <source>Expected a number, but got "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267947">
+                <source>The regular expression "%s" is wrong or too complicated for this text.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267955">
+                <source>There is no label "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267956">
+                <source>"%s" is required.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267957">
+                <source>An item of the list has no text called "%s".</source>
+            </trans-unit>
+            <trans-unit id="error.1767267958">
+                <source>This field needs a file, but got a text.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267959">
+                <source>This field needs a text, but got a file.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267960">
+                <source>The language is not clear, because the sites have different ones: %s.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267961">
+                <source>Unknown integration.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267962">
+                <source>Access denied.</source>
+            </trans-unit>
+            <trans-unit id="error.1767267963">
+                <source>Unknown button.</source>
+            </trans-unit>
+            <trans-unit id="error.request">
+                <source>The request failed.</source>
+            </trans-unit>
+            <trans-unit id="error.status">
+                <source>The service answered with status %s.</source>
+            </trans-unit>
+            <trans-unit id="error.statusWithDetail">
+                <source>The service answered with status %1$s: %2$s</source>
+            </trans-unit>
+            <trans-unit id="error.unknown">
+                <source>Something went wrong. The reason is in the TYPO3 log.</source>
+            </trans-unit>
+            <trans-unit id="type.file">
+                <source>a file</source>
+            </trans-unit>
+            <trans-unit id="type.list">
+                <source>a list or an object</source>
+            </trans-unit>
+            <trans-unit id="type.or">
+                <source>%1$s or %2$s</source>
+            </trans-unit>
+            <trans-unit id="type.text">
+                <source>text</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

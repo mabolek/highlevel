@@ -19,12 +19,12 @@ final readonly class Crop implements ValueTransformer
 {
     /**
      * @param int|ValueProvider $maxCharacters A negative number keeps the end of the text
-     * @param string $append Only added if something was removed
+     * @param string|ValueProvider $append Only added if something was removed
      */
     public function __construct(
         private TextCropper $cropper,
         private int|ValueProvider $maxCharacters,
-        private string $append = '…',
+        private string|ValueProvider $append = '…',
         private bool $respectWordBoundaries = true,
     ) {
     }
@@ -34,7 +34,7 @@ final readonly class Crop implements ValueTransformer
         return $this->cropper->crop(
             $value,
             (int)ValueResolver::text($this->maxCharacters, $context),
-            $this->append,
+            ValueResolver::text($this->append, $context),
             $this->respectWordBoundaries
         );
     }

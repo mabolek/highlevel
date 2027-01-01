@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value\Transform;
 
 use Mabolek\Highlevel\File\ExtensionDetector;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\Transform\Option\ImageFormat;
 use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
@@ -40,7 +41,7 @@ final readonly class ResizeImage implements ValueTransformer
         $extension = $this->extensionDetector->detect($value)[0] ?? '';
 
         if ($extension === 'svg' && $this->format === null) {
-            throw new \RuntimeException('SVG files can only be resized with another "format".', 1767267910);
+            throw new LocalizedException('SVG files can only be resized with another "format".', 1767267910);
         }
 
         // TYPO3 needs the extension to recognize the image.
@@ -67,7 +68,7 @@ final readonly class ResizeImage implements ValueTransformer
             || $result->getWidth() > $this->maxWidth
             || $result->getHeight() > $this->maxHeight
         ) {
-            throw new \RuntimeException(
+            throw new LocalizedException(
                 'TYPO3 could not resize the image. Check the type of the file and the settings for images.',
                 1767267911
             );

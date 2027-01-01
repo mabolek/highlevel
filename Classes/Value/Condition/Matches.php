@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Condition;
 
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
@@ -26,9 +27,10 @@ final readonly class Matches implements ValueTransformer
         // phpcs:ignore Generic.PHP.NoSilencedErrors -- PHP only has a warning for this, and it is handled here.
         $result = @preg_match($this->pattern, $value);
 
-        return $result !== false ? $result === 1 : throw new \RuntimeException(
-            'The regular expression "' . $this->pattern . '" is wrong or too complicated for this text.',
-            1767267947
+        return $result !== false ? $result === 1 : throw new LocalizedException(
+            'The regular expression "%s" is wrong or too complicated for this text.',
+            1767267947,
+            [$this->pattern]
         );
     }
 }

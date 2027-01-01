@@ -39,10 +39,9 @@ final readonly class FileRelations
         $isFileField = ($configuration['type'] ?? '') === 'file';
 
         if ($isFileField !== $result instanceof File) {
-            throw new FieldException(
-                $isFileField ? 'This field needs a file, but got a text.' : 'This field needs a text, but got a file.',
-                1767267922
-            );
+            throw $isFileField
+                ? new FieldException('This field needs a file, but got a text.', 1767267958)
+                : new FieldException('This field needs a text, but got a file.', 1767267922);
         }
 
         if (!$result instanceof File) {
@@ -55,8 +54,9 @@ final readonly class FileRelations
 
         if (!$filter->isAllowed($result->getExtension())) {
             throw new FieldException(
-                'The file "' . $result->getName() . '" was saved, but the field does not allow this type of file.',
-                1767267923
+                'The file "%s" was saved, but the field does not allow this type of file.',
+                1767267923,
+                [$result->getName()]
             );
         }
     }
@@ -101,9 +101,9 @@ final readonly class FileRelations
 
         if ($dataHandler->errorLog !== []) {
             throw new FieldException(
-                'The file "' . $file->getName() . '" was saved, but could not be added: '
-                . implode(' ', $dataHandler->errorLog),
-                1767267925
+                'The file "%s" was saved, but could not be added: %s',
+                1767267925,
+                [$file->getName(), implode(' ', $dataHandler->errorLog)]
             );
         }
     }

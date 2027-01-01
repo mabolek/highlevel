@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
@@ -18,7 +19,7 @@ final readonly class Base64Decode implements ValueTransformer
         $decoded = base64_decode((string)preg_replace('/^data:[^,]*;base64,/', '', $value), true);
 
         if ($decoded === false) {
-            throw new \RuntimeException('The text is not encoded with Base64.', 1767267909);
+            throw new LocalizedException('The text is not encoded with Base64.', 1767267909);
         }
 
         return $decoded;

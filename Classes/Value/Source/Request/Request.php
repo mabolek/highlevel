@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value\Source\Request;
 
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
 use Mabolek\Highlevel\Value\ValueType;
@@ -74,9 +75,10 @@ abstract readonly class Request implements ValueProvider
 
             // Encoding does not change dots, and "/events/.." would lead to a different address.
             if (in_array($value, ['', '.', '..'], true)) {
-                throw new \RuntimeException(
-                    '"' . $value . '" cannot be used for "{' . $name . '}" in the URL.',
-                    1767267831
+                throw new LocalizedException(
+                    '"%s" cannot be used for "{%s}" in the URL.',
+                    1767267831,
+                    [$value, $name]
                 );
             }
 

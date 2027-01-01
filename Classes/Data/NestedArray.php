@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Data;
 
+use Mabolek\Highlevel\Localization\LocalizedException;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 
 /**
@@ -34,7 +35,7 @@ final readonly class NestedArray
     /**
      * Returns the value at a dot-delimited path, or the whole array if the path is empty.
      *
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public function get(string $path = ''): mixed
     {
@@ -42,9 +43,10 @@ final readonly class NestedArray
             return $this->data;
         }
 
-        return $this->find($path) ?? throw new \RuntimeException(
-            'There is nothing at "' . $path . '".',
-            1767267810
+        return $this->find($path) ?? throw new LocalizedException(
+            'There is nothing at "%s".',
+            1767267810,
+            [$path]
         );
     }
 
@@ -53,7 +55,11 @@ final readonly class NestedArray
         $value = $this->find($path);
 
         if (!is_scalar($value)) {
-            throw new \RuntimeException('There is no text at "' . $path . '".', 1767267809);
+            throw new LocalizedException(
+                'There is no text at "%s".',
+                1767267809,
+                [$path]
+            );
         }
 
         return (string)$value;

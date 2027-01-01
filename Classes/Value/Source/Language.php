@@ -9,6 +9,7 @@ use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\DashboardWidgetContext;
 use Mabolek\Highlevel\Context\FolderContext;
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\Localization\Locale;
@@ -32,7 +33,7 @@ final readonly class Language implements ValueProvider, CacheKeyPart
     }
 
     /**
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public function resolve(Context $context): string
     {
@@ -56,7 +57,7 @@ final readonly class Language implements ValueProvider, CacheKeyPart
         $language = $context->getRequest()->getAttribute('language');
 
         if (!$language instanceof SiteLanguage) {
-            throw new \RuntimeException('The page has no language.', 1767267879);
+            throw new LocalizedException('The page has no language.', 1767267879);
         }
 
         return $language->getLocale();
@@ -65,7 +66,7 @@ final readonly class Language implements ValueProvider, CacheKeyPart
     private function getLocaleOfRecord(Context $context): Locale
     {
         if ($context->getRecord() === []) {
-            throw new \RuntimeException('Save the record first.', 1767267880);
+            throw new LocalizedException('Save the record first.', 1767267880);
         }
 
         // "All languages" is -1. Its texts are written in the default language.
@@ -95,7 +96,7 @@ final readonly class Language implements ValueProvider, CacheKeyPart
     /**
      * Records outside of pages, such as file metadata, belong to all sites. That is only clear if the sites agree.
      *
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     private function getLocaleOfAllSites(int $languageId): Locale
     {
@@ -111,13 +112,13 @@ final readonly class Language implements ValueProvider, CacheKeyPart
         }
 
         if (count($locales) !== 1) {
-            throw new \RuntimeException(
-                $locales === []
-                    ? 'No site has a language with the ID ' . $languageId . '.'
-                    : 'The language is not clear, because the sites have different ones: '
-                        . implode(', ', array_keys($locales)) . '.',
-                1767267881
-            );
+            throw $locales === []
+                ? new LocalizedException('No site has a language with the ID %s.', 1767267881, [$languageId])
+                : new LocalizedException(
+                    'The language is not clear, because the sites have different ones: %s.',
+                    1767267960,
+                    [implode(', ', array_keys($locales))]
+                );
         }
 
         return reset($locales);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\DependencyInjection;
 
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Localization\Label;
 use Mabolek\Highlevel\Value\Condition\All;
 use Mabolek\Highlevel\Value\Condition\Any;
 use Mabolek\Highlevel\Value\Flow\Cache;
@@ -94,6 +95,10 @@ final class ValueConverter
     {
         if (is_array($value)) {
             return array_map(fn(mixed $item): mixed => $this->convertAny($item, $scope, $position), $value);
+        }
+
+        if (Label::isLabel($value)) {
+            return DefinitionFactory::create(Label::class, ['label' => $value]);
         }
 
         return $value instanceof TaggedValue ? $this->convertTag($value, $scope, $position) : $value;
@@ -373,11 +378,33 @@ final class ValueConverter
         ?StepPosition $position,
     ): Definition {
         $this->checkArguments($name, $class, $arguments);
+        $this->checkLabels($name, $class, $arguments);
 
         return DefinitionFactory::create(
             $class,
             $this->convertAny($this->convertOptions($name, $class, $arguments), $scope, $position)
         );
+    }
+
+    /**
+     * Paths, patterns, and names are the same in every language.
+     *
+     * @param class-string $class
+     * @throws \InvalidArgumentException
+     */
+    private function checkLabels(string $name, string $class, array $arguments): void
+    {
+        foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+            $types = ValueType::fromReflection($parameter->getType(), false);
+            $canBeLabel = array_intersect($types, ['mixed', ValueProvider::class]) !== [];
+
+            if (!$canBeLabel && Label::isLabel($arguments[$parameter->getName()] ?? null)) {
+                throw new \InvalidArgumentException(
+                    '"' . $parameter->getName() . '" of "!' . $name . '" cannot be a label.',
+                    1767267964
+                );
+            }
+        }
     }
 
     /**

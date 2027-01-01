@@ -56,8 +56,9 @@ final readonly class XmlClient
             return new NestedArray(Xml::decode($content, $lists));
         } catch (InvalidDataException $exception) {
             throw new InvalidResponseException(
-                'The answer of the service cannot be used. ' . $exception->getMessage(),
-                1767267882
+                'The answer of the service cannot be used. %s',
+                1767267882,
+                [$exception]
             );
         }
     }

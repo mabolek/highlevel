@@ -95,7 +95,7 @@ Implement :php:`Mabolek\Highlevel\Value\ValueProvider` if your class does not ne
 Arguments That Are Values
 -------------------------
 
-Both types can have arguments that are values themselves. Use the type :php:`string|ValueProvider`, and
+Both types can have arguments that are values themselves. Use the type :php:`string|ValueProvider`, which also allows :ref:`labels <localization>`, and
 :php:`ValueResolver::text($this->title, $context)` to get the text. :php:`ValueResolver::resolve()` returns any kind of value, and
 also replaces the values inside an array. A transformer needs ``Context`` as its second parameter for this.
 

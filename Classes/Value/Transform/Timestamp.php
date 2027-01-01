@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
+use Mabolek\Highlevel\Localization\LocalizedException;
 use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
@@ -22,7 +23,7 @@ final readonly class Timestamp implements ValueTransformer
     }
 
     /**
-     * @throws \RuntimeException
+     * @throws LocalizedException
      */
     public static function parse(string $value, string $modify): int
     {
@@ -34,7 +35,11 @@ final readonly class Timestamp implements ValueTransformer
         }
 
         if ($timestamp === false) {
-            throw new \RuntimeException('"' . trim($value . ' ' . $modify) . '" is not a date.', 1767267887);
+            throw new LocalizedException(
+                '"%s" is not a date.',
+                1767267887,
+                [trim($value . ' ' . $modify)]
+            );
         }
 
         return $timestamp;

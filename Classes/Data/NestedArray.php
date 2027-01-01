@@ -16,9 +16,17 @@ final readonly class NestedArray
     ) {
     }
 
+    /**
+     * Whether there is something at a dot-delimited path, even if it is null
+     */
+    public function has(string $path): bool
+    {
+        return ArrayUtility::isValidPath($this->data, $path, '.');
+    }
+
     public function find(string $path): mixed
     {
-        return ArrayUtility::isValidPath($this->data, $path, '.')
+        return $this->has($path)
             ? ArrayUtility::getValueByPath($this->data, $path, '.')
             : null;
     }

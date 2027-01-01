@@ -15,28 +15,32 @@ use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FieldDescription;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FileName;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
-use Mabolek\Highlevel\Value\File\SaveFile;
 use Mabolek\Highlevel\Value\Flow\Cache;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\Source\FieldValue;
-use Mabolek\Highlevel\Value\Source\FileContent;
-use Mabolek\Highlevel\Value\Source\HttpRequest;
+use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
-use Mabolek\Highlevel\Value\Source\ItemsPerPage;
-use Mabolek\Highlevel\Value\Source\JsonRequest;
 use Mabolek\Highlevel\Value\Source\Language;
-use Mabolek\Highlevel\Value\Source\PageNumber;
-use Mabolek\Highlevel\Value\Source\PageOffset;
+use Mabolek\Highlevel\Value\Source\Pagination\ItemsPerPage;
+use Mabolek\Highlevel\Value\Source\Pagination\PageNumber;
+use Mabolek\Highlevel\Value\Source\Pagination\PageOffset;
 use Mabolek\Highlevel\Value\Source\RecordField;
+use Mabolek\Highlevel\Value\Source\Request\HttpRequest;
+use Mabolek\Highlevel\Value\Source\Request\JsonRequest;
+use Mabolek\Highlevel\Value\Source\Request\XmlRequest;
 use Mabolek\Highlevel\Value\Source\Setting;
-use Mabolek\Highlevel\Value\Source\XmlRequest;
 use Mabolek\Highlevel\Value\Transform\Base64Encode;
 use Mabolek\Highlevel\Value\Transform\ChangeCase;
 use Mabolek\Highlevel\Value\Transform\Crop;
+use Mabolek\Highlevel\Value\Transform\Extract;
+use Mabolek\Highlevel\Value\Transform\FileContent;
 use Mabolek\Highlevel\Value\Transform\IfEmpty;
+use Mabolek\Highlevel\Value\Transform\JsonDecode;
+use Mabolek\Highlevel\Value\Transform\JsonEncode;
 use Mabolek\Highlevel\Value\Transform\ResizeImage;
+use Mabolek\Highlevel\Value\Transform\SaveFile;
 use Mabolek\Highlevel\Value\Transform\StripHtml;
 use Mabolek\Highlevel\Value\Transform\Trim;
 use Mabolek\Highlevel\Value\Transform\Wrap;
@@ -51,7 +55,11 @@ abstract class YamlPassTestCase extends UnitTestCase
         'ChangeCase' => ChangeCase::class,
         'Crop' => Crop::class,
         'FieldValue' => FieldValue::class,
+        'Extract' => Extract::class,
+        'File' => File::class,
         'FileContent' => FileContent::class,
+        'JsonDecode' => JsonDecode::class,
+        'JsonEncode' => JsonEncode::class,
         'IfEmpty' => IfEmpty::class,
         'Input' => Input::class,
         'ItemId' => ItemId::class,

@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Value\File;
+namespace Mabolek\Highlevel\Value\Transform;
 
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\Context\FolderContext;
 use Mabolek\Highlevel\File\FileWriter;
 use Mabolek\Highlevel\Value\FileResolver;
+use Mabolek\Highlevel\Value\Precondition;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\Resource\DefaultUploadFolderResolver;
 use TYPO3\CMS\Core\Resource\File;
@@ -21,10 +23,9 @@ use TYPO3\CMS\Core\Resource\Folder;
  * somebody asking for it.
  */
 #[YamlValue('SaveFile')]
-final readonly class SaveFile implements ValueProvider
+final readonly class SaveFile implements ValueTransformer, Precondition
 {
     /**
-     * @param string|ValueProvider $value The content of the file
      * @param string|ValueProvider $name Any text. The extension is added if it is missing.
      * @param string $folder Such as "1:/images/generated/". It is created if it does not exist. If it is empty, the
      *     file goes next to the file or into the folder that was clicked, or else where uploads of the editor go.
@@ -34,28 +35,29 @@ final readonly class SaveFile implements ValueProvider
         private FileWriter $fileWriter,
         private FileResolver $fileResolver,
         private DefaultUploadFolderResolver $uploadFolderResolver,
-        private string|ValueProvider $value,
         private string|ValueProvider $name,
         private string $folder = '',
         private array $metadata = [],
     ) {
     }
 
-    public function resolve(Context $context): File
+    public function __invoke(string|File $value, Context $context): File
     {
-        // First of all, so that no service is paid if the editor cannot save the file.
+        return $this->fileWriter->write(
+            $value instanceof File ? $value->getContents() : $value,
+            ValueResolver::text($this->name, $context),
+            $this->findFolder($context),
+            array_map(static fn(mixed $text): string => ValueResolver::text($text, $context), $this->metadata)
+        );
+    }
+
+    public function checkPrecondition(Context $context): void
+    {
         $folder = $this->findFolder($context);
 
         if (!FileWriter::isWritable($folder)) {
             throw new \RuntimeException('You cannot add files to the folder "' . $folder->getName() . '".', 1767267918);
         }
-
-        return $this->fileWriter->write(
-            ValueResolver::text($this->value, $context),
-            ValueResolver::text($this->name, $context),
-            $folder,
-            array_map(static fn(mixed $text): string => ValueResolver::text($text, $context), $this->metadata)
-        );
     }
 
     private function findFolder(Context $context): Folder

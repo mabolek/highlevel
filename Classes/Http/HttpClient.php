@@ -9,7 +9,10 @@ use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Exception\MalformedUriException;
 use GuzzleHttp\RequestOptions;
+use Mabolek\Highlevel\Data\InvalidDataException;
+use Mabolek\Highlevel\Data\Json;
 use Mabolek\Highlevel\Data\NestedArray;
+use Mabolek\Highlevel\Data\Xml;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Http\RequestFactory;
@@ -26,22 +29,31 @@ final readonly class HttpClient
     }
 
     /**
+     * Adds the header unless it is set already, in any spelling.
+     */
+    public static function addContentType(array $headers, string $contentType): array
+    {
+        return isset(array_change_key_case($headers)['content-type'])
+            ? $headers
+            : [...$headers, 'Content-Type' => $contentType];
+    }
+
+    /**
      * If there is no answer at all, it throws a ConnectionException.
      *
+     * @param string|array $data A text or the content of a file is sent as it is, an array like a form on a website
      * @param string $errorPath Dot-delimited path to the error message in a failed response
      * @param int $timeout In seconds. TYPO3 has no limit by default, so a slow service could block the site.
-     * @param string $body Sent as it is, instead of $json
      * @throws HttpStatusException
      */
     public function request(
         string $method,
         string $url,
         array $query = [],
-        array $json = [],
+        string|array $data = '',
         array $headers = [],
         string $errorPath = '',
         int $timeout = 30,
-        string $body = '',
     ): ResponseInterface {
         $options = [
             RequestOptions::HEADERS => $headers,
@@ -54,10 +66,8 @@ final readonly class HttpClient
             $options[RequestOptions::QUERY] = $query;
         }
 
-        if ($body !== '') {
-            $options[RequestOptions::BODY] = $body;
-        } elseif ($json !== []) {
-            $options[RequestOptions::JSON] = $json;
+        if ($data !== '' && $data !== []) {
+            $options[is_array($data) ? RequestOptions::FORM_PARAMS : RequestOptions::BODY] = $data;
         }
 
         $response = $this->send(strtoupper($method), $url, $options);
@@ -109,16 +119,14 @@ final readonly class HttpClient
      */
     private function findError(string $body, string $path): mixed
     {
-        $data = json_decode($body, true);
-
-        if (!is_array($data)) {
+        foreach ([Json::decode(...), Xml::decode(...)] as $decode) {
             try {
-                $data = XmlParser::parse($body);
-            } catch (InvalidResponseException) {
-                return null;
+                return (new NestedArray((array)$decode($body)))->find($path);
+            } catch (InvalidDataException) {
+                continue;
             }
         }
 
-        return (new NestedArray($data))->find($path);
+        return null;
     }
 }

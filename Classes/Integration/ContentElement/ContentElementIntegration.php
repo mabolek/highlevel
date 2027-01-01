@@ -9,15 +9,15 @@ use Mabolek\Highlevel\DependencyInjection\InvokableSignature;
 use Mabolek\Highlevel\DependencyInjection\ValueConverter;
 use Mabolek\Highlevel\DependencyInjection\ValueScope;
 use Mabolek\Highlevel\Integration\Integration;
-use Mabolek\Highlevel\Value\File\SaveFile;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\FieldValue;
-use Mabolek\Highlevel\Value\Source\FileContent;
+use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
-use Mabolek\Highlevel\Value\Source\ItemsPerPage;
-use Mabolek\Highlevel\Value\Source\PageNumber;
-use Mabolek\Highlevel\Value\Source\PageOffset;
+use Mabolek\Highlevel\Value\Source\Pagination\ItemsPerPage;
+use Mabolek\Highlevel\Value\Source\Pagination\PageNumber;
+use Mabolek\Highlevel\Value\Source\Pagination\PageOffset;
+use Mabolek\Highlevel\Value\Transform\SaveFile;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -133,7 +133,7 @@ final class ContentElementIntegration implements Integration
     {
         return new ValueScope(
             ['string', ContentElementContext::class],
-            [FieldValue::class, FileContent::class, SaveFile::class, ...$unavailable],
+            [FieldValue::class, File::class, SaveFile::class, ...$unavailable],
             $inputFields
         );
     }

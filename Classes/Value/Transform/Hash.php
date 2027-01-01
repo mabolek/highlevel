@@ -4,27 +4,24 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
-use Mabolek\Highlevel\Context\Context;
-use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Creates a hash of a text.
  */
 #[YamlValue('Hash')]
-final readonly class Hash extends TextTransform
+final readonly class Hash implements ValueTransformer
 {
     /**
      * @param string $algorithm One of hash_algos()
      */
     public function __construct(
-        string|ValueProvider $value,
         private string $algorithm = 'sha256',
     ) {
-        parent::__construct($value);
     }
 
-    protected function transform(string $value, Context $context): string
+    public function __invoke(string $value): string
     {
         if (!in_array($this->algorithm, hash_algos(), true)) {
             throw new \RuntimeException('There is no hash algorithm "' . $this->algorithm . '".', 1767267888);

@@ -9,11 +9,9 @@ use Mabolek\Highlevel\Cache\WholeContext;
 use Mabolek\Highlevel\Value\Flow\Cache;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
-use Mabolek\Highlevel\Value\InvokableValue;
-use Mabolek\Highlevel\Value\Source\FileContent;
-use Mabolek\Highlevel\Value\Source\Request;
+use Mabolek\Highlevel\Value\Source\Request\Request;
+use Mabolek\Highlevel\Value\TransformedValue;
 use Symfony\Component\DependencyInjection\Definition;
-use TYPO3\CMS\Core\Resource\File;
 
 /**
  * Wraps values in a Cache and finds out what they depend on, so that nobody has to think about cache keys.
@@ -91,7 +89,7 @@ final class CacheDefinitionFactory
             Previous::class => $isPreviousKnown ? [] : [$value],
             Cache::class => $this->findDependencies($arguments['$value'], $isPreviousKnown),
             Steps::class => $this->findDependenciesOfSteps($arguments['$steps'], $isPreviousKnown),
-            InvokableValue::class => $this->findDependenciesOfInvokable($arguments, $isPreviousKnown),
+            TransformedValue::class => $this->findDependenciesOfTransformer($arguments, $isPreviousKnown),
             default => [
                 ...$this->findDependencies($arguments, $isPreviousKnown),
                 ...$this->findOwnDependencies($value),
@@ -116,15 +114,23 @@ final class CacheDefinitionFactory
     /**
      * @return list<Definition>
      */
-    private function findDependenciesOfInvokable(array $arguments, bool $isPreviousKnown): array
+    private function findDependenciesOfTransformer(array $arguments, bool $isPreviousKnown): array
     {
-        $dependencies = $this->findDependencies($arguments['$value'] ?? null, $isPreviousKnown);
+        $transformer = $arguments['$transformer'];
+        $class = $transformer->getClass();
 
-        if (in_array(File::class, $arguments['$parameters'], true)) {
-            $dependencies[] = DefinitionFactory::create(FileContent::class);
-        }
+        $dependencies = [
+            ...$this->findDependencies($arguments['$value'], $isPreviousKnown),
+            ...$this->findDependencies($transformer->getArguments(), $isPreviousKnown),
+        ];
 
-        if (InvokableSignature::usesContext($arguments['$parameters'])) {
+        // The ones that come with Highlevel only need the context for their arguments.
+        if (is_subclass_of($class, CacheKeyPart::class)) {
+            $dependencies[] = $transformer;
+        } elseif (
+            !str_starts_with($class, self::TRANSFORM_NAMESPACE)
+            && TransformerSignature::fromClass($class)->context !== ''
+        ) {
             $dependencies[] = DefinitionFactory::create(WholeContext::class);
         }
 
@@ -145,7 +151,7 @@ final class CacheDefinitionFactory
         }
 
         // Only the ones that come with Highlevel. Nobody knows what those of other extensions read.
-        if (is_subclass_of($class, Request::class) || str_starts_with($class, self::TRANSFORM_NAMESPACE)) {
+        if (is_subclass_of($class, Request::class)) {
             return [];
         }
 

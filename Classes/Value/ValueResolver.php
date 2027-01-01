@@ -5,10 +5,21 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value;
 
 use Mabolek\Highlevel\Context\Context;
-use TYPO3\CMS\Core\Resource\File;
 
 final class ValueResolver
 {
+    /**
+     * Returns the value of a ValueProvider. In an array, all of them are replaced. Everything else stays as it is.
+     */
+    public static function resolve(mixed $value, Context $context): mixed
+    {
+        return match (true) {
+            $value instanceof ValueProvider => $value->resolve($context),
+            is_array($value) => self::resolveAll($value, $context),
+            default => $value,
+        };
+    }
+
     /**
      * Replaces every ValueProvider in a nested array with its value.
      */
@@ -28,18 +39,6 @@ final class ValueResolver
      */
     public static function text(mixed $value, Context $context): string
     {
-        if ($value instanceof ValueProvider) {
-            $value = $value->resolve($context);
-        }
-
-        if (is_array($value)) {
-            throw new \RuntimeException('Expected text, but got a list or an object.', 1767267830);
-        }
-
-        if ($value instanceof File) {
-            throw new \RuntimeException('Expected text, but got a file.', 1767267913);
-        }
-
-        return (string)$value;
+        return ValueType::convert(self::resolve($value, $context), ['string']);
     }
 }

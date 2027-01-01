@@ -6,12 +6,14 @@ namespace Mabolek\Highlevel\Tests\Unit\Value;
 
 use GuzzleHttp\Psr7\Response;
 use Mabolek\Highlevel\Tests\Unit\Http\HttpClientTestTrait;
-use Mabolek\Highlevel\Value\Source\HttpRequest;
 use Mabolek\Highlevel\Value\Source\Input;
-use Mabolek\Highlevel\Value\Source\JsonRequest;
-use Mabolek\Highlevel\Value\Source\XmlRequest;
+use Mabolek\Highlevel\Value\Source\Request\HttpRequest;
+use Mabolek\Highlevel\Value\Source\Request\JsonRequest;
+use Mabolek\Highlevel\Value\Source\Request\XmlRequest;
+use Mabolek\Highlevel\Value\ValueProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /**
@@ -27,15 +29,85 @@ final class RequestTest extends UnitTestCase
     #[Test]
     public function httpRequestReturnsAnswerAsItIs(): void
     {
-        $request = new HttpRequest(
-            $this->createHttpClient(new Response(200, [], "\x89PNG")),
-            self::URL,
-            'POST',
-            json: ['city' => new Input('city')]
-        );
+        $request = new HttpRequest($this->createHttpClient(new Response(200, [], "\x89PNG")), self::URL);
 
-        self::assertSame("\x89PNG", $request->resolve($this->createElementContext(['city' => 'Oslo'])));
-        self::assertSame('{"city":"Oslo"}', (string)$this->getSentRequest()->getBody());
+        self::assertSame("\x89PNG", $request->resolve($this->createElementContext()));
+        self::assertSame('', (string)$this->getSentRequest()->getBody());
+    }
+
+    /**
+     * @return array<string, array{class-string, mixed, string, string}>
+     */
+    public static function sentDataProvider(): array
+    {
+        $city = new Input('city');
+
+        return [
+            'text' => [HttpRequest::class, $city, 'Bodø', ''],
+            'form' => [HttpRequest::class, ['a' => $city], 'a=Bod%C3%B8', 'application/x-www-form-urlencoded'],
+            'JSON' => [JsonRequest::class, ['a' => [$city]], '{"a":["Bodø"]}', 'application/json'],
+            'XML' => [
+                XmlRequest::class,
+                ['a' => ['b' => $city]],
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<a><b>Bodø</b></a>\n",
+                'application/xml',
+            ],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('sentDataProvider')]
+    public function dataIsSentInFormatOfRequest(string $class, mixed $data, string $body, string $contentType): void
+    {
+        $response = new Response(200, [], $class === XmlRequest::class ? '<b/>' : '{}');
+        $client = match ($class) {
+            HttpRequest::class => $this->createHttpClient($response),
+            JsonRequest::class => $this->createJsonClient($response),
+            default => $this->createXmlClient($response),
+        };
+
+        (new $class($client, self::URL, method: 'POST', data: $data))
+            ->resolve($this->createElementContext(['city' => 'Bodø']));
+
+        self::assertSame($body, (string)$this->getSentRequest()->getBody());
+        self::assertSame($contentType, $this->getSentRequest()->getHeaderLine('Content-Type'));
+    }
+
+    #[Test]
+    public function contentTypeCanBeChanged(): void
+    {
+        (new XmlRequest(
+            $this->createXmlClient(new Response(200, [], '<b/>')),
+            self::URL,
+            method: 'POST',
+            data: ['a' => 1],
+            headers: ['content-type' => 'text/xml']
+        ))->resolve($this->createElementContext());
+
+        self::assertSame('text/xml', $this->getSentRequest()->getHeaderLine('Content-Type'));
+    }
+
+    #[Test]
+    public function contentOfFileIsSent(): void
+    {
+        $file = self::createStub(File::class);
+        $file->method('getContents')->willReturn('content');
+        $value = self::createStub(ValueProvider::class);
+        $value->method('resolve')->willReturn($file);
+
+        (new HttpRequest($this->createHttpClient(new Response()), self::URL, 'POST', data: $value))
+            ->resolve($this->createElementContext());
+
+        self::assertSame('content', (string)$this->getSentRequest()->getBody());
+    }
+
+    #[Test]
+    public function textCannotBeSentAsXml(): void
+    {
+        $this->expectExceptionMessage('Expected a list or an object, but got text.');
+
+        (new XmlRequest($this->createXmlClient(), self::URL, method: 'POST', data: new Input('city')))
+            ->resolve($this->createElementContext(['city' => 'a']));
     }
 
     public static function feedDataProvider(): array
@@ -74,33 +146,10 @@ final class RequestTest extends UnitTestCase
     }
 
     #[Test]
-    public function bodyIsSentAsItIs(): void
-    {
-        $context = $this->createElementContext(['text' => '<a/>']);
-        $arguments = ['method' => 'POST', 'body' => new Input('text')];
-        $xml = new Response(200, [], '<b/>');
-
-        (new XmlRequest($this->createXmlClient($xml), self::URL, ...$arguments))->resolve($context);
-        (new XmlRequest(
-            $this->createXmlClient($xml),
-            self::URL,
-            headers: ['content-type' => 'text/xml'],
-            method: 'POST',
-            body: '<c/>'
-        ))->resolve($context);
-        (new JsonRequest($this->createJsonClient(new Response(204)), self::URL, ...$arguments))->resolve($context);
-
-        self::assertSame('<a/>', (string)$this->getSentRequest()->getBody());
-        self::assertSame('application/xml', $this->getSentRequest()->getHeaderLine('Content-Type'));
-        self::assertSame('text/xml', $this->getSentRequest(1)->getHeaderLine('Content-Type'));
-        self::assertSame('<a/>', (string)$this->getSentRequest(2)->getBody());
-        self::assertSame('', $this->getSentRequest(2)->getHeaderLine('Content-Type'));
-    }
-
-    #[Test]
     public function answerToSentXmlCanBeEmpty(): void
     {
-        $request = new XmlRequest($this->createXmlClient(new Response(204)), self::URL, method: 'POST', body: '<a/>');
+        $client = $this->createXmlClient(new Response(204));
+        $request = new XmlRequest($client, self::URL, method: 'POST', data: ['a' => 1]);
 
         self::assertSame([], $request->resolve($this->createElementContext()));
     }

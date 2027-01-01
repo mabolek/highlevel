@@ -4,26 +4,23 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
-use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\Transform\Option\RoundingMode;
-use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Rounds a number.
  */
 #[YamlValue('Round')]
-final readonly class Round extends TextTransform
+final readonly class Round implements ValueTransformer
 {
     public function __construct(
-        string|ValueProvider $value,
         private int $decimals = 0,
         private RoundingMode $mode = RoundingMode::Nearest,
     ) {
-        parent::__construct($value);
     }
 
-    protected function transform(string $value, Context $context): int|float
+    public function __invoke(string $value): int|float
     {
         $factor = 10 ** $this->decimals;
 

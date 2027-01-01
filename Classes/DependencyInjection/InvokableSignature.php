@@ -5,16 +5,12 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\DependencyInjection;
 
 use Mabolek\Highlevel\Context\Context;
-use TYPO3\CMS\Core\Resource\File;
 
 /**
  * Reads and validates what the __invoke() method of an integration class asks for and returns.
  */
 final class InvokableSignature
 {
-    /** What #[YamlValue] classes can ask for. Which contexts exist depends on the integration. */
-    public const VALUE = ['string', File::class, Context::class];
-
     /**
      * @param list<string> $allowedParameters Context::class stands for all contexts
      * @param list<string> $allowedReturnTypes

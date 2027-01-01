@@ -7,7 +7,7 @@ namespace Mabolek\Highlevel\Value;
 use Mabolek\Highlevel\Context\Context;
 
 /**
- * Lets a class with an __invoke() method be used like any other value. Created for #[YamlValue] classes.
+ * Lets a class with an __invoke() method be used as the value of a content element or dashboard widget.
  */
 final readonly class InvokableValue implements ValueProvider
 {
@@ -18,14 +18,11 @@ final readonly class InvokableValue implements ValueProvider
         private ArgumentResolver $argumentResolver,
         private object $object,
         private array $parameters,
-        private string|ValueProvider $value = '',
     ) {
     }
 
     public function resolve(Context $context): mixed
     {
-        $value = ValueResolver::text($this->value, $context);
-
-        return ($this->object)(...$this->argumentResolver->resolve($this->parameters, $context, $value));
+        return ($this->object)(...$this->argumentResolver->resolve($this->parameters, $context, ''));
     }
 }

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures;
 
-final readonly class WrongReturnType
+use Mabolek\Highlevel\Value\ValueTransformer;
+
+final readonly class WrongReturnType implements ValueTransformer
 {
-    public function __invoke(string $value): int
+    public function __invoke(string $value): \DateTime
     {
-        return (int)$value;
+        return new \DateTime($value);
     }
 }

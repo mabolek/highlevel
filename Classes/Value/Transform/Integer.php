@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
-use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Turns a text into a whole number. Everything after the number is removed.
  */
 #[YamlValue('Integer')]
-final readonly class Integer extends TextTransform
+final readonly class Integer implements ValueTransformer
 {
-    protected function transform(string $value, Context $context): int
+    public function __invoke(string $value): int
     {
         return (int)$value;
     }

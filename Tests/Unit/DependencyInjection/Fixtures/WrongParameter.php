@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures;
 
-final readonly class WrongParameter
+use Mabolek\Highlevel\Value\ValueTransformer;
+
+final readonly class WrongParameter implements ValueTransformer
 {
     public function __invoke(int $value): string
     {

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Http;
 
+use Mabolek\Highlevel\Data\InvalidDataException;
 use Mabolek\Highlevel\Data\NestedArray;
+use Mabolek\Highlevel\Data\Xml;
 
 /**
- * Returns XML as an array, and turns every failure into an exception with a readable message.
+ * Sends XML, returns XML, and turns every failure into an exception with a readable message. See Xml for the names.
  */
 final readonly class XmlClient
 {
@@ -19,39 +21,30 @@ final readonly class XmlClient
     /**
      * If there is no answer at all, it throws a ConnectionException.
      *
+     * @param array $data Is sent as XML. Has one key, which is the name of the outermost element.
      * @param string $errorPath Dot-delimited path to the error message in a failed response
      * @param int $timeout In seconds. TYPO3 has no limit by default, so a slow service could block the site.
-     * @param string $body Sent as it is, instead of $json
-     * @param list<string> $lists Names of elements that can occur several times, see XmlParser
-     * @throws HttpStatusException
+     * @param list<string> $lists Names of elements that can occur several times, see Xml
      * @throws InvalidResponseException
      */
     public function request(
         string $method,
         string $url,
         array $query = [],
-        array $json = [],
+        array $data = [],
         array $headers = [],
         string $errorPath = '',
         int $timeout = 30,
-        string $body = '',
         array $lists = [],
     ): NestedArray {
-        // A body is usually XML as well, and many services insist on the header.
-        if ($body !== '' && !isset(array_change_key_case($headers)['content-type'])) {
-            $headers['Content-Type'] = 'application/xml';
+        $body = '';
+
+        if (!in_array($data, [[], '', null], true)) {
+            $body = Xml::encode($data);
+            $headers = HttpClient::addContentType($headers, 'application/xml');
         }
 
-        $response = $this->httpClient->request(
-            $method,
-            $url,
-            $query,
-            $json,
-            $headers,
-            $errorPath,
-            $timeout,
-            $body
-        );
+        $response = $this->httpClient->request($method, $url, $query, $body, $headers, $errorPath, $timeout);
         $content = (string)$response->getBody();
 
         // Services that receive data often have nothing to say.
@@ -59,6 +52,13 @@ final readonly class XmlClient
             return new NestedArray([]);
         }
 
-        return new NestedArray(XmlParser::parse($content, $lists));
+        try {
+            return new NestedArray(Xml::decode($content, $lists));
+        } catch (InvalidDataException $exception) {
+            throw new InvalidResponseException(
+                'The answer of the service cannot be used. ' . $exception->getMessage(),
+                1767267882
+            );
+        }
     }
 }

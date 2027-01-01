@@ -16,19 +16,21 @@ Steps
       - !JsonRequest
         method: POST
         url: 'https://alttext.ai/api/v1/images'
-        json:
+        data:
           image:
             raw: !Previous
         responsePath: alt_text
       - !Crop { maxCharacters: 125 }
 
 *   :yaml:`!Previous` is the result of the step before.
-*   Values with a ``value`` argument, such as :yaml:`!Base64Encode` and :yaml:`!Crop`, use the previous result if you leave
-    ``value`` out.
-*   In the first step, :yaml:`!Previous` is the current value of the field. In a content element, it is empty.
+*   All values for :ref:`transforming <transforming>` use the previous result if you leave ``value`` out.
+*   In the first step, they use the current value of the field. In a content element, it is empty. Values that can work with
+    a file, such as :yaml:`!FileContent`, start with the current file instead.
 *   Every step must use the result of the step before, or :bash:`cache:flush` fails. This prevents work that nobody
     sees.
-*   If the step before returned a list or an object, :yaml:`!Previous { path: data.id }` gets one part of it.
+*   If the step before returned a list or an object, :yaml:`!Extract { path: data.id }` gets one part of it.
+*   Every step must be able to work with the result of the step before. For example, :yaml:`!Trim` cannot work with a list. If this
+    is already clear from the configuration, :bash:`cache:flush` fails.
 *   Only the step directly before is available. If you need an earlier result, use :ref:`wrapping <wrapping>` or a PHP class.
 
 :yaml:`!Cache` can be a step of its own. See :ref:`cache-step`.

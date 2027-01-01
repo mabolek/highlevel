@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection;
 
+use Mabolek\Highlevel\DependencyInjection\YamlPass;
 use Mabolek\Highlevel\Integration\ContentElement\ContentElementPass;
 use Mabolek\Highlevel\Integration\Field\InvokableFieldValue;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButton;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonRegistry;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformation;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationRegistry;
+use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\NotInvokable;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
 use Mabolek\Highlevel\Value\Flow\Previous;
-use Mabolek\Highlevel\Value\InvokableValue;
+use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\Source\FieldValue;
-use Mabolek\Highlevel\Value\Source\JsonRequest;
-use Mabolek\Highlevel\Value\Transform\ChangeCase;
+use Mabolek\Highlevel\Value\Source\File;
+use Mabolek\Highlevel\Value\Source\Request\JsonRequest;
 use Mabolek\Highlevel\Value\Transform\Option\LetterCase;
+use Mabolek\Highlevel\Value\TransformedValue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -105,14 +108,14 @@ final class YamlPassTest extends YamlPassTestCase
     }
 
     #[Test]
-    public function invokableClassGetsValueAndConstructorArguments(): void
+    public function transformerGetsValueAndConstructorArguments(): void
     {
         $value = $this->getButtonValue("!UpperCase { value: !FieldValue, suffix: '!' }");
 
-        self::assertSame(InvokableValue::class, $value->getClass());
+        self::assertSame(TransformedValue::class, $value->getClass());
         self::assertSame(FieldValue::class, $value->getArgument('$value')->getClass());
-        self::assertSame(UpperCase::class, $value->getArgument('$object')->getClass());
-        self::assertSame('!', $value->getArgument('$object')->getArgument('$suffix'));
+        self::assertSame(UpperCase::class, $value->getArgument('$transformer')->getClass());
+        self::assertSame('!', $value->getArgument('$transformer')->getArgument('$suffix'));
     }
 
     #[Test]
@@ -124,19 +127,67 @@ final class YamlPassTest extends YamlPassTestCase
         self::assertSame(Previous::class, $steps[2]->getArgument('$value')->getClass());
     }
 
+    public static function startDataProvider(): array
+    {
+        return [
+            'file' => ['!FileContent', File::class],
+            'file or text' => ['!ResizeImage { maxWidth: 1, maxHeight: 1 }', File::class],
+            'text in steps' => ['!Steps [ !Trim ]', Previous::class],
+            'file in steps' => ['!Steps [ !FileContent, !Base64Encode ]', File::class],
+            'file or text in later step' => [
+                '!Steps [ !FieldValue, !ResizeImage { maxWidth: 1, maxHeight: 1 } ]',
+                Previous::class,
+                1,
+            ],
+            'file or text in nested steps' => [
+                '!Steps [ !FieldValue, !Steps [ !ResizeImage { maxWidth: 1, maxHeight: 1 } ] ]',
+                Previous::class,
+                1,
+            ],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('startDataProvider')]
+    public function transformerWithoutValueHasUsefulStart(string $yaml, string $expected, int $step = 0): void
+    {
+        $value = $this->getButtonValue($yaml);
+
+        while ($value->getClass() === Steps::class) {
+            $value = $value->getArgument('$steps')[$step] ?? $value->getArgument('$steps')[0];
+        }
+
+        self::assertSame($expected, $value->getArgument('$value')->getClass());
+    }
+
+    #[Test]
+    public function everythingBelowTagCanBeValue(): void
+    {
+        $value = $this->getButtonValue('!JsonEncode { value: 5, text: !FieldValue }')->getArgument('$value');
+
+        self::assertSame(5, $value['value']);
+        self::assertSame(FieldValue::class, $value['text']->getClass());
+        self::assertSame(['a'], $this->getButtonValue('!JsonEncode [ a ]')->getArgument('$value'));
+        self::assertSame(
+            Previous::class,
+            $this->getButtonValue('!Steps [ !FieldValue, !JsonEncode ]')
+                ->getArgument('$steps')[1]->getArgument('$value')->getClass()
+        );
+    }
+
     #[Test]
     public function optionBecomesEnum(): void
     {
         $value = $this->getButtonValue('!ChangeCase { value: !FieldValue, to: upper }');
 
-        self::assertSame(ChangeCase::class, $value->getClass());
-        self::assertSame(LetterCase::Upper, $value->getArgument('$to'));
+        self::assertSame(LetterCase::Upper, $value->getArgument('$transformer')->getArgument('$to'));
     }
 
     #[Test]
     public function missingOptionIsNotLeftToAutowiring(): void
     {
-        $value = $this->getButtonValue('!ResizeImage { value: !FieldValue, maxWidth: 1, maxHeight: 1 }');
+        $value = $this->getButtonValue('!ResizeImage { value: !FieldValue, maxWidth: 1, maxHeight: 1 }')
+            ->getArgument('$transformer');
 
         self::assertArrayHasKey('$format', $value->getArguments());
         self::assertNull($value->getArgument('$format'));
@@ -195,17 +246,30 @@ final class YamlPassTest extends YamlPassTestCase
             'unknown value' => ['!Unknown', 'Unknown value "!Unknown". Available: !Base64Encode'],
             'missing value' => ['!UpperCase', '"!UpperCase" needs a "value"'],
             'list instead of arguments' => ['!Base64Encode [ !FieldValue ]', 'needs named arguments'],
-            'value for class without text parameter' => ['!FileName { value: a }', 'does not take a "value"'],
+            'text instead of file' => ['!FileName { value: a }', '"!FileName" needs a file, but gets text.'],
+            'text instead of list' => [
+                '!Steps [ !Trim, !Extract { path: a } ]',
+                'needs a list or an object, but gets text.',
+            ],
+            'file instead of text' => ['!Trim { value: !File }', '"!Trim" needs text, but gets a file.'],
+            'file instead of text in steps' => ['!Steps [ !File, !Trim ]', '"!Trim" needs text, but gets a file.'],
+            'text in first step' => ['!Steps [ !Extract { path: a } ]', 'needs a list or an object, but gets text.'],
+            'argument that does not exist' => [
+                '!Crop { value: !FieldValue, maxCharacters: 5, max: 5 }',
+                '"!Crop" has no "max". Available: maxCharacters, append, respectWordBoundaries.',
+            ],
+            'argument for class without arguments' => ['!FieldValue { a: 1 }', 'has no "a". Available: nothing.'],
+            'cache of a file' => ['!Cache { lifetime: 5, value: !File }', 'cannot remember a file'],
             'value for content elements' => ['!Input { name: city }', 'cannot be used here'],
             'item ID in button' => ['!ItemId', 'cannot be used here'],
             'page number in button' => ['!PageNumber', 'cannot be used here'],
-            'class for content elements' => ['!ElementData', 'cannot be used here'],
+            'class for content elements' => ['!ElementData { value: a }', 'cannot be used here'],
             'previous outside of steps' => ['!Base64Encode { value: !Previous }', 'only be used inside "!Steps"'],
             'empty steps' => ['!Steps []', 'needs a list'],
             'step is plain text' => ['!Steps [ !FieldValue, a ]', 'Step 2 is not a tag'],
             'step ignores result' => [
-                '!Steps [ !FieldValue, !FileContent ]',
-                'Step 2 (!FileContent) does not use the result of step 1',
+                '!Steps [ !FieldValue, !RecordField { name: a } ]',
+                'Step 2 (!RecordField) does not use the result of step 1',
             ],
             'missing argument' => ['!Crop { value: !FieldValue }', '"!Crop" needs "maxCharacters".'],
             'missing option' => ['!ChangeCase { value: !FieldValue }', '"!ChangeCase" needs "to".'],
@@ -218,15 +282,8 @@ final class YamlPassTest extends YamlPassTestCase
                 '!ChangeCase { value: !FieldValue, to: !FieldValue }',
                 'must be one of: upper',
             ],
-            'json without method' => [sprintf($request, 'json: { a: 1 }'), 'also needs a "method"'],
-            'body without method' => [
-                "!XmlRequest { url: 'https://example.com', body: a }",
-                '"!XmlRequest" with "body" also needs a "method"',
-            ],
-            'json and body' => [
-                "!HttpRequest { url: 'https://example.com', method: POST, json: { a: 1 }, body: a }",
-                '"json" or "body"',
-            ],
+            'data without method' => [sprintf($request, 'data: { a: 1 }'), 'also needs a "method"'],
+            'old name of data' => [sprintf($request, 'method: POST, json: { a: 1 }'), '"!JsonRequest" has no "json".'],
             'cache of request is not a list' => [sprintf($request, 'cache: 900'), '"cache" needs a "lifetime"'],
             'cache of request without lifetime' => [sprintf($request, 'cache: { stale: 5 }'), 'needs a "lifetime"'],
             'unknown cache option' => [
@@ -262,7 +319,8 @@ final class YamlPassTest extends YamlPassTestCase
             'input without name' => [sprintf($request, '!Input'), 'needs the "name" of a field'],
             'item ID in list' => [sprintf($request, '!ItemId'), 'cannot be used here'],
             'field value' => [sprintf($request, '!FieldValue'), 'cannot be used here'],
-            'class for buttons' => [sprintf($request, '!FieldDescription'), 'cannot be used here'],
+            'class for buttons' => [sprintf($request, '!FieldDescription { value: a }'), 'cannot be used here'],
+            'file' => [sprintf($request, '!FileContent'), '"!FileContent" cannot be used here'],
             'page offset without pagination' => [sprintf($request, '!PageOffset'), 'cannot be used here'],
         ];
     }
@@ -520,6 +578,17 @@ final class YamlPassTest extends YamlPassTestCase
                 value: !CustomValue
                 pagination: { itemsPerPage: 5 }
             YAML);
+    }
+
+    #[Test]
+    public function classMustBeProviderOrTransformer(): void
+    {
+        $container = new ContainerBuilder();
+        $container->register(NotInvokable::class)->addTag(YamlPass::TAG, ['name' => 'Test']);
+
+        $this->expectExceptionCode(1767267943);
+
+        (new YamlPass([], []))->process($container);
     }
 
     #[Test]

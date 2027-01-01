@@ -35,7 +35,8 @@ always use ``urlVariables`` for it, and never put it in an address yourself with
 Text Is Never Evaluated
 -----------------------
 
-Texts come from editors and services, so none of the values look for markers or code in them. This is why there is no
+Texts come from editors and services, so none of the values look for markers or code in them. :yaml:`!TextTemplate` only
+fills in the template that you write, and never what it has filled in. This is why there is no
 replacement for ``insertData`` and ``dataWrap`` from stdWrap: somebody could enter ``{DB:be_users:1:password}`` and get the
 password hash of a backend user. Keep it that way in :ref:`your own values <own-values>`.
 

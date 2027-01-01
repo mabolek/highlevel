@@ -8,12 +8,17 @@ use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\Flow\Cache;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
-use Mabolek\Highlevel\Value\InvokableValue;
+use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
-use Mabolek\Highlevel\Value\Source\Request;
+use Mabolek\Highlevel\Value\Source\Request\Request;
+use Mabolek\Highlevel\Value\TransformedValue;
 use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\ValueTransformer;
+use Mabolek\Highlevel\Value\ValueType;
+use Mabolek\Highlevel\Value\YamlValue;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Yaml\Tag\TaggedValue;
+use TYPO3\CMS\Core\Resource\File as FileResource;
 
 /**
  * Turns the values in YAML into service definitions: a tag names a #[YamlValue] class, the keys below it are
@@ -45,7 +50,7 @@ final class ValueConverter
             );
         }
 
-        return $this->convertAny($value, $scope, false);
+        return $this->convertAny($value, $scope, null);
     }
 
     /**
@@ -78,10 +83,10 @@ final class ValueConverter
         return false;
     }
 
-    private function convertAny(mixed $value, ValueScope $scope, bool $inSteps): mixed
+    private function convertAny(mixed $value, ValueScope $scope, ?StepPosition $position): mixed
     {
         if (is_array($value)) {
-            return array_map(fn(mixed $item): mixed => $this->convertAny($item, $scope, $inSteps), $value);
+            return array_map(fn(mixed $item): mixed => $this->convertAny($item, $scope, $position), $value);
         }
 
         if (!$value instanceof TaggedValue) {
@@ -90,19 +95,26 @@ final class ValueConverter
 
         $name = $value->getTag();
         $class = $this->findClass($name);
-        $this->checkAvailability($name, $class, $value->getValue(), $scope, $inSteps);
+        $this->checkAvailability($name, $class, $value->getValue(), $scope, $position);
 
         return match (true) {
-            $class === Steps::class => $this->convertSteps($value->getValue(), $scope),
-            $class === Cache::class => $this->convertCache($this->getArguments($value), $scope, $inSteps),
+            $class === Steps::class => $this->convertSteps($value->getValue(), $scope, $position),
+            $class === Cache::class => $this->convertCache($this->getArguments($value), $scope, $position),
+            is_subclass_of($class, ValueTransformer::class) => $this->convertTransformer(
+                $name,
+                $class,
+                $value,
+                $scope,
+                $position
+            ),
             is_subclass_of($class, Request::class) => $this->convertRequest(
                 $name,
                 $class,
                 $this->getArguments($value),
                 $scope,
-                $inSteps
+                $position
             ),
-            default => $this->convertObject($name, $class, $this->getArguments($value), $scope, $inSteps),
+            default => $this->convertObject($name, $class, $this->getArguments($value), $scope, $position),
         };
     }
 
@@ -123,7 +135,7 @@ final class ValueConverter
         string $class,
         mixed $arguments,
         ValueScope $scope,
-        bool $inSteps,
+        ?StepPosition $position,
     ): void {
         if (in_array($class, $scope->unavailable, true)) {
             throw new \InvalidArgumentException('"!' . $name . '" cannot be used here.', 1767267837);
@@ -138,7 +150,7 @@ final class ValueConverter
             );
         }
 
-        if ($class === Previous::class && !$inSteps) {
+        if ($class === Previous::class && $position === null) {
             throw new \InvalidArgumentException('"!Previous" can only be used inside "!Steps".', 1767267815);
         }
     }
@@ -163,7 +175,7 @@ final class ValueConverter
         return $arguments;
     }
 
-    private function convertCache(array $arguments, ValueScope $scope, bool $inSteps): Definition
+    private function convertCache(array $arguments, ValueScope $scope, ?StepPosition $position): Definition
     {
         if (!isset($arguments['value'])) {
             throw new \InvalidArgumentException(
@@ -176,10 +188,22 @@ final class ValueConverter
             throw new \InvalidArgumentException('"!SaveFile" cannot be inside of "!Cache".', 1767267929);
         }
 
-        $value = $this->convertAny($arguments['value'], $scope, $inSteps);
+        $value = $this->convertAny($arguments['value'], $scope, $position);
         unset($arguments['value']);
 
-        return $this->cacheFactory->create($value, $arguments);
+        return $this->createCache($value, $arguments);
+    }
+
+    /**
+     * @throws \InvalidArgumentException
+     */
+    private function createCache(mixed $value, array $options): Definition
+    {
+        if ($this->getTypes($value, null) === [FileResource::class]) {
+            throw new \InvalidArgumentException('"!Cache" cannot remember a file, only its content.', 1767267942);
+        }
+
+        return $this->cacheFactory->create($value, $options);
     }
 
     /**
@@ -191,20 +215,11 @@ final class ValueConverter
         string $class,
         array $arguments,
         ValueScope $scope,
-        bool $inSteps,
+        ?StepPosition $position,
     ): Definition {
-        $data = array_keys(array_intersect_key($arguments, ['json' => true, 'body' => true]));
-
-        if (count($data) > 1) {
+        if (isset($arguments['data']) && !isset($arguments['method'])) {
             throw new \InvalidArgumentException(
-                '"!' . $name . '" can have "json" or "body", but not both.',
-                1767267932
-            );
-        }
-
-        if ($data !== [] && !isset($arguments['method'])) {
-            throw new \InvalidArgumentException(
-                '"!' . $name . '" with "' . $data[0] . '" also needs a "method", such as POST. '
+                '"!' . $name . '" with "data" also needs a "method", such as POST. '
                 . 'The default is GET, which sends no data.',
                 1767267871
             );
@@ -212,7 +227,7 @@ final class ValueConverter
 
         $cache = $arguments['cache'] ?? null;
         unset($arguments['cache']);
-        $request = $this->convertObject($name, $class, $arguments, $scope, $inSteps);
+        $request = $this->convertObject($name, $class, $arguments, $scope, $position);
 
         if ($cache === null) {
             return $request;
@@ -225,7 +240,7 @@ final class ValueConverter
             );
         }
 
-        return $this->cacheFactory->create($request, $cache);
+        return $this->createCache($request, $cache);
     }
 
     /**
@@ -237,39 +252,160 @@ final class ValueConverter
         string $class,
         array $arguments,
         ValueScope $scope,
-        bool $inSteps,
+        ?StepPosition $position,
     ): Definition {
-        if (!isset($arguments['value']) && $this->needsValue($class)) {
-            if (!$inSteps) {
-                throw new \InvalidArgumentException('"!' . $name . '" needs a "value".', 1767267823);
-            }
+        $this->checkArguments($name, $class, $arguments);
 
-            $arguments['value'] = new TaggedValue('Previous', '');
-        }
-
-        $this->checkRequired($name, $class, $arguments);
-        $arguments = $this->convertAny($this->convertOptions($name, $class, $arguments), $scope, $inSteps);
-
-        return is_subclass_of($class, ValueProvider::class)
-            ? DefinitionFactory::create($class, $arguments)
-            : $this->createInvokable($name, $class, $arguments, $scope);
+        return DefinitionFactory::create(
+            $class,
+            $this->convertAny($this->convertOptions($name, $class, $arguments), $scope, $position)
+        );
     }
 
     /**
-     * Services are added automatically, and so is everything with an attribute. The rest has to be in YAML.
+     * @param class-string<ValueTransformer> $class
+     * @throws \InvalidArgumentException
+     */
+    private function convertTransformer(
+        string $name,
+        string $class,
+        TaggedValue $tag,
+        ValueScope $scope,
+        ?StepPosition $position,
+    ): Definition {
+        $signature = TransformerSignature::fromClass($class);
+
+        if (!in_array($signature->context, ['', Context::class, ...$scope->parameters], true)) {
+            throw new \InvalidArgumentException('"!' . $name . '" cannot be used here.', 1767267837);
+        }
+
+        if ($this->usesAllKeys($class)) {
+            $arguments = [];
+            $value = $tag->getValue();
+        } else {
+            $arguments = $this->getArguments($tag);
+            $value = $arguments['value'] ?? null;
+            unset($arguments['value']);
+        }
+
+        // A tag without anything below it has an empty string as its value.
+        if ($value === null || ($arguments === [] && $value === '' && $tag->getValue() === '')) {
+            $value = $this->getDefaultValue($name, $signature, $scope, $position);
+        }
+
+        $value = $this->convertAny($value, $scope, $position);
+        $this->checkType($name, $signature, $value, $position);
+
+        return DefinitionFactory::create(TransformedValue::class, [
+            'transformer' => $this->convertObject($name, $class, $arguments, $scope, $position),
+            'value' => $value,
+            'types' => $signature->input,
+        ]);
+    }
+
+    /**
+     * @param class-string<ValueTransformer> $class
+     */
+    private function usesAllKeys(string $class): bool
+    {
+        $attribute = (new \ReflectionClass($class))->getAttributes(YamlValue::class)[0] ?? null;
+
+        return $attribute?->newInstance()->usesAllKeys ?? false;
+    }
+
+    /**
+     * A transformer for files starts with the file of the record, so that nobody has to write "!File". In steps, all
+     * others start with the previous result.
+     *
+     * @throws \InvalidArgumentException
+     */
+    private function getDefaultValue(
+        string $name,
+        TransformerSignature $signature,
+        ValueScope $scope,
+        ?StepPosition $position,
+    ): TaggedValue {
+        $isFirst = $position === null || $position->isFirst;
+
+        if ($isFirst && in_array(FileResource::class, $signature->input, true)) {
+            if (!in_array(File::class, $scope->unavailable, true)) {
+                return new TaggedValue('File', '');
+            }
+
+            if ($signature->input === [FileResource::class]) {
+                throw new \InvalidArgumentException('"!' . $name . '" cannot be used here.', 1767267837);
+            }
+        }
+
+        return $position === null
+            ? throw new \InvalidArgumentException('"!' . $name . '" needs a "value".', 1767267823)
+            : new TaggedValue('Previous', '');
+    }
+
+    /**
+     * @throws \InvalidArgumentException If it is already clear that the transformer cannot work with the value
+     */
+    private function checkType(
+        string $name,
+        TransformerSignature $signature,
+        mixed $value,
+        ?StepPosition $position,
+    ): void {
+        $types = $this->getTypes($value, $position);
+
+        if (!ValueType::canMatch($types, $signature->input)) {
+            throw new \InvalidArgumentException(
+                '"!' . $name . '" needs ' . ValueType::describe($signature->input) . ', but gets '
+                . ValueType::describe($types) . '.',
+                1767267824
+            );
+        }
+    }
+
+    /**
+     * @return list<string> What a converted value can be, see ValueType
+     */
+    private function getTypes(mixed $value, ?StepPosition $position): array
+    {
+        if (!$value instanceof Definition) {
+            return [is_array($value) ? 'array' : 'string'];
+        }
+
+        $arguments = $value->getArguments();
+        $class = (string)$value->getClass();
+
+        return match ($class) {
+            Previous::class => $position->previousTypes ?? ['mixed'],
+            TransformedValue::class => TransformerSignature::fromClass($arguments['$transformer']->getClass())->output,
+            Steps::class => $this->getTypes(end($arguments['$steps']), null),
+            Cache::class => $this->getTypes($arguments['$value'], null),
+            default => ValueType::fromReflection((new \ReflectionMethod($class, 'resolve'))->getReturnType(), true),
+        };
+    }
+
+    /**
+     * Services are added automatically, and so is everything with an attribute. The rest has to be in YAML, and nothing
+     * else.
      *
      * @param class-string $class
      * @throws \InvalidArgumentException
      */
-    private function checkRequired(string $name, string $class, array $arguments): void
+    private function checkArguments(string $name, string $class, array $arguments): void
     {
+        $available = [];
+
         foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
             $type = $parameter->getType();
             $isService = $type instanceof \ReflectionNamedType && !$type->isBuiltin() && !enum_exists($type->getName());
 
+            if ($isService && !is_a($type->getName(), ValueProvider::class, true)) {
+                continue;
+            }
+
+            $available[] = $parameter->getName();
+
             if (
-                !$isService
-                && !$parameter->isOptional()
+                !$parameter->isOptional()
                 && $parameter->getAttributes() === []
                 && !array_key_exists($parameter->getName(), $arguments)
             ) {
@@ -278,6 +414,16 @@ final class ValueConverter
                     1767267891
                 );
             }
+        }
+
+        $unknown = array_diff(array_keys($arguments), $available);
+
+        if ($unknown !== []) {
+            throw new \InvalidArgumentException(
+                '"!' . $name . '" has no "' . implode('", "', $unknown) . '". Available: '
+                . ($available === [] ? 'nothing' : implode(', ', $available)) . '.',
+                1767267941
+            );
         }
     }
 
@@ -322,55 +468,16 @@ final class ValueConverter
         );
     }
 
-    private function createInvokable(string $name, string $class, array $arguments, ValueScope $scope): Definition
-    {
-        $parameters = InvokableSignature::parameters($class, InvokableSignature::VALUE, ['string', 'array']);
-        $value = [];
-
-        if (array_diff($parameters, [...$scope->parameters, Context::class]) !== []) {
-            throw new \InvalidArgumentException('"!' . $name . '" cannot be used here.', 1767267837);
-        }
-
-        if (isset($arguments['value'])) {
-            if (!in_array('string', $parameters, true)) {
-                throw new \InvalidArgumentException('"!' . $name . '" does not take a "value".', 1767267824);
-            }
-
-            $value = ['value' => $arguments['value']];
-            unset($arguments['value']);
-        }
-
-        return DefinitionFactory::create(InvokableValue::class, [
-            'object' => DefinitionFactory::create($class, $arguments),
-            'parameters' => $parameters,
-            ...$value,
-        ]);
-    }
-
-    private function needsValue(string $class): bool
-    {
-        if (!is_subclass_of($class, ValueProvider::class)) {
-            $parameters = InvokableSignature::parameters($class, InvokableSignature::VALUE, ['string', 'array']);
-
-            return in_array('string', $parameters, true);
-        }
-
-        foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
-            if ($parameter->getName() === 'value') {
-                return !$parameter->isOptional();
-            }
-        }
-
-        return false;
-    }
-
-    private function convertSteps(mixed $steps, ValueScope $scope): Definition
+    private function convertSteps(mixed $steps, ValueScope $scope, ?StepPosition $position): Definition
     {
         if (!is_array($steps) || $steps === [] || !array_is_list($steps)) {
             throw new \InvalidArgumentException('"!Steps" needs a list of values.', 1767267816);
         }
 
         $definitions = [];
+
+        // The first step gets what the steps around it have, or the text in the field.
+        $position ??= new StepPosition(true, ['string']);
 
         foreach ($steps as $index => $step) {
             if (!$step instanceof TaggedValue) {
@@ -390,12 +497,12 @@ final class ValueConverter
                 }
 
                 $previousSteps = DefinitionFactory::create(Steps::class, ['steps' => $definitions]);
-                $definitions = [$this->cacheFactory->create($previousSteps, (array)$step->getValue())];
+                $definitions = [$this->createCache($previousSteps, (array)$step->getValue())];
 
                 continue;
             }
 
-            $definition = $this->convertAny($step, $scope, true);
+            $definition = $this->convertAny($step, $scope, $position);
 
             if ($index > 0 && !$this->usesPrevious($definition)) {
                 throw new \InvalidArgumentException(sprintf(
@@ -407,6 +514,7 @@ final class ValueConverter
             }
 
             $definitions[] = $definition;
+            $position = new StepPosition(false, $this->getTypes($definition, $position));
         }
 
         return DefinitionFactory::create(Steps::class, ['steps' => $definitions]);
@@ -417,11 +525,7 @@ final class ValueConverter
         if ($value instanceof Definition) {
             $arguments = $value->getArguments();
 
-            if (
-                $value->getClass() === Previous::class
-                // The class can read the previous result from the context, so give it the benefit of the doubt.
-                || InvokableSignature::usesContext($arguments['$parameters'] ?? [])
-            ) {
+            if ($value->getClass() === Previous::class) {
                 return true;
             }
 

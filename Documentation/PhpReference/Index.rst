@@ -54,7 +54,7 @@ Attributes
         -   Gets a :ref:`setting <settings>`. Arguments: ``extensionKey``, ``setting``
     *   -   ``#[YamlValue]``
         -   Class
-        -   Makes a class available in YAML. See :ref:`own-values`. Argument: ``name``
+        -   Makes a class available in YAML. See :ref:`own-values`. Arguments: ``name``, ``usesAllKeys``
 
 Namespaces
 ----------
@@ -78,19 +78,19 @@ The namespaces follow the same groups as this documentation. All start with :php
     *   -   ``Integration\ContentElement``
         -   ``ItemContentElement``, ``ListContentElement``, ``SingleView``, ``Pagination``
     *   -   ``Value``
-        -   ``ValueProvider``, ``ValueResolver``, ``YamlValue``
-    *   -   ``Value\Source``, ``Value\Transform``, ``Value\File``, ``Value\Flow``
+        -   ``ValueProvider``, ``ValueTransformer``, ``Precondition``, ``ValueResolver``, ``YamlValue``
+    *   -   ``Value\Source``, ``Value\Transform``, ``Value\Flow``
         -   The :ref:`values <values>` that come with Highlevel
     *   -   ``Context``
-        -   ``Context``, ``FieldContext``, ``FolderContext``, ``ContentElementContext``, ``DashboardWidgetContext``
+        -   ``Context``, ``FieldContext``, ``FolderContext``, ``ContentElementContext``, ``DashboardWidgetContext``, ``InputContext``, ``ItemContext``, ``PaginationContext``
     *   -   ``Cache``
         -   ``DataCache``, ``CacheKeyPart``
     *   -   ``Data``
-        -   ``NestedArray``
+        -   ``NestedArray``, ``Json``, ``Xml``, ``InvalidDataException``
     *   -   ``File``
         -   ``FileWriter``, ``ExtensionDetector``
     *   -   ``Http``
-        -   ``JsonClient``, ``XmlClient``, ``HttpClient``, ``XmlParser``, ``ConnectionException``, ``HttpStatusException``, ``InvalidResponseException``
+        -   ``JsonClient``, ``XmlClient``, ``HttpClient``, ``ConnectionException``, ``HttpStatusException``, ``InvalidResponseException``
     *   -   ``Settings``
         -   ``ExtensionSetting``
 
@@ -155,11 +155,14 @@ A context tells your class where it is used. All contexts extend :php:`Context` 
 
 :php:`DashboardWidgetContext` for dashboard widgets has no table and no record, but :php:`getInput()` as well.
 
+Three interfaces say what a context can do, no matter where it is used: :php:`InputContext` has :php:`getInput()`,
+:php:`ItemContext` has :php:`getItemId()`, and :php:`PaginationContext` has :php:`getPageNumber()` and
+:php:`getItemsPerPage()`.
+
 JsonClient
 ----------
 
-:php:`Mabolek\Highlevel\Http\JsonClient` sends requests to services that answer with JSON. Inject it in the
-constructor.
+:php:`Mabolek\Highlevel\Http\JsonClient` sends and reads JSON. Inject it in the constructor.
 
 ..  code-block:: php
 
@@ -170,7 +173,7 @@ constructor.
     $result = $this->http->post('https://api.example.com/events', ['name' => 'Concert'], ['X-API-Key' => $this->apiKey]);
 
     // Everything else
-    $result = $this->http->request('PUT', 'https://api.example.com/events/42', json: ['name' => 'Concert']);
+    $result = $this->http->request('PUT', 'https://api.example.com/events/42', data: ['name' => 'Concert']);
 
 Every failure throws an exception with a message that can be shown to editors:
 
@@ -211,8 +214,29 @@ XmlClient and HttpClient
 
 Both only have the method :php:`request()`, with the same arguments and exceptions as in :php:`JsonClient`.
 
-*   :php:`XmlClient` also returns a :php:`NestedArray`. It has one more argument, ``lists``. See :ref:`read-xml`.
-*   :php:`HttpClient` returns the PSR-7 response.
+*   :php:`XmlClient` sends and reads XML. It also returns a :php:`NestedArray`. It has one more argument, ``lists``. See :ref:`read-xml`.
+*   :php:`HttpClient` sends a text as it is and an array like a form on a website. It returns the PSR-7 response.
+
+Json and Xml
+------------
+
+:php:`Json::encode()`, :php:`Json::decode()`, :php:`Xml::encode()`, and :php:`Xml::decode()` in
+:php:`Mabolek\Highlevel\Data` do the same as the values in YAML. If something is wrong, they throw an
+:php:`InvalidDataException` with a readable message. XML has :ref:`limits <xml-limits>`.
+
+Values in PHP
+-------------
+
+The classes for :ref:`transforming <transforming>` work like functions:
+
+..  code-block:: php
+
+    use Mabolek\Highlevel\Value\Transform\ChangeCase;
+    use Mabolek\Highlevel\Value\Transform\Option\LetterCase;
+
+    $title = (new ChangeCase(LetterCase::Upper))($title);
+
+Some of them need the context as a second argument, because their own arguments can be values.
 
 FileWriter
 ----------

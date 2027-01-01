@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
-use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\File\ExtensionDetector;
 use Mabolek\Highlevel\Value\Transform\Option\ImageFormat;
-use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\Imaging\GraphicalFunctions;
 use TYPO3\CMS\Core\Imaging\ImageProcessingResult;
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
- * Makes the content of an image file smaller. TYPO3 does all of the work, so its settings for images apply. The
+ * Makes an image smaller and returns its content. TYPO3 does all of the work, so its settings for images apply. The
  * proportions stay the same. Images that already fit are not changed.
  */
 #[YamlValue('ResizeImage')]
-final readonly class ResizeImage extends TextTransform
+final readonly class ResizeImage implements ValueTransformer
 {
     /**
      * @param int $maxWidth In pixels
@@ -28,16 +28,15 @@ final readonly class ResizeImage extends TextTransform
     public function __construct(
         private GraphicalFunctions $graphicalFunctions,
         private ExtensionDetector $extensionDetector,
-        string|ValueProvider $value,
         private int $maxWidth,
         private int $maxHeight,
         private ?ImageFormat $format = null,
     ) {
-        parent::__construct($value);
     }
 
-    protected function transform(string $value, Context $context): string
+    public function __invoke(string|File $value): string
     {
+        $value = $value instanceof File ? $value->getContents() : $value;
         $extension = $this->extensionDetector->detect($value)[0] ?? '';
 
         if ($extension === 'svg' && $this->format === null) {

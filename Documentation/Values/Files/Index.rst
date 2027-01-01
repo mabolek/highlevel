@@ -29,7 +29,7 @@ width and a height:
       - !JsonRequest
         method: POST
         url: 'https://api.example.com/describe'
-        json: { image: !Previous }
+        data: { image: !Previous }
         responsePath: text
 
 *   The file itself is not changed.
@@ -59,7 +59,7 @@ The service in this example returns the image as Base64 text. If it returns an a
       - !JsonRequest
         method: POST
         url: 'https://ai.example.com/images'
-        json: { prompt: !Input { name: prompt } }
+        data: { prompt: !Input { name: prompt } }
         responsePath: data.0.url
       - !HttpRequest { url: !Previous }
       - !SaveFile { name: !Input { name: prompt } }
@@ -93,7 +93,7 @@ Without ``folder``, the file goes into:
 *   the folder of the file, for a button that belongs to a file
 *   the folder for uploads of the editor, for all other buttons
 
-The editor must be allowed to add files there. This is checked before any service is asked, so nobody pays for an image that
+The editor must be allowed to add files there. This is checked before the first step runs, so nobody pays for an image that
 cannot be saved.
 
 If an editor generates an image and then closes the form without saving, the file stays in the folder, as with an upload.

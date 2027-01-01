@@ -27,7 +27,7 @@ integrations:
           value: !JsonRequest
             method: POST
             url: 'https://shop.example.com/oauth/token'
-            json:
+            data:
               client_id: !Setting { extension: my_extension, name: clientId }
               client_secret: !Setting { extension: my_extension, name: clientSecret }
               grant_type: client_credentials

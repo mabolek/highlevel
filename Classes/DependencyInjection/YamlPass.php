@@ -6,6 +6,7 @@ namespace Mabolek\Highlevel\DependencyInjection;
 
 use Mabolek\Highlevel\Integration\Integration;
 use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -206,8 +207,13 @@ final class YamlPass implements CompilerPassInterface
                 );
             }
 
-            if (!is_subclass_of($class, ValueProvider::class)) {
-                InvokableSignature::parameters($class, InvokableSignature::VALUE, ['string', 'array']);
+            if (is_subclass_of($class, ValueTransformer::class)) {
+                TransformerSignature::fromClass($class);
+            } elseif (!is_subclass_of($class, ValueProvider::class)) {
+                throw new \LogicException(
+                    $class . ' uses #[YamlValue], so it must implement ValueProvider or ValueTransformer.',
+                    1767267943
+                );
             }
 
             $classes[$name] = $class;

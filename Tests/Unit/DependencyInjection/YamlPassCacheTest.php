@@ -9,11 +9,11 @@ use Mabolek\Highlevel\Value\Flow\Cache;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\Source\FieldValue;
-use Mabolek\Highlevel\Value\Source\FileContent;
+use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
-use Mabolek\Highlevel\Value\Source\JsonRequest;
-use Mabolek\Highlevel\Value\Source\PageOffset;
+use Mabolek\Highlevel\Value\Source\Pagination\PageOffset;
+use Mabolek\Highlevel\Value\Source\Request\JsonRequest;
 use Mabolek\Highlevel\Value\Source\Setting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,10 +30,10 @@ final class YamlPassCacheTest extends YamlPassTestCase
             'nothing' => ["!JsonRequest { url: 'https://example.com' }", []],
             'other request' => ["!XmlRequest { url: 'https://example.com', lists: [item] }", []],
             'field value' => ['!Base64Encode { value: !FieldValue }', [FieldValue::class]],
-            'file' => ['!Base64Encode { value: !FileContent }', [FileContent::class]],
+            'file' => ['!Base64Encode { value: !FileContent }', [File::class]],
             'setting deep in a request' => [
                 "!JsonRequest { url: 'https://example.com', method: POST, "
-                    . 'json: { a: { b: !Setting { extension: a, name: b } } } }',
+                    . 'data: { a: { b: !Setting { extension: a, name: b } } } }',
                 [Setting::class],
             ],
             'request in a request' => [
@@ -48,23 +48,27 @@ final class YamlPassCacheTest extends YamlPassTestCase
             'first step reads the field' => ['!Steps [ !Base64Encode, !Base64Encode ]', [Previous::class]],
             'later steps only depend on earlier ones' => [
                 '!Steps [ !FileContent, !Base64Encode, !Base64Encode ]',
-                [FileContent::class],
+                [File::class],
             ],
             'later step reads something else' => [
                 '!Steps [ !FileContent, !IfEmpty { then: !FieldValue } ]',
-                [FileContent::class, FieldValue::class],
+                [File::class, FieldValue::class],
             ],
             'nested steps' => [
                 '!Steps [ !FileContent, !Steps [ !Base64Encode, !Base64Encode ] ]',
-                [FileContent::class],
+                [File::class],
             ],
             'class with text parameter' => ['!UpperCase { value: !FieldValue }', [FieldValue::class]],
-            'class with file parameter' => ['!FileName', [FileContent::class]],
-            'class with context parameter' => ['!FieldDescription', [WholeContext::class]],
+            'class with file parameter' => ['!FileName', [File::class]],
+            'class with context parameter' => ['!FieldDescription { value: a }', [WholeContext::class]],
+            'argument of a class' => [
+                '!Wrap { value: a, before: !FieldValue, after: !CustomValue }',
+                [FieldValue::class, WholeContext::class],
+            ],
             'unknown value provider' => ['!CustomValue', [WholeContext::class]],
             'transforming adds nothing' => [
                 '!Wrap { value: !Crop { value: !FieldValue, maxCharacters: 5 }, after: !FileContent }',
-                [FieldValue::class, FileContent::class],
+                [FieldValue::class, File::class],
             ],
         ];
     }
@@ -86,7 +90,10 @@ final class YamlPassCacheTest extends YamlPassTestCase
                 sprintf($request, '[ !Input { name: city }, !Input { name: limit } ]'),
                 [Input::class, Input::class],
             ],
-            'class with context parameter' => ['!Cache { lifetime: 5, value: !ElementData }', [WholeContext::class]],
+            'class with context parameter' => [
+                '!Cache { lifetime: 5, value: !ElementData { value: a } }',
+                [WholeContext::class],
+            ],
         ];
     }
 

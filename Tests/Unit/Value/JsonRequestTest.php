@@ -8,7 +8,7 @@ use GuzzleHttp\Psr7\Response;
 use Mabolek\Highlevel\Tests\Unit\Http\HttpClientTestTrait;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
-use Mabolek\Highlevel\Value\Source\JsonRequest;
+use Mabolek\Highlevel\Value\Source\Request\JsonRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;

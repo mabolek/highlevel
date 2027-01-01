@@ -20,7 +20,7 @@ integrations:
             Authorization: !Wrap
               before: 'Bearer '
               value: !Setting { extension: my_extension, name: apiKey }
-          json: { prompt: !Input { name: prompt } }
+          data: { prompt: !Input { name: prompt } }
           responsePath: data.0.b64_json
           timeout: 120
         - !Base64Decode

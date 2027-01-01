@@ -9,7 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * The content element that is being rendered.
  */
-final readonly class ContentElementContext extends Context implements InputContext
+final readonly class ContentElementContext extends Context implements InputContext, ItemContext, PaginationContext
 {
     /**
      * @param array<string, mixed> $input What the editor entered in the fields of the content element

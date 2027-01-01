@@ -8,7 +8,7 @@ values:
       url: 'https://api.example.com/describe'
       headers:
         X-API-Key: !Setting { extension: my_extension, name: apiKey }
-      json: { image: !Previous }
+      data: { image: !Previous }
       responsePath: text
 
 integrations:

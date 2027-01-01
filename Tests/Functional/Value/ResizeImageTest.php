@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Functional\Value;
 
-use Mabolek\Highlevel\Context\FieldContext;
 use Mabolek\Highlevel\File\ExtensionDetector;
 use Mabolek\Highlevel\Tests\Functional\AbstractHighlevelTestCase;
 use Mabolek\Highlevel\Value\Transform\Option\ImageFormat;
 use Mabolek\Highlevel\Value\Transform\ResizeImage;
 use PHPUnit\Framework\Attributes\Test;
-use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Imaging\GraphicalFunctions;
 use TYPO3\CMS\Core\Imaging\ImageProcessingResult;
 
@@ -97,12 +95,11 @@ final class ResizeImageTest extends AbstractHighlevelTestCase
         $value = new ResizeImage(
             $graphicalFunctions ?? $this->get(GraphicalFunctions::class),
             $this->get(ExtensionDetector::class),
-            $content,
             100,
             50,
             $format
         );
 
-        return (string)$value->resolve(new FieldContext('tt_content', 'header', '1', '', [], new ServerRequest()));
+        return $value($content);
     }
 }

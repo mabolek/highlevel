@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Value\Source;
+namespace Mabolek\Highlevel\Value\Source\Request;
 
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
+use Mabolek\Highlevel\Value\ValueType;
 
 /**
- * What all requests have in common. They only differ in what they do with the answer. $url, $body, and any value in
- * $urlVariables, $query, $json, and $headers can be another ValueProvider, including another request.
+ * What all requests have in common. They only differ in the format in which they send and read data. $url, $data, and
+ * any value in $urlVariables, $query, $data, and $headers can be another ValueProvider, including another request.
  *
  * In YAML, "cache" with "lifetime" and "stale" can be set as well. ValueConverter then wraps the request in a Cache.
  */
@@ -20,47 +21,48 @@ abstract readonly class Request implements ValueProvider
      * @param array<string, mixed> $urlVariables Replaces "{name}" in the URL with an encoded value
      * @param string $errorPath Dot-delimited path to the error message in a failed response
      * @param int $timeout In seconds
-     * @param string|ValueProvider $body Sent as it is, instead of $json
      */
     public function __construct(
         private string|ValueProvider $url,
         private string $method = 'GET',
         private array $urlVariables = [],
         private array $query = [],
-        private array $json = [],
+        private mixed $data = '',
         private array $headers = [],
         private string $errorPath = '',
         private int $timeout = 30,
-        private string|ValueProvider $body = '',
     ) {
     }
 
     /**
      * The arguments that HttpClient, JsonClient, and XmlClient share
      *
+     * @param list<string> $dataTypes What can be sent, see ValueType
      * @return array{
      *     method: string,
      *     url: string,
      *     query: array,
-     *     json: array,
      *     headers: array,
      *     errorPath: string,
      *     timeout: int,
-     *     body: string
+     *     data?: mixed
      * }
      */
-    protected function resolveArguments(Context $context): array
+    protected function resolveArguments(Context $context, array $dataTypes): array
     {
-        return [
+        $arguments = [
             'method' => $this->method,
             'url' => $this->buildUrl($context),
             'query' => ValueResolver::resolveAll($this->query, $context),
-            'json' => ValueResolver::resolveAll($this->json, $context),
             'headers' => ValueResolver::resolveAll($this->headers, $context),
             'errorPath' => $this->errorPath,
             'timeout' => $this->timeout,
-            'body' => ValueResolver::text($this->body, $context),
         ];
+
+        // Without data, the clients have the right kind of nothing.
+        return in_array($this->data, ['', []], true)
+            ? $arguments
+            : [...$arguments, 'data' => ValueType::convert(ValueResolver::resolve($this->data, $context), $dataTypes)];
     }
 
     private function buildUrl(Context $context): string

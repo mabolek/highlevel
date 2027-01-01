@@ -37,7 +37,7 @@ Sources get something from outside your configuration.
         -   :yaml:`!Language`
         -   Everywhere
     *   -   The image or document of a record
-        -   :yaml:`!FileContent`
+        -   :yaml:`!File`, or :yaml:`!FileContent` for what is in it
         -   Fields and media buttons
     *   -   What somebody entered
         -   :yaml:`!Input`
@@ -114,6 +114,58 @@ The XML becomes an array. All names also work in Fluid:
 
 ``responsePath`` starts with the outermost element, here ``rss``.
 
+..  _write-xml:
+
+Write XML
+---------
+
+In ``data`` and with :yaml:`!XmlEncode`, the same names become XML:
+
+..  code-block:: yaml
+
+    value: !XmlRequest
+      method: POST
+      url: 'https://api.example.com/search'
+      data:
+        search:
+          _language: !Language
+          city: !Input { name: city }
+          tag: [concert, free]
+
+This sends:
+
+..  code-block:: xml
+
+    <?xml version="1.0" encoding="UTF-8"?>
+    <search language="en"><city>Oslo</city><tag>concert</tag><tag>free</tag></search>
+
+..  _xml-limits:
+
+Limits of XML
+-------------
+
+XML can express more than an array. This is what gets lost:
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   What
+        -   What happens
+    *   -   Prefixes
+        -   ``<dc:creator>`` becomes ``dc_creator``, and nobody can tell afterward that the underscore was a colon. If you write XML, use the real name, ``dc:creator``, and declare the prefix with ``_xmlns:dc`` in the outermost element.
+    *   -   Lists
+        -   A single element only becomes a list if its name is in ``lists``.
+    *   -   Order
+        -   Elements with the same name are collected in one list. Their order among elements with other names is lost.
+    *   -   Text between elements
+        -   In ``<p>One <b>two</b> three</p>``, the text becomes ``One  three``, and its position is lost.
+    *   -   Comments
+        -   They are ignored.
+
+So if you read XML, change it, and write it again, the result can be different. If the XML must look exactly the way you
+want, write it with a :ref:`Fluid template <templates>`.
+
 ..  _http-request:
 
 Get Everything Else
@@ -126,7 +178,12 @@ Get Everything Else
     value: !HttpRequest
       method: POST
       url: 'https://api.example.com/summary'
-      json: { text: !Input { name: city } }
+      data: !JsonEncode
+        text: !Input { name: city }
+      headers: { Content-Type: application/json }
+
+The data is sent as it is, so this example turns it into JSON first. An array is sent like a form on a website, which some
+services expect for access tokens.
 
 To save a file, see :ref:`save-files`.
 

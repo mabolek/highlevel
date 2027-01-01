@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Value\Source;
 
 use Mabolek\Highlevel\Cache\CacheKeyPart;
-use Mabolek\Highlevel\Context\ContentElementContext;
 use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Context\ItemContext;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 
@@ -18,7 +18,7 @@ final readonly class ItemId implements ValueProvider, CacheKeyPart
 {
     public function resolve(Context $context): string
     {
-        return $context instanceof ContentElementContext ? $context->getItemId() : '';
+        return $context instanceof ItemContext ? $context->getItemId() : '';
     }
 
     public function getCacheKeyPart(Context $context): string

@@ -33,7 +33,7 @@ Files and Folders
           - !JsonRequest
             method: POST
             url: 'https://api.example.com/describe'
-            json: { image: !Previous }
+            data: { image: !Previous }
             responsePath: text
 
 You find the button in the Media module:
@@ -163,7 +163,7 @@ start something in another system:
         value: !JsonRequest
           method: POST
           url: 'https://cdn.example.com/purge'
-          json: { page: !RecordField { name: slug } }
+          data: { page: !RecordField { name: slug } }
           responsePath: message
 
 Many Records

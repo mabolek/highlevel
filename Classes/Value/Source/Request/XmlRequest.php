@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Value\Source;
+namespace Mabolek\Highlevel\Value\Source\Request;
 
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Http\XmlClient;
@@ -10,7 +10,7 @@ use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
- * Sends a request and returns the XML response as an array, or the part of it at $responsePath. See XmlParser for the
+ * Sends a request and returns the XML response as an array, or the part of it at $responsePath. See Xml for the
  * names in the array.
  */
 #[YamlValue('XmlRequest')]
@@ -26,19 +26,18 @@ final readonly class XmlRequest extends Request
         string $method = 'GET',
         array $urlVariables = [],
         array $query = [],
-        array $json = [],
+        array|ValueProvider $data = [],
         array $headers = [],
         string $errorPath = '',
         int $timeout = 30,
-        string|ValueProvider $body = '',
         private array $lists = [],
     ) {
-        parent::__construct($url, $method, $urlVariables, $query, $json, $headers, $errorPath, $timeout, $body);
+        parent::__construct($url, $method, $urlVariables, $query, $data, $headers, $errorPath, $timeout);
     }
 
     public function resolve(Context $context): mixed
     {
-        $data = $this->http->request(...$this->resolveArguments($context), lists: $this->lists);
+        $data = $this->http->request(...$this->resolveArguments($context, ['array']), lists: $this->lists);
         $path = explode('.', $this->responsePath);
         $name = array_pop($path);
 

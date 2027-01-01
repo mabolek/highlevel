@@ -26,7 +26,7 @@ final readonly class GenerateAltText
     {
         return $this->http->post(
             'https://alttext.ai/api/v1/images',
-            json: ['image' => ['raw' => base64_encode($file->getContents())], 'overwrite' => true],
+            data: ['image' => ['raw' => base64_encode($file->getContents())], 'overwrite' => true],
             headers: ['X-API-Key' => $this->apiKey],
             errorPath: 'error',
         )->string('alt_text');

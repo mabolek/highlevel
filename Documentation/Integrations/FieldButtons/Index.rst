@@ -153,7 +153,7 @@ With ``fields``, the button opens a small form, and :yaml:`!Input` gets what was
         value: !JsonRequest
           method: POST
           url: 'https://api.example.com/titles'
-          json:
+          data:
             topic: !Input { name: topic }
             style: !Input { name: style }
           responsePath: title

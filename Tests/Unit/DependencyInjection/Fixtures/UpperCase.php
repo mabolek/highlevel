@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures;
 
-final readonly class UpperCase
+use Mabolek\Highlevel\Value\ValueTransformer;
+
+final readonly class UpperCase implements ValueTransformer
 {
     public function __construct(
         private string $suffix = '',

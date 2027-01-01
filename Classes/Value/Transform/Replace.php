@@ -7,27 +7,26 @@ namespace Mabolek\Highlevel\Value\Transform;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueResolver;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Replaces a part of a text.
  */
 #[YamlValue('Replace')]
-final readonly class Replace extends TextTransform
+final readonly class Replace implements ValueTransformer
 {
     /**
      * @param bool $regularExpression Whether $search is a regular expression with delimiters, such as "/\s+/"
      */
     public function __construct(
-        string|ValueProvider $value,
         private string|ValueProvider $search,
         private string|ValueProvider $replace = '',
         private bool $regularExpression = false,
     ) {
-        parent::__construct($value);
     }
 
-    protected function transform(string $value, Context $context): string
+    public function __invoke(string $value, Context $context): string
     {
         $search = ValueResolver::text($this->search, $context);
         $replace = ValueResolver::text($this->replace, $context);

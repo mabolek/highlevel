@@ -33,7 +33,7 @@ integrations:
         url: 'https://service.example.com/describe'
         headers:
           X-API-Key: !Setting { extension: highlevel_test, name: apiKey }
-        json:
+        data:
           image: !Previous
         responsePath: text
         errorPath: error
@@ -107,17 +107,17 @@ integrations:
       - !JsonRequest
         method: POST
         url: 'https://service.example.com/images'
-        json:
+        data:
           prompt: !Input { name: prompt }
           size: !Input { name: size }
           count: !Input { name: count }
           draft: !Input { name: draft }
         responsePath: image
       - !SaveFile
-        value: !Base64Decode { value: !Previous { path: data } }
+        value: !Base64Decode { value: !Extract { path: data } }
         name: !Input { name: prompt }
         metadata:
-          alternative: !Previous { path: description }
+          alternative: !Extract { path: description }
           creator: 'AI'
   greetFolder: !FolderButton
     label: 'Greet'
@@ -149,6 +149,15 @@ integrations:
     value: !SaveFile
       value: !ResizeImage { value: !FileContent, maxWidth: 100, maxHeight: 100 }
       name: 'copy'
+  renderTitle: !RecordButton
+    table: pages
+    label: 'Render Title'
+    value: !Steps
+      - !JsonEncode
+        title: !RecordField { name: title }
+        tags: [a, '<b>']
+      - !JsonDecode
+      - !FluidTemplate { template: 'EXT:highlevel_test/Resources/Private/Templates/Title.fluid.html' }
   orders: !DashboardWidget
     label: 'Orders'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'

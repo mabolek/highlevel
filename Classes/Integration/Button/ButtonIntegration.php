@@ -6,7 +6,7 @@ namespace Mabolek\Highlevel\Integration\Button;
 
 use Mabolek\Highlevel\Integration\Field\FieldIntegration;
 use Mabolek\Highlevel\Value\Source\FieldValue;
-use Mabolek\Highlevel\Value\Source\FileContent;
+use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\RecordField;
 
 /**
@@ -23,7 +23,7 @@ final class ButtonIntegration extends FieldIntegration
     protected function getUnavailableValues(string $attributeClass): array
     {
         return $attributeClass === FolderButton::class
-            ? [FieldValue::class, FileContent::class, RecordField::class]
+            ? [FieldValue::class, File::class, RecordField::class]
             : [];
     }
 

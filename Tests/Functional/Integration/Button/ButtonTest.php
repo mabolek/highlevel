@@ -33,6 +33,7 @@ final class ButtonTest extends AbstractHighlevelTestCase
     private const FLAT_MEDIA = 'highlevel-highlevel_test-describeflatmedia';
     private const SHORT_TITLES = 'highlevel-highlevel_test-shorttitles';
     private const TELL_TITLE = 'highlevel-highlevel_test-telltitle';
+    private const RENDER_TITLE = 'highlevel-highlevel_test-rendertitle';
     private const COPY = 'highlevel-highlevel_test-copy';
     private const GENERATE = 'highlevel-highlevel_test-generateinfolder';
     private const GREET = 'highlevel-highlevel_test-greetfolder';
@@ -152,6 +153,7 @@ final class ButtonTest extends AbstractHighlevelTestCase
     {
         return [
             'YAML' => [self::TELL_TITLE, 'pages', 'Root'],
+            'Fluid template' => [self::RENDER_TITLE, 'pages', '[Root: a;&lt;b&gt;;]'],
             'first attribute' => [self::COUNT_PAGE, 'pages', '4'],
             'second attribute' => [self::COUNT_RECORD, 'tt_content', '8'],
         ];
@@ -287,14 +289,21 @@ final class ButtonTest extends AbstractHighlevelTestCase
                 1,
                 'pages',
                 '1',
-                [self::COUNT_PAGE, self::SHORT_TITLES, self::TELL_TITLE, self::IMAGE_FOR_PAGE, self::TEXT_FOR_PAGE],
+                [
+                    self::COUNT_PAGE,
+                    self::SHORT_TITLES,
+                    self::TELL_TITLE,
+                    self::IMAGE_FOR_PAGE,
+                    self::TEXT_FOR_PAGE,
+                    self::RENDER_TITLE,
+                ],
             ],
             'editor on a page that can be seen' => [5, 'pages', '6', []],
             'editor on a page that can be changed' => [
                 5,
                 'pages',
                 '2',
-                [self::COUNT_PAGE, self::SHORT_TITLES, self::TELL_TITLE],
+                [self::COUNT_PAGE, self::SHORT_TITLES, self::TELL_TITLE, self::RENDER_TITLE],
             ],
             'root of the page tree' => [1, 'pages', '0', []],
             'folder' => [

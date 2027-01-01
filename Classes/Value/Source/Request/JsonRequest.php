@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Value\Source;
+namespace Mabolek\Highlevel\Value\Source\Request;
 
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Http\JsonClient;
@@ -22,17 +22,16 @@ final readonly class JsonRequest extends Request
         string $method = 'GET',
         array $urlVariables = [],
         array $query = [],
-        array $json = [],
+        mixed $data = [],
         array $headers = [],
         string $errorPath = '',
         int $timeout = 30,
-        string|ValueProvider $body = '',
     ) {
-        parent::__construct($url, $method, $urlVariables, $query, $json, $headers, $errorPath, $timeout, $body);
+        parent::__construct($url, $method, $urlVariables, $query, $data, $headers, $errorPath, $timeout);
     }
 
     public function resolve(Context $context): mixed
     {
-        return $this->http->request(...$this->resolveArguments($context))->get($this->responsePath);
+        return $this->http->request(...$this->resolveArguments($context, ['mixed']))->get($this->responsePath);
     }
 }

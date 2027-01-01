@@ -31,8 +31,8 @@ Sources
         -   ✓
         -
         -
-    *   -   :ref:`!FileContent <yaml-filecontent>`
-        -   The content of the file
+    *   -   :ref:`!File <yaml-file>`
+        -   The file itself
         -   ✓
         -
         -
@@ -100,13 +100,16 @@ Sources
 The current value of the field. In a form, this includes changes that have not been saved. For a media or record button, it is
 the saved value, or empty if the button has no ``field``. No arguments.
 
-..  _yaml-filecontent:
+..  _yaml-file:
 
-!FileContent
-~~~~~~~~~~~~
+!File
+~~~~~
 
-The content of the file that belongs to the record. It works for ``sys_file_metadata`` and ``sys_file_reference``, and
-therefore also for files and folders in the Media module. No arguments.
+The file that belongs to the record. It works for ``sys_file_metadata`` and ``sys_file_reference``, and therefore also for
+files and folders in the Media module. No arguments.
+
+This is the file itself, not its content. You rarely have to write it, because values that can work with a file use it by
+default.
 
 ..  _yaml-input:
 
@@ -203,11 +206,12 @@ In a form, this is the text that was last saved. Only :yaml:`!FieldValue` includ
 !JsonRequest, !XmlRequest, and !HttpRequest
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Send a request to a service. They only differ in what they do with the response:
+Send a request to a service. They only differ in the format in which they send ``data`` and read the response:
 
-*   :yaml:`!JsonRequest` reads JSON and returns an array, or a part of it.
-*   :yaml:`!XmlRequest` reads XML and returns an array, or a part of it. See :ref:`read-xml` for the names in it.
-*   :yaml:`!HttpRequest` returns the response as it is.
+*   :yaml:`!JsonRequest` sends and reads JSON. It returns an array, or a part of it.
+*   :yaml:`!XmlRequest` sends and reads XML. It returns an array, or a part of it. See :ref:`read-xml` for the names in it.
+*   :yaml:`!HttpRequest` sends a text or the content of a file as it is, and an array like a form on a website. It returns the
+    response as it is.
 
 ..  list-table::
     :header-rows: 1
@@ -223,12 +227,10 @@ Send a request to a service. They only differ in what they do with the response:
         -   Values for the variables in ``url``. They are encoded, so they cannot change the rest of the address.
     *   -   ``query``
         -   Parameters for the address, for example ``?city=Oslo``. Do not combine it with a query string in ``url``.
-    *   -   ``json``
-        -   Data to send as JSON. Can have any number of levels. Also needs ``method``, for example ``POST``.
-    *   -   ``body``
-        -   A text or the content of a file to send as it is, instead of ``json``. Also needs ``method``. :yaml:`!XmlRequest` sends it as ``application/xml``, unless you set the ``Content-Type`` in ``headers``.
+    *   -   ``data``
+        -   What to send. Also needs ``method``, for example ``POST``.
     *   -   ``headers``
-        -   HTTP headers
+        -   HTTP headers. ``Content-Type`` is added for ``data``, except for texts and files in :yaml:`!HttpRequest`.
     *   -   ``responsePath``
         -   The part of the response to use, with dots between the levels. By default, you get everything. Not for :yaml:`!HttpRequest`
     *   -   ``lists``
@@ -240,7 +242,7 @@ Send a request to a service. They only differ in what they do with the response:
     *   -   ``cache``
         -   ``lifetime`` and ``stale``, see :ref:`caching`. By default, the response is not cached.
 
-``url``, ``body``, and all values in ``urlVariables``, ``query``, ``json``, and ``headers`` can be other values.
+``url``, ``data``, and all values in ``data``, ``urlVariables``, ``query``, and ``headers`` can be other values.
 
 ..  code-block:: yaml
 
@@ -307,8 +309,10 @@ Git, and run :bash:`ddev restart`.
 Transforming
 ------------
 
-All of these work everywhere, with every other value. Outside of steps, ``value`` is required. In steps, it is the previous
-result if you leave it out.
+All of these need a ``value``. In steps, it is the previous result if you leave it out. Values that can work with a file use the
+current file if they are the first step, or if they are not in steps.
+
+Most of them work everywhere with a text. What is different is in the description.
 
 ..  list-table::
     :header-rows: 1
@@ -328,8 +332,16 @@ result if you leave it out.
         -   A shorter text
     *   -   :ref:`!CropHtml <yaml-crophtml>`
         -   A shorter text with HTML
+    *   -   :ref:`!DataUri <yaml-datauri>`
+        -   An address that contains a file
     *   -   :ref:`!Date <yaml-date>`
         -   A formatted date
+    *   -   :ref:`!Extract <yaml-extract>`
+        -   One part of a list or an object
+    *   -   :ref:`!FileContent <yaml-filecontent>`
+        -   The content of a file
+    *   -   :ref:`!FluidTemplate <yaml-fluidtemplate>`
+        -   Rendered HTML
     *   -   :ref:`!Hash <yaml-hash>`
         -   A hash
     *   -   :ref:`!HtmlSpecialChars <yaml-htmlspecialchars>`
@@ -338,6 +350,10 @@ result if you leave it out.
         -   Something else if there is nothing
     *   -   :ref:`!Integer <yaml-integer>`
         -   A whole number
+    *   -   :ref:`!JsonDecode <yaml-jsondecode>`
+        -   JSON as an array
+    *   -   :ref:`!JsonEncode <yaml-jsonencode>`
+        -   Data as JSON
     *   -   :ref:`!Length <yaml-length>`
         -   The number of characters or items
     *   -   :ref:`!ListItem <yaml-listitem>`
@@ -354,10 +370,16 @@ result if you leave it out.
         -   A smaller image
     *   -   :ref:`!Round <yaml-round>`
         -   A rounded number
+    *   -   :ref:`!SaveFile <yaml-savefile>`
+        -   A new file
+    *   -   :ref:`!Slice <yaml-slice>`
+        -   Some items of a list
     *   -   :ref:`!StripHtml <yaml-striphtml>`
         -   A text without tags
     *   -   :ref:`!Substring <yaml-substring>`
         -   A part of a text
+    *   -   :ref:`!TextTemplate <yaml-texttemplate>`
+        -   A text with values in it
     *   -   :ref:`!Timestamp <yaml-timestamp>`
         -   A date as a number
     *   -   :ref:`!Trim <yaml-trim>`
@@ -366,6 +388,10 @@ result if you leave it out.
         -   A text for an address
     *   -   :ref:`!Wrap <yaml-wrap>`
         -   A text with something before and after
+    *   -   :ref:`!XmlDecode <yaml-xmldecode>`
+        -   XML as an array
+    *   -   :ref:`!XmlEncode <yaml-xmlencode>`
+        -   Data as XML
 
 ..  _yaml-base64decode:
 
@@ -389,6 +415,7 @@ No arguments except ``value``.
 
     !Base64Encode { value: !FileContent }
 
+
 ..  _yaml-bytes:
 
 !Bytes
@@ -409,6 +436,7 @@ Turns a number of bytes into a readable size.
     *   -   ``decimals``
         -   Default: ``2`` below 20, such as 1.50 Mi, and otherwise ``0``
 
+
 ..  _yaml-changecase:
 
 !ChangeCase
@@ -428,6 +456,7 @@ Changes uppercase and lowercase letters. HTML tags stay as they are.
 ..  code-block:: yaml
 
     !ChangeCase { value: !FieldValue, to: upper }
+
 
 ..  _yaml-crop:
 
@@ -453,6 +482,7 @@ Shortens a text. Use :yaml:`!CropHtml` if it contains HTML.
 
     !Crop { value: !FieldValue, maxCharacters: 125 }
 
+
 ..  _yaml-crophtml:
 
 !CropHtml
@@ -460,6 +490,21 @@ Shortens a text. Use :yaml:`!CropHtml` if it contains HTML.
 
 Shortens a text with HTML. Tags are not counted, and open ones are closed. The arguments are the same as for
 :yaml:`!Crop`.
+
+..  _yaml-datauri:
+
+!DataUri
+~~~~~~~~
+
+Turns a file into an address that contains its type and its content, such as ``data:image/png;base64,…``. Works with a file, or with
+the content of one.
+
+No arguments except ``value``.
+
+..  code-block:: yaml
+
+    !DataUri { value: !File }
+
 
 ..  _yaml-date:
 
@@ -483,6 +528,68 @@ Formats a date or a timestamp in the time zone of the server. An empty text stay
 
     !Date { value: '2026-12-30T10:00:00Z', format: 'd.m.Y' }
 
+
+..  _yaml-extract:
+
+!Extract
+~~~~~~~~
+
+Gets one part of a list or an object. Throws an error if there is nothing.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``path``
+        -   *Required.* With dots between the levels, such as ``data.events.0.name``. Lists start with 0.
+
+..  code-block:: yaml
+
+    !Steps
+      - !HttpRequest { url: 'https://api.example.com/event.json' }
+      - !JsonDecode
+      - !Extract { path: event.name }
+
+
+..  _yaml-filecontent:
+
+!FileContent
+~~~~~~~~~~~~
+
+Reads what is in a file. Only works with a file.
+
+No arguments except ``value``.
+
+..  code-block:: yaml
+
+    !FileContent
+
+
+..  _yaml-fluidtemplate:
+
+!FluidTemplate
+~~~~~~~~~~~~~~
+
+Renders a Fluid template. Works with every kind of value. See :ref:`templates`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``template``
+        -   *Required.* Such as ``EXT:my_extension/Resources/Private/Templates/Event.fluid.html``
+
+..  code-block:: yaml
+
+    !FluidTemplate
+      template: 'EXT:my_extension/Resources/Private/Templates/Teaser.fluid.html'
+      value: { title: !FieldValue }
+
+
 ..  _yaml-hash:
 
 !Hash
@@ -499,6 +606,7 @@ Creates a hash of a text.
     *   -   ``algorithm``
         -   For example ``md5``. Default: ``sha256``
 
+
 ..  _yaml-htmlspecialchars:
 
 !HtmlSpecialChars
@@ -514,6 +622,7 @@ Escapes a text for HTML. You do not need it in Fluid templates, which do this th
         -   Description
     *   -   ``preserveEntities``
         -   ``true`` to leave ``&amp;`` as it is. Default: ``false``
+
 
 ..  _yaml-ifempty:
 
@@ -535,6 +644,7 @@ Uses something else if a text is empty or has only spaces, or if a list has no i
 
     !IfEmpty { value: !FieldValue, then: !RecordField { name: header } }
 
+
 ..  _yaml-integer:
 
 !Integer
@@ -543,6 +653,35 @@ Uses something else if a text is empty or has only spaces, or if a list has no i
 Turns a text into a whole number. Everything after the number is removed.
 
 No arguments except ``value``.
+
+..  _yaml-jsondecode:
+
+!JsonDecode
+~~~~~~~~~~~
+
+Turns JSON into a list or an object. To read JSON from a service, use :ref:`!JsonRequest <yaml-jsonrequest>`.
+
+No arguments except ``value``.
+
+..  code-block:: yaml
+
+    !JsonDecode { value: !FieldValue }
+
+
+..  _yaml-jsonencode:
+
+!JsonEncode
+~~~~~~~~~~~
+
+Turns data into JSON. Everything below the tag is the data, so there are no arguments. In steps, it is the previous result if
+there is nothing below the tag.
+
+..  code-block:: yaml
+
+    !JsonEncode
+      title: !FieldValue
+      tags: [news, sport]
+
 
 ..  _yaml-length:
 
@@ -556,6 +695,7 @@ No arguments except ``value``.
 ..  code-block:: yaml
 
     !Length { value: !StripHtml { value: !FieldValue } }
+
 
 ..  _yaml-listitem:
 
@@ -578,6 +718,7 @@ Takes one item from a text that is a list.
 ..  code-block:: yaml
 
     !ListItem { value: 'red, green, blue', index: -1, separator: ', ' }
+
 
 ..  _yaml-nl2br:
 
@@ -612,6 +753,7 @@ Formats a number for people.
 
     !NumberFormat { value: '1234.5', decimals: 2, decimalPoint: ',', thousandsSeparator: ' ' }
 
+
 ..  _yaml-pad:
 
 !Pad
@@ -635,6 +777,7 @@ Makes a text longer, for example ``7`` to ``007``.
 ..  code-block:: yaml
 
     !Pad { value: '7', length: 3, with: '0', side: left }
+
 
 ..  _yaml-replace:
 
@@ -660,6 +803,7 @@ Replaces a part of a text.
 
     !Replace { value: !FieldValue, search: '/\s+/', replace: ' ', regularExpression: true }
 
+
 ..  _yaml-resizeimage:
 
 !ResizeImage
@@ -684,6 +828,7 @@ Makes the content of an image file smaller. See :ref:`resize-images`.
 
     !ResizeImage { value: !FileContent, maxWidth: 1500, maxHeight: 1500 }
 
+
 ..  _yaml-round:
 
 !Round
@@ -701,6 +846,53 @@ Rounds a number.
         -   Default: ``0``
     *   -   ``mode``
         -   ``nearest``, ``up``, or ``down``. Default: ``nearest``
+
+
+..  _yaml-savefile:
+
+!SaveFile
+~~~~~~~~~
+
+Saves a new file and returns it. Works with the content of a file, or with a file, which is copied then. Only for field, media, folder, and record buttons. See :ref:`files-and-images`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``name``
+        -   *Required.* Any text. It becomes a valid file name, and the extension is added.
+    *   -   ``folder``
+        -   The UID of the file storage and the path, such as ``1:/images/generated/``. Folders that do not exist are created. Default: see :ref:`file-folder`
+    *   -   ``metadata``
+        -   Texts for the metadata of the file, such as :yaml:`{ title: !Input { name: title } }`
+
+
+..  _yaml-slice:
+
+!Slice
+~~~~~~
+
+Takes some items from a list.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``offset``
+        -   How many items to skip. A negative number counts from the end. Default: ``0``
+    *   -   ``length``
+        -   How many items to take. Default: all up to the end
+
+..  code-block:: yaml
+
+    !Steps
+      - !JsonRequest { url: 'https://api.example.com/events' }
+      - !Slice { length: 5 }
+
 
 ..  _yaml-striphtml:
 
@@ -729,6 +921,30 @@ Takes a part of a text.
     *   -   ``length``
         -   Default: everything up to the end
 
+
+..  _yaml-texttemplate:
+
+!TextTemplate
+~~~~~~~~~~~~~
+
+Fills in ``{name}`` and ``{event.name}`` in a text. Nothing is escaped. Works with every kind of value. See :ref:`templates`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``template``
+        -   *Required.* The text. Can be another value, such as a :ref:`setting <yaml-setting>`.
+
+..  code-block:: yaml
+
+    !TextTemplate
+      template: 'Describe {title} in the language {language}.'
+      value: { title: !FieldValue, language: !Language }
+
+
 ..  _yaml-timestamp:
 
 !Timestamp
@@ -744,6 +960,7 @@ Turns a date into the number of seconds since 1970. An empty text stays empty.
         -   Description
     *   -   ``modify``
         -   A change, such as ``+1 week``
+
 
 ..  _yaml-trim:
 
@@ -784,6 +1001,45 @@ Adds text before and after. Spaces are kept.
 ..  code-block:: yaml
 
     !Wrap { value: !FieldValue, before: '« ', after: ' »' }
+
+
+..  _yaml-xmldecode:
+
+!XmlDecode
+~~~~~~~~~~
+
+Turns XML into an array. To read XML from a service, use :ref:`!XmlRequest <yaml-xmlrequest>`. See :ref:`read-xml` for the names in it,
+and the :ref:`limits <xml-limits>`.
+
+..  list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    *   -   Argument
+        -   Description
+    *   -   ``lists``
+        -   The names of elements that are always a list, also if there is only one
+
+..  code-block:: yaml
+
+    !XmlDecode { value: !FieldValue, lists: [item] }
+
+
+..  _yaml-xmlencode:
+
+!XmlEncode
+~~~~~~~~~~
+
+Turns data into XML. Everything below the tag is the data, so there are no arguments. There must be one outermost element. In
+steps, it is the previous result if there is nothing below the tag. See :ref:`write-xml`, and the :ref:`limits <xml-limits>`.
+
+..  code-block:: yaml
+
+    !XmlEncode
+      event:
+        _id: 42
+        title: !FieldValue
+
 
 ..  _stdwrap:
 
@@ -829,33 +1085,6 @@ These values replace the text functions of TypoScript's stdWrap. There is no fix
 
 Functions that evaluate their content or load something else, such as ``insertData`` and ``cObject``, have no replacement. See
 :ref:`security`.
-
-..  _reference-files:
-
-Files
------
-
-..  _yaml-savefile:
-
-!SaveFile
-~~~~~~~~~
-
-Saves a new file and returns it. Only for field, media, folder, and record buttons. See :ref:`files-and-images`.
-
-..  list-table::
-    :header-rows: 1
-    :widths: 25 75
-
-    *   -   Argument
-        -   Description
-    *   -   ``value``
-        -   The content of the file. *Required*, except in steps
-    *   -   ``name``
-        -   *Required.* Any text. It becomes a valid file name, and the extension is added.
-    *   -   ``folder``
-        -   The UID of the file storage and the path, such as ``1:/images/generated/``. Folders that do not exist are created. Default: see :ref:`file-folder`
-    *   -   ``metadata``
-        -   Texts for the metadata of the file, such as :yaml:`{ title: !Input { name: title } }`
 
 ..  _reference-flow:
 
@@ -913,17 +1142,8 @@ Remembers the result of another value. See :ref:`caching`.
 !Previous
 ~~~~~~~~~
 
-The result of the previous step in :ref:`!Steps <yaml-steps>`.
-
-..  list-table::
-    :header-rows: 1
-    :widths: 25 75
-
-    *   -   Argument
-        -   Description
-    *   -   ``path``
-        -   Gets a part of a list or an object, with dots between the levels. Default: the whole result
-
+The result of the previous step in :ref:`!Steps <yaml-steps>`. No arguments. To get a part of it, use
+:ref:`!Extract <yaml-extract>`.
 
 ..  _yaml-steps:
 

@@ -1,0 +1,10 @@
+integrations:
+  firstProducts: !MediaButton
+    label: 'Show First Products'
+    fileExtensions: [json]
+    value: !Steps
+      - !FileContent
+      - !JsonDecode
+      - !Extract { path: products }
+      - !Slice { length: 3 }
+      - !TextTemplate { template: '{value.0.name}, {value.1.name}, {value.2.name}' }

@@ -6,9 +6,9 @@ namespace Mabolek\Highlevel\Tests\Unit\Value;
 
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
-use Mabolek\Highlevel\Value\Source\ItemsPerPage;
-use Mabolek\Highlevel\Value\Source\PageNumber;
-use Mabolek\Highlevel\Value\Source\PageOffset;
+use Mabolek\Highlevel\Value\Source\Pagination\ItemsPerPage;
+use Mabolek\Highlevel\Value\Source\Pagination\PageNumber;
+use Mabolek\Highlevel\Value\Source\Pagination\PageOffset;
 use Mabolek\Highlevel\Value\ValueProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

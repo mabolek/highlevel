@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Http;
 
+use Mabolek\Highlevel\Data\InvalidDataException;
+use Mabolek\Highlevel\Data\Json;
 use Mabolek\Highlevel\Data\NestedArray;
 
 /**
@@ -26,39 +28,36 @@ final readonly class JsonClient
         return $this->request('GET', $url, query: $query, headers: $headers, errorPath: $errorPath, timeout: $timeout);
     }
 
-    public function post(string $url, array $json, array $headers = [], string $errorPath = ''): NestedArray
+    public function post(string $url, mixed $data, array $headers = [], string $errorPath = ''): NestedArray
     {
-        return $this->request('POST', $url, json: $json, headers: $headers, errorPath: $errorPath);
+        return $this->request('POST', $url, data: $data, headers: $headers, errorPath: $errorPath);
     }
 
     /**
      * If there is no answer at all, it throws a ConnectionException.
      *
+     * @param mixed $data Is sent as JSON, unless it is empty
      * @param string $errorPath Dot-delimited path to the error message in a failed response
      * @param int $timeout In seconds. TYPO3 has no limit by default, so a slow service could block the site.
-     * @param string $body Sent as it is, instead of $json
      * @throws InvalidResponseException
      */
     public function request(
         string $method,
         string $url,
         array $query = [],
-        array $json = [],
+        mixed $data = [],
         array $headers = [],
         string $errorPath = '',
         int $timeout = 30,
-        string $body = '',
     ): NestedArray {
-        $response = $this->httpClient->request(
-            $method,
-            $url,
-            $query,
-            $json,
-            $headers,
-            $errorPath,
-            $timeout,
-            $body
-        );
+        $body = '';
+
+        if (!in_array($data, [[], '', null], true)) {
+            $body = Json::encode($data);
+            $headers = HttpClient::addContentType($headers, 'application/json');
+        }
+
+        $response = $this->httpClient->request($method, $url, $query, $body, $headers, $errorPath, $timeout);
         $content = (string)$response->getBody();
 
         // Services that receive data often have nothing to say.
@@ -67,9 +66,12 @@ final readonly class JsonClient
         }
 
         try {
-            return new NestedArray((array)json_decode($content, true, flags: JSON_THROW_ON_ERROR));
-        } catch (\JsonException) {
-            throw new InvalidResponseException('The answer of the service is not JSON.', 1767267882);
+            return new NestedArray((array)Json::decode($content));
+        } catch (InvalidDataException $exception) {
+            throw new InvalidResponseException(
+                'The answer of the service cannot be used. ' . $exception->getMessage(),
+                1767267882
+            );
         }
     }
 }

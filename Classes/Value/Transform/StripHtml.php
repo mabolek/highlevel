@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
-use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Removes HTML tags.
  */
 #[YamlValue('StripHtml')]
-final readonly class StripHtml extends TextTransform
+final readonly class StripHtml implements ValueTransformer
 {
-    protected function transform(string $value, Context $context): string
+    public function __invoke(string $value): string
     {
         return strip_tags($value);
     }

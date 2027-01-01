@@ -21,8 +21,10 @@ Messages When Flushing the Cache
         -   The tag is misspelled, or it is a :ref:`value <values>` and belongs in ``value``. The message lists all kinds of integrations.
     *   -   Unknown value "!…"
         -   The name is misspelled, or the extension that provides the value is not installed. The message lists all available names.
-    *   -   … has no argument named "$…"
-        -   The key below a tag is misspelled.
+    *   -   "!…" has no "…"
+        -   The key below a tag is misspelled. The message lists the available ones.
+    *   -   "!…" needs …, but gets …
+        -   The value has the wrong type. For example, use :yaml:`!FileContent` to turn a file into text, or :yaml:`!Extract` to get a text from a list.
     *   -   Unknown named parameter $…
         -   A key of the integration itself is misspelled, or it belongs to another kind. For example, ``pagination`` is only for lists.
     *   -   "!…" needs "…"
@@ -39,8 +41,8 @@ Messages When Flushing the Cache
         -   Add :yaml:`!Previous` where the result belongs, or remove the step before.
     *   -   "…" of "!…" must be one of: …
         -   The option is misspelled. The message lists all of them.
-    *   -   "!JsonRequest" with "json" also needs a "method"
-        -   This also applies to ``body`` and the other requests. GET requests do not send data. Add :yaml:`method: POST`, or use ``query``.
+    *   -   "!JsonRequest" with "data" also needs a "method"
+        -   GET requests do not send data. Add :yaml:`method: POST`, or use ``query``.
     *   -   "!PageNumber" and "!PageOffset" load a part of the list …
         -   Tell Highlevel where the ``items`` and the ``total`` are in the response.
     *   -   With "total", the list never contains all items …
@@ -57,6 +59,10 @@ Messages When Flushing the Cache
         -   Follow the names in the message, and take one of them out.
     *   -   "!…" stands for "!Steps" and therefore takes no arguments
         -   Write the steps out, or use a PHP class.
+    *   -   "!Cache" cannot remember a file
+        -   Put :yaml:`!FileContent` before it, or leave the cache out.
+    *   -   … must implement ValueProvider or ValueTransformer
+        -   See :ref:`own-values`.
     *   -   Both … and … use #[YamlValue(…)]
         -   Two extensions use the same name. Rename one of them.
     *   -   no such table: cache_highlevel

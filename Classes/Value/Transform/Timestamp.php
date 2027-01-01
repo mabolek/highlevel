@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
-use Mabolek\Highlevel\Context\Context;
-use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Turns a date into the number of seconds since 1970. Nothing stays nothing.
  */
 #[YamlValue('Timestamp')]
-final readonly class Timestamp extends TextTransform
+final readonly class Timestamp implements ValueTransformer
 {
     /**
      * @param string $modify For example "+1 week"
      */
     public function __construct(
-        string|ValueProvider $value,
         private string $modify = '',
     ) {
-        parent::__construct($value);
     }
 
     /**
@@ -43,7 +40,7 @@ final readonly class Timestamp extends TextTransform
         return $timestamp;
     }
 
-    protected function transform(string $value, Context $context): string|int
+    public function __invoke(string $value): string|int
     {
         return trim($value) === '' ? '' : self::parse($value, $this->modify);
     }

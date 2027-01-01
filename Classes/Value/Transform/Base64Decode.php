@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Value\Transform;
 
-use Mabolek\Highlevel\Context\Context;
+use Mabolek\Highlevel\Value\ValueTransformer;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
  * Decodes a text, for example an image from an AI service. Also works for "data:" addresses.
  */
 #[YamlValue('Base64Decode')]
-final readonly class Base64Decode extends TextTransform
+final readonly class Base64Decode implements ValueTransformer
 {
-    protected function transform(string $value, Context $context): string
+    public function __invoke(string $value): string
     {
         $decoded = base64_decode((string)preg_replace('/^data:[^,]*;base64,/', '', $value), true);
 

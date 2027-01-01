@@ -6,7 +6,8 @@
 Localization
 ============
 
-Every text that you write for people can be a label in a language file. Use TYPO3's ``LLL:`` syntax, in YAML and in PHP:
+Every text that you write for people can be a label in a language file. Use TYPO3's ``LLL:`` syntax, in YAML and in PHP. In
+:ref:`data <translatable>`, also add :yaml:`!Translatable`:
 
 ..  code-block:: yaml
 
@@ -67,8 +68,10 @@ Where Labels Work
         -   ``label`` and ``description``
     *   -   **Input fields**
         -   ``label``, ``description``, ``default``, and the labels of ``items``
-    *   -   **Values**
-        -   Every text, also inside lists and the ``data`` of a request. For example, ``before`` and ``after`` of :ref:`!Wrap <yaml-wrap>`, ``template`` of :ref:`!TextTemplate <yaml-texttemplate>`, and ``message`` of :ref:`!StopWithError <yaml-stopwitherror>`
+    *   -   **Texts of values**
+        -   ``template`` of :ref:`!TextTemplate <yaml-texttemplate>`, ``message`` of :ref:`!StopWithError <yaml-stopwitherror>`, ``before`` and ``after`` of :ref:`!Wrap <yaml-wrap>`, ``append`` of :ref:`!Crop <yaml-crop>`, and all other arguments that are always a text
+    *   -   **Everything else in values**
+        -   Only with :ref:`!Translatable <translatable>`. Examples are ``data``, ``query``, ``value``, and the results of :ref:`conditions <conditions>`.
     *   -   **Exceptions in PHP**
         -   The message, if it starts with ``LLL:``
     *   -   **Fluid templates**
@@ -77,6 +80,40 @@ Where Labels Work
 Names, paths, and patterns cannot be labels, because they are the same in every language. :bash:`cache:flush` fails if you try.
 It does not check if a label exists. If one is missing in a value, the value fails with the name of the label. A missing label
 anywhere else is empty.
+
+..  _translatable:
+
+Labels in Data
+--------------
+
+What you send to a service can be anything, also a text that only looks like a label. It therefore stays as it is, unless you ask
+for a translation with :yaml:`!Translatable`. Use it for one text:
+
+..  code-block:: yaml
+
+    value: !JsonRequest
+      method: POST
+      url: 'https://service.example.com/summaries'
+      data:
+        instructions: !Translatable 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:prompt'
+        text: !FieldValue
+
+Or put it around a whole list or object. Every ``LLL:`` that you write below it is then translated, on all levels and also in the
+arguments of other values:
+
+..  code-block:: yaml
+
+    value: !JsonRequest
+      method: POST
+      url: 'https://service.example.com/summaries'
+      data: !Translatable
+        instructions: 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:prompt'
+        options:
+          style: 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:style.default'
+        text: !FieldValue
+
+Only what you write in YAML is translated, never the result of a value. If an editor enters a text that starts with ``LLL:``, it is
+sent as it is.
 
 Which Language Is Used
 ----------------------

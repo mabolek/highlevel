@@ -19,6 +19,7 @@ use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Request\JsonRequest;
+use Mabolek\Highlevel\Value\Structure;
 use Mabolek\Highlevel\Value\Transform\Option\LetterCase;
 use Mabolek\Highlevel\Value\TransformedValue;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -299,6 +300,19 @@ final class YamlPassTest extends YamlPassTestCase
                 "!JsonRequest { url: a, responsePath: 'LLL:b' }",
                 '"responsePath" of "!JsonRequest" cannot be a label.',
             ],
+            'tagged label for something that is not a text' => [
+                "!JsonRequest { url: a, responsePath: !Translatable 'LLL:b' }",
+                '"responsePath" of "!JsonRequest" cannot be a label.',
+            ],
+            'translatable without label' => ['!Wrap { value: !Translatable Hello }', '"!Translatable" needs a text'],
+            'translatable without anything' => [
+                '!Steps [ !FieldValue, !Translatable ]',
+                '"!Translatable" needs a text',
+            ],
+            'translatable structure without label' => [
+                '!JsonRequest { url: a, method: POST, data: !Translatable { b: c } }',
+                '"!Translatable" needs a text',
+            ],
             'if without else' => [
                 '!If { condition: !FieldValue, then: a }',
                 '"!If" needs "else", because it is not in "!Steps". To do nothing, use "else: !StopQuietly".',
@@ -377,25 +391,72 @@ final class YamlPassTest extends YamlPassTestCase
         self::assertSame(Previous::class, $steps[3]->getArgument('$value')->getClass());
     }
 
+    /**
+     * Everywhere else, a text could be data that only looks like a label.
+     */
     #[Test]
-    public function textsCanBeLabels(): void
+    public function onlyTextArgumentsAreLabelsWithoutTag(): void
     {
-        $value = $this->getButtonValue(
+        $data = $this->getButtonValue(
             "!JsonRequest { url: a, method: POST, data: { b: 'LLL:c', d: !Wrap { value: 'LLL:e', after: 'LLL:f' } } }"
-        );
-        $data = $value->getArgument('$data');
-        $wrap = $data['d']->getArgument('$transformer');
+        )->getArgument('$data');
 
-        $labels = [
-            'c' => $data['b'],
-            'e' => $data['d']->getArgument('$value'),
-            'f' => $wrap->getArgument('$after'),
+        self::assertSame('LLL:c', $data['b']);
+        self::assertSame('LLL:e', $data['d']->getArgument('$value'));
+        $this->assertLabel('LLL:f', $data['d']->getArgument('$transformer')->getArgument('$after'));
+    }
+
+    #[Test]
+    public function dataCanBeTranslatable(): void
+    {
+        $data = $this->getButtonValue(
+            "!JsonRequest { url: a, method: POST, data: { b: !Translatable 'LLL:c', d: 'LLL:e' } }"
+        )->getArgument('$data');
+
+        $this->assertLabel('LLL:c', $data['b']);
+        self::assertSame('LLL:e', $data['d']);
+    }
+
+    #[Test]
+    public function structureCanBeTranslatable(): void
+    {
+        $data = $this->getButtonValue(
+            "!JsonRequest { url: a, method: POST, data: !Translatable { b: ['LLL:c', d], e: !Wrap { value: 'LLL:f' }, "
+                . "g: !Translatable 'LLL:h' } }"
+        )->getArgument('$data');
+
+        $this->assertLabel('LLL:c', $data['b'][0]);
+        self::assertSame('d', $data['b'][1]);
+        $this->assertLabel('LLL:f', $data['e']->getArgument('$value'));
+        $this->assertLabel('LLL:h', $data['g']);
+    }
+
+    #[Test]
+    #[DataProvider('translatableStructureDataProvider')]
+    public function translatableStructureCanBeWholeValue(string $yaml, string $argument): void
+    {
+        $value = $this->getButtonValue($yaml);
+        $structure = $argument === '' ? $value : $value->getArgument($argument);
+        $structure = is_array($structure) ? $structure[0] : $structure;
+
+        self::assertSame(Structure::class, $structure->getClass());
+        $this->assertLabel('LLL:b', $structure->getArgument('$content')['a']);
+    }
+
+    public static function translatableStructureDataProvider(): array
+    {
+        return [
+            'value' => ["!Translatable { a: 'LLL:b' }", ''],
+            'step' => ["!Steps [ !Translatable { a: 'LLL:b' }, !IsEmpty ]", '$steps'],
+            'cache' => ["!Cache { lifetime: 5, value: !Translatable { a: 'LLL:b' } }", '$value'],
         ];
+    }
 
-        foreach ($labels as $name => $label) {
-            self::assertSame(Label::class, $label->getClass());
-            self::assertSame('LLL:' . $name, $label->getArgument('$label'));
-        }
+    private function assertLabel(string $expected, mixed $actual): void
+    {
+        self::assertInstanceOf(Definition::class, $actual);
+        self::assertSame(Label::class, $actual->getClass());
+        self::assertSame($expected, $actual->getArgument('$label'));
     }
 
     public static function checkDataProvider(): array

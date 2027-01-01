@@ -16,6 +16,7 @@ use Mabolek\Highlevel\Value\Flow\SwitchCase;
 use Mabolek\Highlevel\Value\Source\File;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\Request\Request;
+use Mabolek\Highlevel\Value\Structure;
 use Mabolek\Highlevel\Value\TransformedValue;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\ValueTransformer;
@@ -34,6 +35,8 @@ final class ValueConverter
 {
     /** The type of a value that never has a result, because it stops */
     private const STOPS = ['never'];
+
+    private const TRANSLATABLE = 'Translatable';
 
     private readonly CacheDefinitionFactory $cacheFactory;
 
@@ -58,7 +61,7 @@ final class ValueConverter
             );
         }
 
-        return $this->convertAny($value, $scope, null);
+        return $this->convertToDefinition($value, $scope, null);
     }
 
     /**
@@ -91,17 +94,32 @@ final class ValueConverter
         return false;
     }
 
+    /**
+     * For places that need an object. The result of "!Translatable" can also be an array.
+     */
+    private function convertToDefinition(TaggedValue $value, ValueScope $scope, ?StepPosition $position): Definition
+    {
+        $result = $this->convertAny($value, $scope, $position);
+
+        return $result instanceof Definition
+            ? $result
+            : DefinitionFactory::create(Structure::class, ['content' => $result]);
+    }
+
     private function convertAny(mixed $value, ValueScope $scope, ?StepPosition $position): mixed
     {
         if (is_array($value)) {
             return array_map(fn(mixed $item): mixed => $this->convertAny($item, $scope, $position), $value);
         }
 
-        if (Label::isLabel($value)) {
-            return DefinitionFactory::create(Label::class, ['label' => $value]);
+        if (!$value instanceof TaggedValue) {
+            return $value;
         }
 
-        return $value instanceof TaggedValue ? $this->convertTag($value, $scope, $position) : $value;
+        // A structure stays an array with labels inside, so it has no class of its own.
+        return $value->getTag() === self::TRANSLATABLE
+            ? $this->convertTranslatable($value->getValue(), $scope, $position)
+            : $this->convertTag($value, $scope, $position);
     }
 
     private function convertTag(TaggedValue $value, ValueScope $scope, ?StepPosition $position): Definition
@@ -311,7 +329,9 @@ final class ValueConverter
             throw new \InvalidArgumentException('"!SaveFile" cannot be inside of "!Cache".', 1767267929);
         }
 
-        $value = $this->convertAny($arguments['value'], $scope, $position);
+        $value = $arguments['value'] instanceof TaggedValue
+            ? $this->convertToDefinition($arguments['value'], $scope, $position)
+            : $arguments['value'];
         unset($arguments['value']);
 
         return $this->createCache($value, $arguments);
@@ -378,7 +398,7 @@ final class ValueConverter
         ?StepPosition $position,
     ): Definition {
         $this->checkArguments($name, $class, $arguments);
-        $this->checkLabels($name, $class, $arguments);
+        $arguments = $this->convertLabels($name, $class, $arguments);
 
         return DefinitionFactory::create(
             $class,
@@ -387,24 +407,72 @@ final class ValueConverter
     }
 
     /**
-     * Paths, patterns, and names are the same in every language.
+     * Arguments with the type "string|ValueProvider" are always a text, so a label needs no tag there. Anything else
+     * can be data, which stays as it is. Names, paths, and patterns are the same in every language.
      *
      * @param class-string $class
      * @throws \InvalidArgumentException
      */
-    private function checkLabels(string $name, string $class, array $arguments): void
+    private function convertLabels(string $name, string $class, array $arguments): array
     {
         foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+            $argument = $parameter->getName();
+            $value = $arguments[$argument] ?? null;
+            $isTagged = $value instanceof TaggedValue && $value->getTag() === self::TRANSLATABLE;
             $types = ValueType::fromReflection($parameter->getType(), false);
-            $canBeLabel = array_intersect($types, ['mixed', ValueProvider::class]) !== [];
 
-            if (!$canBeLabel && Label::isLabel($arguments[$parameter->getName()] ?? null)) {
+            if ((!$isTagged && !Label::isLabel($value)) || in_array('mixed', $types, true)) {
+                continue;
+            }
+
+            if (array_diff(['string', ValueProvider::class], $types) !== []) {
                 throw new \InvalidArgumentException(
-                    '"' . $parameter->getName() . '" of "!' . $name . '" cannot be a label.',
+                    '"' . $argument . '" of "!' . $name . '" cannot be a label.',
                     1767267964
                 );
             }
+
+            $arguments[$argument] = $isTagged ? $value : new TaggedValue(self::TRANSLATABLE, $value);
         }
+
+        return $arguments;
+    }
+
+    /**
+     * @throws \InvalidArgumentException
+     */
+    private function convertTranslatable(mixed $value, ValueScope $scope, ?StepPosition $position): mixed
+    {
+        if (Label::isLabel($value)) {
+            return DefinitionFactory::create(Label::class, ['label' => $value]);
+        }
+
+        $tagged = $this->tagLabels($value);
+
+        if (!is_array($value) || !$this->contains($tagged, [self::TRANSLATABLE], false)) {
+            throw new \InvalidArgumentException(
+                '"!Translatable" needs a text that starts with "LLL:", or a list or an object with such texts.',
+                1767267965
+            );
+        }
+
+        return $this->convertAny($tagged, $scope, $position);
+    }
+
+    /**
+     * Finds all labels in a structure, also in the arguments of other values.
+     */
+    private function tagLabels(mixed $value): mixed
+    {
+        return match (true) {
+            Label::isLabel($value) => new TaggedValue(self::TRANSLATABLE, $value),
+            is_array($value) => array_map($this->tagLabels(...), $value),
+            $value instanceof TaggedValue && $value->getTag() !== self::TRANSLATABLE => new TaggedValue(
+                $value->getTag(),
+                $this->tagLabels($value->getValue())
+            ),
+            default => $value,
+        };
     }
 
     /**
@@ -711,8 +779,7 @@ final class ValueConverter
                 continue;
             }
 
-            $definition = $this->convertAny($step, $scope, $position);
-
+            $definition = $this->convertToDefinition($step, $scope, $position);
             $types = $this->getTypes($definition, $position);
 
             if ($types === self::STOPS && $index < count($steps) - 1) {

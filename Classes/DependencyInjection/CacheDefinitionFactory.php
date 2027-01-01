@@ -16,6 +16,7 @@ use Mabolek\Highlevel\Value\Flow\StopQuietly;
 use Mabolek\Highlevel\Value\Flow\StopWithError;
 use Mabolek\Highlevel\Value\Flow\SwitchCase;
 use Mabolek\Highlevel\Value\Source\Request\Request;
+use Mabolek\Highlevel\Value\Structure;
 use Mabolek\Highlevel\Value\TransformedValue;
 use Symfony\Component\DependencyInjection\Definition;
 
@@ -34,6 +35,7 @@ final class CacheDefinitionFactory
         IfElse::class,
         StopQuietly::class,
         StopWithError::class,
+        Structure::class,
         SwitchCase::class,
     ];
 

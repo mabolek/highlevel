@@ -15,11 +15,8 @@ use Mabolek\Highlevel\Value\YamlValue;
 #[YamlValue('StopWithError')]
 final readonly class StopWithError implements ValueProvider
 {
-    /**
-     * @param mixed $message A text or a ValueProvider
-     */
     public function __construct(
-        private mixed $message,
+        private string|ValueProvider $message,
     ) {
     }
 

@@ -73,8 +73,12 @@ final class YamlPassCacheTest extends YamlPassTestCase
                 [FieldValue::class, File::class, WholeContext::class, RecordField::class],
             ],
             'label' => [
-                "!JsonRequest { url: 'https://example.com', query: { a: 'LLL:b' } }",
+                "!JsonRequest { url: 'https://example.com', query: { a: !Translatable 'LLL:b' } }",
                 [Label::class],
+            ],
+            'translatable structure' => [
+                "!Translatable { a: 'LLL:b', c: !FieldValue }",
+                [Label::class, FieldValue::class],
             ],
             'switch' => [
                 '!Switch { value: !FieldValue, cases: { a: !FileContent }, default: !StopQuietly }',

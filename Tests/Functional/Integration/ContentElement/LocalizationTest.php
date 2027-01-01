@@ -32,13 +32,15 @@ final class LocalizationTest extends AbstractContentElementTestCase
     #[Test]
     public function textsAreInLanguageOfPage(): void
     {
-        Service::answer('/greet', static fn(array $query): array => ['name' => $query['text']]);
+        Service::answer('/greet', static fn(array $query): array => [
+            'name' => $query['text'] . ' ' . $query['name'] . ' ' . substr($query['raw'], 0, 4),
+        ]);
         $this->createElement(10, self::EVENTS_PAGE, 'localizedelement');
         $this->createElement(11, self::EVENTS_PAGE, 'localizedelement', [], 1);
 
         // The cache must not mix up the languages.
-        self::assertStringContainsString('<p class="check">Hello you!</p>', $this->openAndGetBody('/events'));
-        self::assertStringContainsString('<p class="check">Hallo du!</p>', $this->openAndGetBody('/de/termine'));
+        self::assertStringContainsString('>Hello you! you LLL:</p>', $this->openAndGetBody('/events'));
+        self::assertStringContainsString('>Hallo du! du LLL:</p>', $this->openAndGetBody('/de/termine'));
         self::assertCount(2, Service::$requests);
     }
 

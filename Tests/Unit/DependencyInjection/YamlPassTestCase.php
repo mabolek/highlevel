@@ -10,6 +10,7 @@ use Mabolek\Highlevel\Integration\ContentElement\ContentElementIntegration;
 use Mabolek\Highlevel\Integration\DashboardWidget\DashboardWidgetIntegration;
 use Mabolek\Highlevel\Integration\FieldButton\FieldButtonIntegration;
 use Mabolek\Highlevel\Integration\FieldInformation\FieldInformationIntegration;
+use Mabolek\Highlevel\Localization\Label;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\CustomValue;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\ElementData;
 use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\FieldDescription;
@@ -72,6 +73,7 @@ abstract class YamlPassTestCase extends UnitTestCase
         'StopQuietly' => StopQuietly::class,
         'StopWithError' => StopWithError::class,
         'Switch' => SwitchCase::class,
+        'Translatable' => Label::class,
         'FieldValue' => FieldValue::class,
         'Extract' => Extract::class,
         'File' => File::class,

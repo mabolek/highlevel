@@ -86,6 +86,11 @@ Sources
         -   ✓
         -   ✓
         -   ✓
+    *   -   :ref:`!Translatable <yaml-translatable>`
+        -   A text from a language file
+        -   ✓
+        -   ✓
+        -   ✓
     *   -   :ref:`!XmlRequest <yaml-xmlrequest>`
         -   A response in XML
         -   ✓
@@ -303,6 +308,20 @@ the setting in uppercase. For ``apiKey`` in ``my_extension``, that is:
 
 PHP must be able to read the variable with :php:`getenv()`. With DDEV, put it in :file:`.ddev/.env`, keep that file out of
 Git, and run :bash:`ddev restart`.
+
+..  _yaml-translatable:
+
+!Translatable
+~~~~~~~~~~~~~
+
+Translates a text that starts with ``LLL:``, or all such texts in a list or an object. Everything below the tag belongs to it, so there
+are no arguments. Texts for people, such as ``message`` of :ref:`!StopWithError <yaml-stopwitherror>`, do not need it. See
+:ref:`translatable`.
+
+..  code-block:: yaml
+
+    !Translatable 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:prompt'
+
 
 ..  _reference-transforming:
 

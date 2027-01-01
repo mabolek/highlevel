@@ -18,7 +18,7 @@ Values can contain other values, so you can build what you need from small parts
         -   Values
     *   -   :ref:`Sources <sources>`
         -   Get something from somewhere
-        -   ``!JsonRequest``, ``!XmlRequest``, ``!HttpRequest``, ``!FieldValue``, ``!RecordField``, ``!File``, ``!Input``, ``!Setting``, ``!Language``, ``!ItemId``, ``!PageNumber``, ``!PageOffset``, ``!ItemsPerPage``
+        -   ``!JsonRequest``, ``!XmlRequest``, ``!HttpRequest``, ``!FieldValue``, ``!RecordField``, ``!File``, ``!Input``, ``!Setting``, ``!Translatable``, ``!Language``, ``!ItemId``, ``!PageNumber``, ``!PageOffset``, ``!ItemsPerPage``
     *   -   :ref:`Transforming <transforming>`
         -   Change a value
         -   ``!Trim``, ``!Crop``, ``!Replace``, ``!ChangeCase``, ``!Date``, ``!IfEmpty``, ``!JsonDecode``, ``!FileContent``, and more

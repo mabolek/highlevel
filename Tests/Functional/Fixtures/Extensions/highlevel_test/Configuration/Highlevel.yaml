@@ -73,6 +73,8 @@ integrations:
         text: !TextTemplate
           template: 'LLL:EXT:highlevel_test/Resources/Private/Language/locallang.xlf:greeting'
           value: { name: !Input { name: name } }
+        name: !Translatable 'LLL:EXT:highlevel_test/Resources/Private/Language/locallang.xlf:name'
+        raw: 'LLL:EXT:highlevel_test/Resources/Private/Language/locallang.xlf:name'
       cache: { lifetime: 60 }
   failingElement: !ItemContentElement
     label: 'Failing'

@@ -7,10 +7,13 @@ namespace Mabolek\Highlevel\Localization;
 use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\ValueProvider;
+use Mabolek\Highlevel\Value\YamlValue;
 
 /**
- * Every text in YAML that starts with "LLL:" becomes one of these.
+ * A text from a language file. In YAML, "!Translatable" can also be around a whole structure. Every "LLL:" in it then
+ * becomes one of these.
  */
+#[YamlValue('Translatable')]
 final readonly class Label implements ValueProvider, CacheKeyPart
 {
     public function __construct(

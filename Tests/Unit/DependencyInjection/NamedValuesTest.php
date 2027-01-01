@@ -14,7 +14,7 @@ use Symfony\Component\Yaml\Yaml;
 final class NamedValuesTest extends YamlPassTestCase
 {
     private const NAMED_VALUES = <<<'YAML'
-        Api: !RestRequest
+        Api: !JsonRequest
           url: 'https://api.example.com/{resource}'
           headers: { X-API-Key: secret, Accept: application/json }
           cache: { lifetime: 900, stale: 3600 }
@@ -51,7 +51,7 @@ final class NamedValuesTest extends YamlPassTestCase
                       json: { filter: { limit: 10 }, tags: [c] }
                     YAML,
                 <<<'YAML'
-                    !RestRequest
+                    !JsonRequest
                       url: 'https://api.example.com/{resource}'
                       headers: { X-API-Key: secret, Accept: text/json, X-Trace: 1 }
                       cache: ~
@@ -61,7 +61,7 @@ final class NamedValuesTest extends YamlPassTestCase
             'name based on another name' => [
                 '!EventsApi { cache: { lifetime: 5 }, headers: {}, json: {} }',
                 <<<'YAML'
-                    !RestRequest
+                    !JsonRequest
                       url: 'https://api.example.com/{resource}'
                       headers: {}
                       cache: { lifetime: 5, stale: 3600 }
@@ -98,11 +98,11 @@ final class NamedValuesTest extends YamlPassTestCase
     {
         $button = "integrations:\n  test: !FieldButton\n    field: tt_content.header\n    label: 'Test'\n    value: ";
         $named = $this->process(
-            "values:\n  Request: !RestRequest { url: 'https://example.com', cache: { lifetime: 60 } }\n"
+            "values:\n  Request: !JsonRequest { url: 'https://example.com', cache: { lifetime: 60 } }\n"
             . $button . '!Request { query: { text: !FieldValue } }'
         );
         $written = $this->process(
-            $button . "!RestRequest { url: 'https://example.com', cache: { lifetime: 60 }, "
+            $button . "!JsonRequest { url: 'https://example.com', cache: { lifetime: 60 }, "
             . 'query: { text: !FieldValue } }'
         );
 
@@ -140,7 +140,7 @@ final class NamedValuesTest extends YamlPassTestCase
               news: !ListContentElement
                 label: 'News'
                 fields: { perPage: { label: 'Items', type: number } }
-                value: !RestRequest { url: 'https://example.com', query: { offset: !Offset } }
+                value: !JsonRequest { url: 'https://example.com', query: { offset: !Offset } }
                 pagination: { itemsPerPage: !PerPage, items: data, total: total }
             YAML);
 

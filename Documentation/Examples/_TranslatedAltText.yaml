@@ -5,7 +5,7 @@ integrations:
     value: !Steps
       - !FileContent
       - !Base64Encode
-      - !RestRequest
+      - !JsonRequest
         method: POST
         url: 'https://alttext.ai/api/v1/images'
         headers:
@@ -19,7 +19,7 @@ integrations:
       # The three steps above only run once per image in 30 days.
       - !Cache { lifetime: 2592000 }
 
-      - !RestRequest
+      - !JsonRequest
         url: 'https://translate.example/v1/translate'
         query:
           target: nb

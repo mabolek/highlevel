@@ -7,7 +7,7 @@ namespace Mabolek\Highlevel\Value\Flow;
 use Mabolek\Highlevel\Cache\CacheKeyPart;
 use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Context\FieldContext;
-use Mabolek\Highlevel\Http\JsonResult;
+use Mabolek\Highlevel\Data\NestedArray;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Mabolek\Highlevel\Value\YamlValue;
 
@@ -30,7 +30,7 @@ final readonly class Previous implements ValueProvider, CacheKeyPart
     {
         $previous = $context->getPrevious() ?? ($context instanceof FieldContext ? $context->getValue() : '');
 
-        return $this->path === '' ? $previous : (new JsonResult((array)$previous))->get($this->path);
+        return $this->path === '' ? $previous : (new NestedArray((array)$previous))->get($this->path);
     }
 
     public function getCacheKeyPart(Context $context): string

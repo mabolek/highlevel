@@ -5,24 +5,24 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Unit\Value;
 
 use GuzzleHttp\Psr7\Response;
-use Mabolek\Highlevel\Tests\Unit\Http\JsonClientTestTrait;
+use Mabolek\Highlevel\Tests\Unit\Http\HttpClientTestTrait;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
-use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Source\JsonRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
-final class RestRequestTest extends UnitTestCase
+final class JsonRequestTest extends UnitTestCase
 {
     use ContextTestTrait;
-    use JsonClientTestTrait;
+    use HttpClientTestTrait;
 
     #[Test]
     public function valuesAreResolvedInAllPartsOfTheRequest(): void
     {
         $city = new Input('city');
-        $request = new RestRequest(
+        $request = new JsonRequest(
             $this->createJsonClient(new Response(200, [], '{"data":{"events":[1,2]}}')),
             'https://api.example.com/{city}/events',
             'data.events',
@@ -44,7 +44,7 @@ final class RestRequestTest extends UnitTestCase
     {
         $client = $this->createJsonClient(new Response(200, [], '{}'));
 
-        (new RestRequest($client, 'https://api.example.com/'))->resolve($this->createElementContext());
+        (new JsonRequest($client, 'https://api.example.com/'))->resolve($this->createElementContext());
 
         self::assertSame('GET', $this->getSentRequest()->getMethod());
     }
@@ -53,9 +53,9 @@ final class RestRequestTest extends UnitTestCase
     public function requestCanUseResultOfAnotherRequest(): void
     {
         $client = $this->createJsonClient(new Response(200, [], '{"token":"abc"}'), new Response(200, [], '{}'));
-        $token = new RestRequest($client, 'https://api.example.com/token', 'token');
+        $token = new JsonRequest($client, 'https://api.example.com/token', 'token');
 
-        (new RestRequest($client, 'https://api.example.com/', headers: ['X-Token' => $token]))
+        (new JsonRequest($client, 'https://api.example.com/', headers: ['X-Token' => $token]))
             ->resolve($this->createElementContext());
 
         self::assertSame('abc', $this->getSentRequest(1)->getHeaderLine('X-Token'));
@@ -97,7 +97,7 @@ final class RestRequestTest extends UnitTestCase
 
     private function resolveWithItemId(string $itemId): void
     {
-        (new RestRequest(
+        (new JsonRequest(
             $this->createJsonClient(new Response(200, [], '{}')),
             'https://api.example.com/events/{id}',
             urlVariables: ['id' => new ItemId()]

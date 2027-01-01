@@ -13,7 +13,7 @@ Never write keys in YAML or PHP files. Use :ref:`!Setting <yaml-setting>`, and s
 on the server.
 
 Send keys in ``headers`` if the service allows it. Addresses often end up in logs, also in those of the service.
-:yaml:`!RestRequest` and :php:`JsonClient` never show or log the address if a service cannot be reached. If you use another
+Requests in YAML, :php:`JsonClient`, :php:`XmlClient`, and :php:`HttpClient` never show or log the address if a service cannot be reached. If you use another
 HTTP client in a PHP class, its exceptions usually contain the address, and it is then in the TYPO3 log.
 
 Data From Services

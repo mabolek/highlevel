@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Integration\ContentElement;
 
 use Mabolek\Highlevel\Context\ContentElementContext;
+use Mabolek\Highlevel\Data\NestedArray;
 use Mabolek\Highlevel\Http\HttpStatusException;
-use Mabolek\Highlevel\Http\JsonResult;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
@@ -210,7 +210,7 @@ final readonly class ContentElementLoader
     private function getItems(array $element, array $data): array
     {
         $path = $element['pagination']['items'] ?? '';
-        $items = $path === '' ? $data : (new JsonResult($data))->get($path);
+        $items = $path === '' ? $data : (new NestedArray($data))->get($path);
 
         if (!is_array($items) || !array_is_list($items)) {
             throw new \UnexpectedValueException('The value must be a list. Is "responsePath" missing?', 1767267842);
@@ -227,7 +227,7 @@ final readonly class ContentElementLoader
             return count($items);
         }
 
-        $total = (new JsonResult($data))->get($path);
+        $total = (new NestedArray($data))->get($path);
 
         if (!is_numeric($total)) {
             throw new \UnexpectedValueException('The total at "' . $path . '" is not a number.', 1767267866);

@@ -1,7 +1,7 @@
 integrations:
   news: !ListContentElement
     label: 'News'
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://news.example.com/news'
       query:
         offset: !PageOffset
@@ -14,7 +14,7 @@ integrations:
       total: meta.total
     singleView:
       title: title
-      value: !RestRequest
+      value: !JsonRequest
         url: 'https://news.example.com/news/{id}'
         urlVariables:
           id: !ItemId

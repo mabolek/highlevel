@@ -217,7 +217,7 @@ address of the page:
 ..  code-block:: yaml
 
     singleView:
-      value: !RestRequest
+      value: !JsonRequest
         url: 'https://api.example.com/events/{id}'
         urlVariables:
           id: !ItemId

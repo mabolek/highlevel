@@ -5,115 +5,104 @@ declare(strict_types=1);
 namespace Mabolek\Highlevel\Tests\Functional\Value;
 
 use Mabolek\Highlevel\Context\FieldContext;
+use Mabolek\Highlevel\File\ExtensionDetector;
 use Mabolek\Highlevel\Tests\Functional\AbstractHighlevelTestCase;
 use Mabolek\Highlevel\Value\Transform\Option\ImageFormat;
 use Mabolek\Highlevel\Value\Transform\ResizeImage;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Imaging\GraphicalFunctions;
+use TYPO3\CMS\Core\Imaging\ImageProcessingResult;
 
+/**
+ * Only tests how TYPO3 is used. TYPO3 has its own tests for the image processing.
+ */
 final class ResizeImageTest extends AbstractHighlevelTestCase
 {
-    public static function sizeDataProvider(): array
-    {
-        return [
-            'wide' => ['png', 400, 200, 100, 100, null, [100, 50, IMAGETYPE_PNG]],
-            'high' => ['jpeg', 200, 400, 100, 100, null, [50, 100, IMAGETYPE_JPEG]],
-            'only too wide' => ['gif', 400, 20, 100, 100, null, [100, 5, IMAGETYPE_GIF]],
-            'webp' => ['webp', 400, 200, 100, 100, null, [100, 50, IMAGETYPE_WEBP]],
-            'bmp' => ['bmp', 400, 200, 100, 100, null, [100, 50, IMAGETYPE_BMP]],
-            'other format' => ['png', 400, 200, 100, 100, ImageFormat::Jpg, [100, 50, IMAGETYPE_JPEG]],
-            'small image in other format' => ['png', 40, 20, 100, 100, ImageFormat::Webp, [40, 20, IMAGETYPE_WEBP]],
-        ];
-    }
+    /** A PNG image with 1 x 1 pixels */
+    private const IMAGE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5E'
+        . 'rkJggg==';
 
     #[Test]
-    #[DataProvider('sizeDataProvider')]
-    public function imageIsResized(
-        string $type,
-        int $width,
-        int $height,
-        int $maxWidth,
-        int $maxHeight,
-        ?ImageFormat $format,
-        array $expected,
-    ): void {
-        $this->skipWithoutImageProcessing();
+    public function imageIsResizedByTypo3(): void
+    {
+        $image = base64_decode(self::IMAGE, true);
+        $target = $this->instancePath . '/typo3temp/small.jpg';
+        $source = '';
+        file_put_contents($target, 'small image');
 
-        $result = $this->resize(self::createImage($type, $width, $height), $maxWidth, $maxHeight, $format);
-        $size = getimagesizefromstring($result);
+        $graphicalFunctions = $this->createMock(GraphicalFunctions::class);
+        $graphicalFunctions->expects(self::once())->method('resize')->willReturnCallback(
+            static function (string $file, string $extension, mixed ...$arguments) use ($image, $target, &$source) {
+                $source = $file;
 
-        self::assertIsArray($size);
-        self::assertSame($expected, array_slice($size, 0, 3));
+                self::assertStringEndsWith('.png', $file);
+                self::assertStringEqualsFile($file, $image);
+                self::assertSame('jpg', $extension);
+                self::assertContains(['maxW' => 100, 'maxH' => 50], $arguments);
+
+                return new ImageProcessingResult($target, 100, 50);
+            }
+        );
+
+        self::assertSame('small image', $this->resize($image, ImageFormat::Jpg, $graphicalFunctions));
+        self::assertNotSame('', $source);
+        self::assertFileDoesNotExist($source);
+        self::assertFileDoesNotExist($target);
     }
 
     #[Test]
     public function smallImageIsNotChanged(): void
     {
-        $image = self::createImage('png', 100, 100);
+        $image = base64_decode(self::IMAGE, true);
 
-        self::assertSame($image, $this->resize($image, 100, 100, null));
-        self::assertSame($image, $this->resize($image, 100, 100, ImageFormat::Png));
-    }
-
-    public static function invalidDataProvider(): array
-    {
-        return [
-            'nothing' => [''],
-            'text' => ['Just a text'],
-            'SVG' => ['<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900"></svg>'],
-        ];
+        self::assertSame($image, $this->resize($image));
     }
 
     #[Test]
-    #[DataProvider('invalidDataProvider')]
-    public function otherContentThrowsException(string $content): void
+    public function originalIsNotUsedIfItIsTooLarge(): void
     {
-        $this->expectExceptionCode(1767267910);
-
-        $this->resize($content, 100, 100, null);
-    }
-
-    #[Test]
-    public function originalIsNotUsedIfImageProcessingIsTurnedOff(): void
-    {
-        $GLOBALS['TYPO3_CONF_VARS']['GFX']['processor_enabled'] = false;
+        // This is what TYPO3 does if image processing is turned off.
+        $graphicalFunctions = self::createStub(GraphicalFunctions::class);
+        $graphicalFunctions->method('resize')->willReturnCallback(
+            static fn(string $file): ImageProcessingResult => new ImageProcessingResult($file, 101, 50)
+        );
 
         $this->expectExceptionCode(1767267911);
 
-        $this->resize(self::createImage('png', 200, 200), 100, 100, null);
+        $this->resize(base64_decode(self::IMAGE, true), graphicalFunctions: $graphicalFunctions);
     }
 
     #[Test]
-    public function temporaryFilesAreRemoved(): void
+    public function otherContentThrowsException(): void
     {
-        $this->skipWithoutImageProcessing();
+        $this->expectExceptionCode(1767267911);
 
-        $files = fn(): array => [
-            ...(array)glob($this->instancePath . '/typo3temp/var/transient/*'),
-            ...(array)glob($this->instancePath . '/typo3temp/assets/images/*'),
-        ];
-        $before = $files();
-
-        $this->resize(self::createImage('png', 200, 200), 100, 100, null);
-
-        self::assertSame($before, $files());
+        $this->resize('Just a text');
     }
 
-    private function resize(string $content, int $maxWidth, int $maxHeight, ?ImageFormat $format): string
+    #[Test]
+    public function svgNeedsFormat(): void
     {
-        $context = new FieldContext('tt_content', 'header', '1', '', [], new ServerRequest());
+        $this->expectExceptionCode(1767267910);
 
-        return (string)(new ResizeImage($content, $maxWidth, $maxHeight, $format))->resolve($context);
+        $this->resize('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900"></svg>');
     }
 
-    private static function createImage(string $type, int $width, int $height): string
-    {
-        $image = imagecreatetruecolor($width, $height);
-        self::assertInstanceOf(\GdImage::class, $image);
-        ob_start();
-        ('image' . $type)($image);
+    private function resize(
+        string $content,
+        ?ImageFormat $format = null,
+        ?GraphicalFunctions $graphicalFunctions = null,
+    ): string {
+        $value = new ResizeImage(
+            $graphicalFunctions ?? $this->get(GraphicalFunctions::class),
+            $this->get(ExtensionDetector::class),
+            $content,
+            100,
+            50,
+            $format
+        );
 
-        return (string)ob_get_clean();
+        return (string)$value->resolve(new FieldContext('tt_content', 'header', '1', '', [], new ServerRequest()));
     }
 }

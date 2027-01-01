@@ -1,0 +1,9 @@
+integrations:
+  feed: !ListContentElement
+    label: 'News Feed'
+    value: !XmlRequest
+      url: 'https://news.example.com/feed.xml'
+      responsePath: rss.channel.item
+      lists: [item]
+      timeout: 5
+      cache: { lifetime: 900, stale: 86400 }

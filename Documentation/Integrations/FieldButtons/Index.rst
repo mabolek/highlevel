@@ -150,7 +150,7 @@ With ``fields``, the button opens a small form, and :yaml:`!Input` gets what was
             items:
               - { label: 'Factual', value: factual }
               - { label: 'Playful', value: playful }
-        value: !RestRequest
+        value: !JsonRequest
           method: POST
           url: 'https://api.example.com/titles'
           json:

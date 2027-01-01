@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mabolek\Highlevel\Http;
 
-use GuzzleHttp\RequestOptions;
+use Mabolek\Highlevel\Data\NestedArray;
 
 /**
  * Sends JSON, returns JSON, and turns every failure into an exception with a readable message.
@@ -22,11 +22,11 @@ final readonly class JsonClient
         array $headers = [],
         string $errorPath = '',
         int $timeout = 30,
-    ): JsonResult {
+    ): NestedArray {
         return $this->request('GET', $url, query: $query, headers: $headers, errorPath: $errorPath, timeout: $timeout);
     }
 
-    public function post(string $url, array $json, array $headers = [], string $errorPath = ''): JsonResult
+    public function post(string $url, array $json, array $headers = [], string $errorPath = ''): NestedArray
     {
         return $this->request('POST', $url, json: $json, headers: $headers, errorPath: $errorPath);
     }
@@ -36,7 +36,7 @@ final readonly class JsonClient
      *
      * @param string $errorPath Dot-delimited path to the error message in a failed response
      * @param int $timeout In seconds. TYPO3 has no limit by default, so a slow service could block the site.
-     * @throws HttpStatusException
+     * @param string $body Sent as it is, instead of $json
      * @throws InvalidResponseException
      */
     public function request(
@@ -47,44 +47,27 @@ final readonly class JsonClient
         array $headers = [],
         string $errorPath = '',
         int $timeout = 30,
-    ): JsonResult {
-        $options = [
-            RequestOptions::HEADERS => $headers,
-            RequestOptions::HTTP_ERRORS => false,
-            RequestOptions::TIMEOUT => $timeout,
-        ];
-
-        // Set only when used, because an empty query option would remove a query string that is part of the URL.
-        if ($query !== []) {
-            $options[RequestOptions::QUERY] = $query;
-        }
-
-        if ($json !== []) {
-            $options[RequestOptions::JSON] = $json;
-        }
-
-        $method = strtoupper($method);
-        $response = $this->httpClient->send($method, $url, $options);
-
-        $status = $response->getStatusCode();
-        $body = (string)$response->getBody();
-
-        if ($status >= 400) {
-            $detail = $errorPath === '' ? null : (new JsonResult((array)json_decode($body, true)))->find($errorPath);
-
-            throw new HttpStatusException(
-                'The service answered with status ' . $status . (is_string($detail) ? ': ' . $detail : '.'),
-                $status
-            );
-        }
+        string $body = '',
+    ): NestedArray {
+        $response = $this->httpClient->request(
+            $method,
+            $url,
+            $query,
+            $json,
+            $headers,
+            $errorPath,
+            $timeout,
+            $body
+        );
+        $content = (string)$response->getBody();
 
         // Services that receive data often have nothing to say.
-        if ($body === '' && ($status === 204 || $method !== 'GET')) {
-            return new JsonResult([]);
+        if ($content === '' && ($response->getStatusCode() === 204 || strtoupper($method) !== 'GET')) {
+            return new NestedArray([]);
         }
 
         try {
-            return new JsonResult((array)json_decode($body, true, flags: JSON_THROW_ON_ERROR));
+            return new NestedArray((array)json_decode($content, true, flags: JSON_THROW_ON_ERROR));
         } catch (\JsonException) {
             throw new InvalidResponseException('The answer of the service is not JSON.', 1767267882);
         }

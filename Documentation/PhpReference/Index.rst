@@ -85,10 +85,12 @@ The namespaces follow the same groups as this documentation. All start with :php
         -   ``Context``, ``FieldContext``, ``FolderContext``, ``ContentElementContext``, ``DashboardWidgetContext``
     *   -   ``Cache``
         -   ``DataCache``, ``CacheKeyPart``
+    *   -   ``Data``
+        -   ``NestedArray``
     *   -   ``File``
-        -   ``FileWriter``
+        -   ``FileWriter``, ``ExtensionDetector``
     *   -   ``Http``
-        -   ``HttpClient``, ``JsonClient``, ``JsonResult``, ``ConnectionException``, ``HttpStatusException``, ``InvalidResponseException``
+        -   ``JsonClient``, ``XmlClient``, ``HttpClient``, ``XmlParser``, ``ConnectionException``, ``HttpStatusException``, ``InvalidResponseException``
     *   -   ``Settings``
         -   ``ExtensionSetting``
 
@@ -186,7 +188,8 @@ Every failure throws an exception with a message that can be shown to editors:
         -   The answer is not JSON, for example a maintenance page. An empty answer is only accepted with status 204 or after sending data.
 
 
-The result is a :php:`JsonResult`:
+The result is a :php:`Mabolek\Highlevel\Data\NestedArray`. It gets parts of an array with several levels. You can also use it
+for your own arrays, with :php:`new NestedArray($data)`:
 
 ..  list-table::
     :header-rows: 1
@@ -195,7 +198,7 @@ The result is a :php:`JsonResult`:
     *   -   Use
         -   Description
     *   -   ``$result->get()``
-        -   The whole response as an array
+        -   The whole array
     *   -   ``$result->get('data.events')``
         -   The value at a path. Throws an exception if there is nothing.
     *   -   ``$result->string('alt_text')``
@@ -203,11 +206,13 @@ The result is a :php:`JsonResult`:
     *   -   ``$result->find('meta.next')``
         -   The value at a path, or ``null``
 
-HttpClient
-----------
+XmlClient and HttpClient
+------------------------
 
-:php:`Mabolek\Highlevel\Http\HttpClient` is for everything that is not JSON. :php:`download($url, $headers, $timeout)`
-returns the content of an address, and throws the first two exceptions above.
+Both only have the method :php:`request()`, with the same arguments and exceptions as in :php:`JsonClient`.
+
+*   :php:`XmlClient` also returns a :php:`NestedArray`. It has one more argument, ``lists``. See :ref:`read-xml`.
+*   :php:`HttpClient` returns the PSR-7 response.
 
 FileWriter
 ----------

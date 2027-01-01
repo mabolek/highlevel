@@ -176,7 +176,7 @@ final class SaveFileTest extends AbstractHighlevelTestCase
         $response = $this->clickInForm(['query' => 'file:///etc/passwd']);
 
         self::assertSame(
-            'Only addresses with http or https can be downloaded.',
+            'Only addresses with http or https can be used.',
             $this->getData($response)['message']
         );
     }
@@ -314,30 +314,13 @@ final class SaveFileTest extends AbstractHighlevelTestCase
         self::assertSame('This field needs a file, but got a text.', $this->getData($response)['message']);
     }
 
-    /**
-     * @return array<string, array{string, string, int}>
-     */
-    public static function copyDataProvider(): array
-    {
-        return [
-            'other format' => ['smallcopy', 'small.jpg', IMAGETYPE_JPEG],
-            'without format' => ['sameformat', 'same.png', IMAGETYPE_PNG],
-        ];
-    }
-
     #[Test]
-    #[DataProvider('copyDataProvider')]
-    public function copyIsResizedAndSavedNextToFile(string $button, string $name, int $type): void
+    public function copyIsSavedNextToFile(): void
     {
-        $this->skipWithoutImageProcessing();
+        $response = $this->useButton('highlevel-highlevel_test-copy', 'sys_file_metadata', '30');
 
-        $response = $this->useButton('highlevel-highlevel_test-' . $button, 'sys_file_metadata', '30');
-
-        self::assertSame(['isChanged' => true, 'text' => $name], $this->getData($response));
-
-        $size = getimagesizefromstring($this->getFile('1:/' . $name)->getContents());
-        self::assertIsArray($size);
-        self::assertSame([10, 5, $type], array_slice($size, 0, 3));
+        self::assertSame(['isChanged' => true, 'text' => 'copy.png'], $this->getData($response));
+        self::assertSame(self::createImage(40, 20), $this->getFile('1:/copy.png')->getContents());
     }
 
     #[Test]

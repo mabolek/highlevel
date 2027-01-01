@@ -11,7 +11,7 @@ integrations:
         label: 'Number of Events'
         type: number
         default: 5
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://api.example.com/events'
       query:
         city: !Input { name: city }
@@ -22,7 +22,7 @@ integrations:
     singleView:
       identifier: id
       title: name
-      value: !RestRequest
+      value: !JsonRequest
         url: 'https://api.example.com/events/{id}'
         urlVariables:
           id: !ItemId

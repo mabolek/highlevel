@@ -15,11 +15,11 @@ if you tell it to.
 Cache a Request
 ---------------
 
-Add ``cache`` to :yaml:`!RestRequest`:
+Add ``cache`` to :yaml:`!JsonRequest`, :yaml:`!XmlRequest`, or :yaml:`!HttpRequest`:
 
 ..  code-block:: yaml
 
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://api.example.com/events'
       cache: { lifetime: 900, stale: 86400 }
 

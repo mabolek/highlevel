@@ -30,7 +30,7 @@ Files and Folders
         value: !Steps
           - !FileContent
           - !Base64Encode
-          - !RestRequest
+          - !JsonRequest
             method: POST
             url: 'https://api.example.com/describe'
             json: { image: !Previous }
@@ -64,7 +64,7 @@ new file in it:
           city: { label: 'City', type: input, required: true }
         value: !SaveFile
           name: !Input { name: city }
-          value: !Download
+          value: !HttpRequest
             url: !Wrap
               before: 'https://maps.example.com/image?city='
               value: !UrlEncode { value: !Input { name: city } }
@@ -160,7 +160,7 @@ start something in another system:
       clearCdn: !RecordButton
         table: pages
         label: 'Clear CDN Cache'
-        value: !RestRequest
+        value: !JsonRequest
           method: POST
           url: 'https://cdn.example.com/purge'
           json: { page: !RecordField { name: slug } }

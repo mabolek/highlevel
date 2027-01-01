@@ -19,7 +19,7 @@ In YAML
         label: 'Weather'
         fields:
           city: { label: 'City', type: input, required: true }
-        value: !RestRequest
+        value: !JsonRequest
           url: 'https://api.example.com/weather'
           query:
             city: !Input { name: city }

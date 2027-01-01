@@ -11,7 +11,7 @@ use Mabolek\Highlevel\Value\YamlValue;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
- * The newest pages, as an example of data that does not come from a REST service.
+ * The newest pages, as an example of data that does not come from a web service.
  */
 #[YamlValue('my:LatestPages')]
 final readonly class LatestPages implements ValueProvider, CacheKeyPart

@@ -16,7 +16,7 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 final class JsonClientTest extends UnitTestCase
 {
-    use JsonClientTestTrait;
+    use HttpClientTestTrait;
 
     #[Test]
     public function getSendsQueryButNoBody(): void
@@ -117,7 +117,7 @@ final class JsonClientTest extends UnitTestCase
         $this->createJsonClient(new Response())->get('https:///?key=secret');
     }
 
-    public static function invalidResponseDataProvider(): array
+    public static function invalidNestedArrayProvider(): array
     {
         return [
             'maintenance page' => ['GET', '<html>Maintenance</html>'],
@@ -128,7 +128,7 @@ final class JsonClientTest extends UnitTestCase
     }
 
     #[Test]
-    #[DataProvider('invalidResponseDataProvider')]
+    #[DataProvider('invalidNestedArrayProvider')]
     public function responseThatIsNotJsonThrowsException(string $method, string $body): void
     {
         $this->expectException(InvalidResponseException::class);
@@ -136,7 +136,7 @@ final class JsonClientTest extends UnitTestCase
         $this->createJsonClient(new Response(200, [], $body))->request($method, 'https://api.example.com/');
     }
 
-    public static function emptyResponseDataProvider(): array
+    public static function emptyNestedArrayProvider(): array
     {
         return [
             'no content' => ['GET', 204],
@@ -145,7 +145,7 @@ final class JsonClientTest extends UnitTestCase
     }
 
     #[Test]
-    #[DataProvider('emptyResponseDataProvider')]
+    #[DataProvider('emptyNestedArrayProvider')]
     public function responseCanBeEmpty(string $method, int $status): void
     {
         $result = $this->createJsonClient(new Response($status))->request($method, 'https://api.example.com/');

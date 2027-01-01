@@ -31,16 +31,16 @@ Sources
         -   ✓
         -
         -
-    *   -   :ref:`!Download <yaml-download>`
-        -   The content of an address
-        -   ✓
-        -   ✓
-        -   ✓
     *   -   :ref:`!FileContent <yaml-filecontent>`
         -   The content of the file
         -   ✓
         -
         -
+    *   -   :ref:`!HttpRequest <yaml-httprequest>`
+        -   A response as it is
+        -   ✓
+        -   ✓
+        -   ✓
     *   -   :ref:`!Input <yaml-input>`
         -   What the editor entered
         -   Buttons with ``fields``
@@ -66,6 +66,11 @@ Sources
         -
         -   With ``pagination``
         -
+    *   -   :ref:`!JsonRequest <yaml-jsonrequest>`
+        -   A response in JSON
+        -   ✓
+        -   ✓
+        -   ✓
     *   -   :ref:`!Language <yaml-language>`
         -   The language of the page or record
         -   ✓
@@ -76,40 +81,16 @@ Sources
         -   ✓
         -   ✓
         -
-    *   -   :ref:`!RestRequest <yaml-restrequest>`
-        -   The response of a service
-        -   ✓
-        -   ✓
-        -   ✓
     *   -   :ref:`!Setting <yaml-setting>`
         -   An extension setting
         -   ✓
         -   ✓
         -   ✓
-
-..  _yaml-download:
-
-!Download
-~~~~~~~~~
-
-The content of a file at another address, such as an image. For data in JSON, use :ref:`!RestRequest <yaml-restrequest>`.
-
-..  list-table::
-    :header-rows: 1
-    :widths: 25 75
-
-    *   -   Argument
-        -   Description
-    *   -   ``url``
-        -   *Required.* Must start with ``http://`` or ``https://``. Can be another value.
-    *   -   ``headers``
-        -   Can contain other values.
-    *   -   ``timeout``
-        -   In seconds. Default: ``30``
-
-..  code-block:: yaml
-
-    !Download { url: 'https://images.example.com/logo.png' }
+    *   -   :ref:`!XmlRequest <yaml-xmlrequest>`
+        -   A response in XML
+        -   ✓
+        -   ✓
+        -   ✓
 
 ..  _yaml-fieldvalue:
 
@@ -213,12 +194,20 @@ Any field of the record next to the button, or of the content element.
 
 In a form, this is the text that was last saved. Only :yaml:`!FieldValue` includes changes that have not been saved.
 
-..  _yaml-restrequest:
+..  _yaml-httprequest:
 
-!RestRequest
-~~~~~~~~~~~~
+..  _yaml-jsonrequest:
 
-Sends a request to a service that answers with JSON.
+..  _yaml-xmlrequest:
+
+!JsonRequest, !XmlRequest, and !HttpRequest
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Send a request to a service. They only differ in what they do with the response:
+
+*   :yaml:`!JsonRequest` reads JSON and returns an array, or a part of it.
+*   :yaml:`!XmlRequest` reads XML and returns an array, or a part of it. See :ref:`read-xml` for the names in it.
+*   :yaml:`!HttpRequest` returns the response as it is.
 
 ..  list-table::
     :header-rows: 1
@@ -227,7 +216,7 @@ Sends a request to a service that answers with JSON.
     *   -   Argument
         -   Description
     *   -   ``url``
-        -   *Required.* The address. Can contain variables in curly brackets.
+        -   *Required.* The address. Must start with ``http://`` or ``https://``. Can contain variables in curly brackets.
     *   -   ``method``
         -   The HTTP method. Default: ``GET``
     *   -   ``urlVariables``
@@ -235,23 +224,27 @@ Sends a request to a service that answers with JSON.
     *   -   ``query``
         -   Parameters for the address, for example ``?city=Oslo``. Do not combine it with a query string in ``url``.
     *   -   ``json``
-        -   Data to send in the body of the request. Can have any number of levels. Also needs ``method``, for example ``POST``.
+        -   Data to send as JSON. Can have any number of levels. Also needs ``method``, for example ``POST``.
+    *   -   ``body``
+        -   A text or the content of a file to send as it is, instead of ``json``. Also needs ``method``. :yaml:`!XmlRequest` sends it as ``application/xml``, unless you set the ``Content-Type`` in ``headers``.
     *   -   ``headers``
         -   HTTP headers
     *   -   ``responsePath``
-        -   The part of the response to use, with dots between the levels. By default, you get everything.
+        -   The part of the response to use, with dots between the levels. By default, you get everything. Not for :yaml:`!HttpRequest`
+    *   -   ``lists``
+        -   Only for :yaml:`!XmlRequest`. The names of elements that are always a list, also if there is only one
     *   -   ``errorPath``
-        -   Where to find the message if the service answers with an error
+        -   Where to find the message if the service answers with an error in JSON or XML
     *   -   ``timeout``
         -   How long to wait for an answer, in seconds. Default: ``30``
     *   -   ``cache``
         -   ``lifetime`` and ``stale``, see :ref:`caching`. By default, the response is not cached.
 
-``url`` and all values in ``urlVariables``, ``query``, ``json``, and ``headers`` can be other values.
+``url``, ``body``, and all values in ``urlVariables``, ``query``, ``json``, and ``headers`` can be other values.
 
 ..  code-block:: yaml
 
-    !RestRequest
+    !JsonRequest
       url: 'https://shop.example.com/api/products/{category}'
       urlVariables:
         category: !Input { name: category }
@@ -264,7 +257,19 @@ Sends a request to a service that answers with JSON.
       timeout: 5
       cache: { lifetime: 900, stale: 86400 }
 
-Every status from 400 is an error. TYPO3's own settings for HTTP requests, such as a proxy, also apply.
+..  code-block:: yaml
+
+    !XmlRequest
+      url: 'https://news.example.com/feed.xml'
+      responsePath: rss.channel.item
+      lists: [item, category]
+
+..  code-block:: yaml
+
+    !HttpRequest { url: 'https://images.example.com/logo.png' }
+
+Every status from 400 is an error. TYPO3's own settings for HTTP requests, such as a proxy, also apply. XML that defines its
+own entities is refused, because it can be used for attacks.
 
 ..  _yaml-setting:
 
@@ -524,7 +529,7 @@ Uses something else if a text is empty or has only spaces, or if a list has no i
     *   -   Argument
         -   Description
     *   -   ``then``
-        -   *Required.* A text or another value. It is only loaded if it is needed, so it can also be a second :yaml:`!RestRequest`.
+        -   *Required.* A text or another value. It is only loaded if it is needed, so it can also be a second :yaml:`!JsonRequest`.
 
 ..  code-block:: yaml
 
@@ -754,7 +759,7 @@ No arguments except ``value``.
 !UrlEncode
 ~~~~~~~~~~
 
-Encodes a text for an address. :yaml:`!RestRequest` already does this for ``query`` and ``urlVariables``.
+Encodes a text for an address. Requests already do this for ``query`` and ``urlVariables``.
 
 No arguments except ``value``.
 

@@ -39,8 +39,8 @@ Messages When Flushing the Cache
         -   Add :yaml:`!Previous` where the result belongs, or remove the step before.
     *   -   "…" of "!…" must be one of: …
         -   The option is misspelled. The message lists all of them.
-    *   -   "!RestRequest" with "json" also needs a "method"
-        -   GET requests do not send data. Add :yaml:`method: POST`, or use ``query``.
+    *   -   "!JsonRequest" with "json" also needs a "method"
+        -   This also applies to ``body`` and the other requests. GET requests do not send data. Add :yaml:`method: POST`, or use ``query``.
     *   -   "!PageNumber" and "!PageOffset" load a part of the list …
         -   Tell Highlevel where the ``items`` and the ``total`` are in the response.
     *   -   With "total", the list never contains all items …
@@ -84,8 +84,9 @@ The File Is Not Saved
 
 *   "You cannot add files to the folder": The editor needs write access to the folder, also if it is in ``folder``.
 *   "There is no folder for uploads": The editor has no file mount. Set ``folder``, or give the editor one.
-*   "The text is not encoded with Base64": The service probably returned an address. Use :yaml:`!Download`.
-*   "Only images with pixels can be resized": The file is an SVG or not an image.
+*   "The text is not encoded with Base64": The service probably returned an address or the file itself. Use :yaml:`!HttpRequest`.
+*   "TYPO3 could not resize the image": The file is not an image, or image processing does not work. You can check that in
+    :guilabel:`Admin Tools > Environment`.
 *   Does the field allow this type of file, and is there room for one more?
 
 The Content Element Stays Empty
@@ -106,7 +107,6 @@ define :typoscript:`lib.contentElement` in your site package.
 Known Limitations
 -----------------
 
-*   :yaml:`!RestRequest` only sends and understands JSON.
 *   Lists have no search or sitemap.
 *   If a page contains two lists with pagination, opening another page of one list resets the other.
 *   Pagination needs the number of all items. Services that only say whether there are more need a PHP class.

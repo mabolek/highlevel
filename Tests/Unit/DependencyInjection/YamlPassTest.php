@@ -14,7 +14,7 @@ use Mabolek\Highlevel\Tests\Unit\DependencyInjection\Fixtures\UpperCase;
 use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\FieldValue;
-use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Source\JsonRequest;
 use Mabolek\Highlevel\Value\Transform\ChangeCase;
 use Mabolek\Highlevel\Value\Transform\Option\LetterCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -97,9 +97,9 @@ final class YamlPassTest extends YamlPassTestCase
     #[Test]
     public function argumentsBecomeConstructorArguments(): void
     {
-        $value = $this->getButtonValue("!RestRequest { url: 'https://example.com', query: { q: !FieldValue } }");
+        $value = $this->getButtonValue("!JsonRequest { url: 'https://example.com', query: { q: !FieldValue } }");
 
-        self::assertSame(RestRequest::class, $value->getClass());
+        self::assertSame(JsonRequest::class, $value->getClass());
         self::assertSame('https://example.com', $value->getArgument('$url'));
         self::assertSame(FieldValue::class, $value->getArgument('$query')['q']->getClass());
     }
@@ -151,11 +151,11 @@ final class YamlPassTest extends YamlPassTestCase
                 label: 'Events'
                 fields:
                   limit: { label: 'Limit', type: number }
-                value: !RestRequest { url: 'https://example.com', query: { offset: !PageOffset } }
+                value: !JsonRequest { url: 'https://example.com', query: { offset: !PageOffset } }
                 pagination: { itemsPerPage: !Input { name: limit }, items: data, total: total }
                 singleView:
                   title: name
-                  value: !RestRequest { url: 'https://example.com/{id}', urlVariables: { id: !ItemId } }
+                  value: !JsonRequest { url: 'https://example.com/{id}', urlVariables: { id: !ItemId } }
             YAML);
         $id = 'highlevel.my_extension.contentElement.events';
         $tag = $container->getDefinition($id)->getTag(ContentElementPass::TAG)[0];
@@ -188,7 +188,7 @@ final class YamlPassTest extends YamlPassTestCase
 
     public static function invalidButtonValueDataProvider(): array
     {
-        $request = "!RestRequest { url: 'https://example.com', %s }";
+        $request = "!JsonRequest { url: 'https://example.com', %s }";
 
         return [
             'missing value for button' => ['~', '"value" must be'],
@@ -209,7 +209,7 @@ final class YamlPassTest extends YamlPassTestCase
             ],
             'missing argument' => ['!Crop { value: !FieldValue }', '"!Crop" needs "maxCharacters".'],
             'missing option' => ['!ChangeCase { value: !FieldValue }', '"!ChangeCase" needs "to".'],
-            'missing address' => ['!RestRequest { method: GET }', '"!RestRequest" needs "url".'],
+            'missing address' => ['!JsonRequest { method: GET }', '"!JsonRequest" needs "url".'],
             'unknown option' => [
                 '!ChangeCase { value: !FieldValue, to: big }',
                 '"to" of "!ChangeCase" must be one of: upper, lower, capitalize,',
@@ -219,6 +219,14 @@ final class YamlPassTest extends YamlPassTestCase
                 'must be one of: upper',
             ],
             'json without method' => [sprintf($request, 'json: { a: 1 }'), 'also needs a "method"'],
+            'body without method' => [
+                "!XmlRequest { url: 'https://example.com', body: a }",
+                '"!XmlRequest" with "body" also needs a "method"',
+            ],
+            'json and body' => [
+                "!HttpRequest { url: 'https://example.com', method: POST, json: { a: 1 }, body: a }",
+                '"json" or "body"',
+            ],
             'cache of request is not a list' => [sprintf($request, 'cache: 900'), '"cache" needs a "lifetime"'],
             'cache of request without lifetime' => [sprintf($request, 'cache: { stale: 5 }'), 'needs a "lifetime"'],
             'unknown cache option' => [
@@ -246,7 +254,7 @@ final class YamlPassTest extends YamlPassTestCase
 
     public static function invalidContentElementValueDataProvider(): array
     {
-        $request = "!RestRequest { url: 'https://example.com', query: { a: %s } }";
+        $request = "!JsonRequest { url: 'https://example.com', query: { a: %s } }";
 
         return [
             'missing value' => ['~', '"value" must be'],
@@ -273,8 +281,8 @@ final class YamlPassTest extends YamlPassTestCase
 
     public static function invalidPaginationDataProvider(): array
     {
-        $all = "!RestRequest { url: 'https://example.com' }";
-        $split = "!RestRequest { url: 'https://example.com', query: { offset: !PageOffset } }";
+        $all = "!JsonRequest { url: 'https://example.com' }";
+        $split = "!JsonRequest { url: 'https://example.com', query: { offset: !PageOffset } }";
 
         return [
             'number only' => [$all, '10', '"pagination" needs options'],
@@ -483,10 +491,10 @@ final class YamlPassTest extends YamlPassTestCase
                 value: !FieldValue
               weather: !ItemContentElement
                 label: 'Weather'
-                value: !RestRequest { url: 'https://example.com' }
+                value: !JsonRequest { url: 'https://example.com' }
               events: !ListContentElement
                 label: 'Events'
-                value: !RestRequest { url: 'https://example.com' }
+                value: !JsonRequest { url: 'https://example.com' }
             YAML);
 
         self::assertCount(1, $container->findTaggedServiceIds(FieldButtonRegistry::class));

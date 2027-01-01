@@ -10,7 +10,7 @@ use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\Input;
-use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Source\Request;
 use Mabolek\Highlevel\Value\ValueProvider;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Yaml\Tag\TaggedValue;
@@ -40,7 +40,7 @@ final class ValueConverter
     {
         if (!$value instanceof TaggedValue) {
             throw new \InvalidArgumentException(
-                '"value" must be a class name or a tag such as "!RestRequest".',
+                '"value" must be a class name or a tag such as "!JsonRequest".',
                 1767267836
             );
         }
@@ -92,10 +92,16 @@ final class ValueConverter
         $class = $this->findClass($name);
         $this->checkAvailability($name, $class, $value->getValue(), $scope, $inSteps);
 
-        return match ($class) {
-            Steps::class => $this->convertSteps($value->getValue(), $scope),
-            Cache::class => $this->convertCache($this->getArguments($value), $scope, $inSteps),
-            RestRequest::class => $this->convertRequest($this->getArguments($value), $scope, $inSteps),
+        return match (true) {
+            $class === Steps::class => $this->convertSteps($value->getValue(), $scope),
+            $class === Cache::class => $this->convertCache($this->getArguments($value), $scope, $inSteps),
+            is_subclass_of($class, Request::class) => $this->convertRequest(
+                $name,
+                $class,
+                $this->getArguments($value),
+                $scope,
+                $inSteps
+            ),
             default => $this->convertObject($name, $class, $this->getArguments($value), $scope, $inSteps),
         };
     }
@@ -176,11 +182,29 @@ final class ValueConverter
         return $this->cacheFactory->create($value, $arguments);
     }
 
-    private function convertRequest(array $arguments, ValueScope $scope, bool $inSteps): Definition
-    {
-        if (isset($arguments['json']) && !isset($arguments['method'])) {
+    /**
+     * @param class-string<Request> $class
+     * @throws \InvalidArgumentException
+     */
+    private function convertRequest(
+        string $name,
+        string $class,
+        array $arguments,
+        ValueScope $scope,
+        bool $inSteps,
+    ): Definition {
+        $data = array_keys(array_intersect_key($arguments, ['json' => true, 'body' => true]));
+
+        if (count($data) > 1) {
             throw new \InvalidArgumentException(
-                '"!RestRequest" with "json" also needs a "method", such as POST. '
+                '"!' . $name . '" can have "json" or "body", but not both.',
+                1767267932
+            );
+        }
+
+        if ($data !== [] && !isset($arguments['method'])) {
+            throw new \InvalidArgumentException(
+                '"!' . $name . '" with "' . $data[0] . '" also needs a "method", such as POST. '
                 . 'The default is GET, which sends no data.',
                 1767267871
             );
@@ -188,7 +212,7 @@ final class ValueConverter
 
         $cache = $arguments['cache'] ?? null;
         unset($arguments['cache']);
-        $request = $this->convertObject('RestRequest', RestRequest::class, $arguments, $scope, $inSteps);
+        $request = $this->convertObject($name, $class, $arguments, $scope, $inSteps);
 
         if ($cache === null) {
             return $request;

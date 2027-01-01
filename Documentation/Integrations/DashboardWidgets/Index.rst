@@ -21,7 +21,7 @@ Show a Number or a Text
     integrations:
       visitors: !DashboardWidget
         label: 'Visitors Today'
-        value: !RestRequest
+        value: !JsonRequest
           url: 'https://api.example.com/statistics'
           responsePath: today.visitors
           cache: { lifetime: 600 }
@@ -42,7 +42,7 @@ and the address are:
         label: 'Open Issues'
         height: medium
         width: medium
-        value: !RestRequest
+        value: !JsonRequest
           url: 'https://api.example.com/issues'
           cache: { lifetime: 600 }
         itemTitle: title
@@ -68,7 +68,7 @@ several times with different settings:
             items:
               - { label: 'Celsius', value: c }
               - { label: 'Fahrenheit', value: f }
-        value: !RestRequest
+        value: !JsonRequest
           url: 'https://api.example.com/weather'
           query:
             city: !Input { name: city }
@@ -91,7 +91,7 @@ For everything else, use a Fluid template. The value is in ``{value}``, and the 
       sales: !DashboardWidget
         label: 'Sales'
         template: Sales
-        value: !RestRequest { url: 'https://api.example.com/sales', cache: { lifetime: 600 } }
+        value: !JsonRequest { url: 'https://api.example.com/sales', cache: { lifetime: 600 } }
 
 ..  code-block:: html
     :caption: EXT:my_extension/Resources/Private/DashboardWidgets/Sales.fluid.html

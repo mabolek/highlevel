@@ -2,7 +2,7 @@ values:
   ShoutedContent: !Steps
     - !FileContent
     - !test:Shout
-  ServiceRequest: !RestRequest
+  ServiceRequest: !JsonRequest
     url: 'https://service.example.com/{path}'
     headers:
       X-API-Key: !Setting { extension: highlevel_test, name: apiKey }
@@ -28,7 +28,7 @@ integrations:
     value: !Steps
       - !FileContent
       - !Base64Encode
-      - !RestRequest
+      - !JsonRequest
         method: POST
         url: 'https://service.example.com/describe'
         headers:
@@ -104,7 +104,7 @@ integrations:
       count: { label: 'Count', type: number, default: 2 }
       draft: { label: 'Draft', type: check }
     value: !Steps
-      - !RestRequest
+      - !JsonRequest
         method: POST
         url: 'https://service.example.com/images'
         json:
@@ -127,7 +127,7 @@ integrations:
     label: 'Get Image'
     fields: { query: { label: 'Query', type: input, required: true } }
     value: !SaveFile
-      value: !Download { url: !Input { name: query } }
+      value: !HttpRequest { url: !Input { name: query } }
       name: 'photo.jpeg'
       folder: '1:/photos/new/'
   imageForRecord: !RecordButton
@@ -135,7 +135,7 @@ integrations:
     label: 'Get Image'
     field: media
     value: !SaveFile
-      value: !Download { url: 'https://service.example.com/photo' }
+      value: !HttpRequest { url: 'https://service.example.com/photo' }
       name: !RecordField { name: uid }
       folder: '1:/photos/'
   textForFiles: !RecordButton
@@ -143,18 +143,12 @@ integrations:
     label: 'Wrong'
     field: media
     value: !Wrap { value: 'text' }
-  smallCopy: !MediaButton
-    label: 'Small Copy'
+  copy: !MediaButton
+    label: 'Copy'
     fileExtensions: [png]
     value: !SaveFile
-      value: !ResizeImage { value: !FileContent, maxWidth: 10, maxHeight: 10, format: jpg }
-      name: 'small'
-  sameFormat: !MediaButton
-    label: 'Small Copy, Same Format'
-    fileExtensions: [png]
-    value: !SaveFile
-      value: !ResizeImage { value: !FileContent, maxWidth: 10, maxHeight: 10 }
-      name: 'same'
+      value: !ResizeImage { value: !FileContent, maxWidth: 100, maxHeight: 100 }
+      name: 'copy'
   orders: !DashboardWidget
     label: 'Orders'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
@@ -164,7 +158,7 @@ integrations:
       limit: { label: 'Limit', type: number, default: 3 }
       details: { label: 'Details', type: check }
       search: { label: 'Search', type: input, description: 'Part of the name' }
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://service.example.com/orders'
       query:
         status: !Input { name: status }
@@ -175,18 +169,18 @@ integrations:
     itemLink: url
   answer: !DashboardWidget
     label: 'Answer'
-    value: !RestRequest { url: 'https://service.example.com/answer', responsePath: answer }
+    value: !JsonRequest { url: 'https://service.example.com/answer', responsePath: answer }
   ownWidget: !DashboardWidget
     label: 'Own'
     template: Own
-    value: !RestRequest { url: 'https://service.example.com/answer' }
+    value: !JsonRequest { url: 'https://service.example.com/answer' }
 
   events: !ListContentElement
     label: 'Events'
     icon: 'EXT:highlevel_test/Resources/Public/Icons/Test.svg'
     fields:
       city: { label: 'City', type: input }
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://service.example.com/events'
       query:
         city: !Input { name: city }
@@ -194,7 +188,7 @@ integrations:
       cache: { lifetime: 900, stale: 86400 }
     singleView:
       title: name
-      value: !RestRequest
+      value: !JsonRequest
         url: 'https://service.example.com/events/{id}'
         urlVariables: { id: !ItemId }
         cache: { lifetime: 900, stale: 86400 }
@@ -203,7 +197,7 @@ integrations:
     label: 'Concerts'
     fields:
       city: { label: 'City', type: input }
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://service.example.com/concerts'
       query:
         city: !Input { name: city }
@@ -214,7 +208,7 @@ integrations:
   # No request for single items, and nothing is cached except for the page
   simple: !ListContentElement
     label: 'Simple'
-    value: !RestRequest { url: 'https://service.example.com/simple' }
+    value: !JsonRequest { url: 'https://service.example.com/simple' }
     singleView:
       identifier: sku
     template: Events
@@ -224,13 +218,13 @@ integrations:
     label: 'News'
     fields:
       perPage: { label: 'Items per Page', type: number, default: 2 }
-    value: !RestRequest { url: 'https://service.example.com/news', cache: { lifetime: 900 } }
+    value: !JsonRequest { url: 'https://service.example.com/news', cache: { lifetime: 900 } }
     pagination:
       itemsPerPage: !Input { name: perPage }
 
   splitNews: !ListContentElement
     label: 'Split News'
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://service.example.com/split'
       query: { offset: !PageOffset, limit: !ItemsPerPage }
       cache: { lifetime: 900 }

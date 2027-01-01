@@ -19,13 +19,12 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 final readonly class FileWriter
 {
     private const MAXIMUM_LENGTH_OF_NAME = 80;
-    /** TYPO3 knows several extensions for these types. The first one is not always the usual one. */
-    private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/svg+xml' => 'svg', 'text/plain' => 'txt'];
 
     public function __construct(
         private ResourceFactory $resourceFactory,
         private StorageRepository $storageRepository,
         private MimeTypeDetector $mimeTypeDetector,
+        private ExtensionDetector $extensionDetector,
     ) {
     }
 
@@ -123,9 +122,8 @@ final readonly class FileWriter
 
     private function createName(string $name, string $content): string
     {
-        $mimeType = (string)(new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
-        $extensions = $this->mimeTypeDetector->getFileExtensionsForMimeType($mimeType);
-        $extension = self::EXTENSIONS[$mimeType] ?? $extensions[0] ?? '';
+        $extensions = $this->extensionDetector->detect($content);
+        $extension = $extensions[0] ?? '';
         $nameExtension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         $nameTypes = $this->mimeTypeDetector->getMimeTypesForFileExtension($nameExtension);
 
@@ -133,7 +131,7 @@ final readonly class FileWriter
         if ($nameTypes !== []) {
             $name = pathinfo($name, PATHINFO_FILENAME);
 
-            if (in_array($nameExtension, $extensions, true) || $this->canBeText($mimeType, $nameTypes)) {
+            if (in_array($nameExtension, $extensions, true) || $this->canBeText($extension, $nameTypes)) {
                 $extension = $nameExtension;
             }
         }
@@ -151,8 +149,8 @@ final readonly class FileWriter
      *
      * @param list<string> $nameTypes
      */
-    private function canBeText(string $mimeType, array $nameTypes): bool
+    private function canBeText(string $extension, array $nameTypes): bool
     {
-        return $mimeType === 'text/plain' && preg_grep('#^(text|application)/#', $nameTypes) !== [];
+        return $extension === 'txt' && preg_grep('#^(text|application)/#', $nameTypes) !== [];
     }
 }

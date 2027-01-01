@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Tests\Unit\Http;
+namespace Mabolek\Highlevel\Tests\Unit\Data;
 
-use Mabolek\Highlevel\Http\JsonResult;
+use Mabolek\Highlevel\Data\NestedArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
-final class JsonResultTest extends UnitTestCase
+final class NestedArrayTest extends UnitTestCase
 {
-    private JsonResult $subject;
+    private NestedArray $subject;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->subject = new JsonResult(['data' => ['name' => 'Concert', 'price' => 12, 'tags' => ['a', 'b']]]);
+        $this->subject = new NestedArray(['data' => ['name' => 'Concert', 'price' => 12, 'tags' => ['a', 'b']]]);
     }
 
     #[Test]

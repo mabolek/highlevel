@@ -21,15 +21,17 @@ use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\FileContent;
+use Mabolek\Highlevel\Value\Source\HttpRequest;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
 use Mabolek\Highlevel\Value\Source\ItemsPerPage;
+use Mabolek\Highlevel\Value\Source\JsonRequest;
 use Mabolek\Highlevel\Value\Source\Language;
 use Mabolek\Highlevel\Value\Source\PageNumber;
 use Mabolek\Highlevel\Value\Source\PageOffset;
 use Mabolek\Highlevel\Value\Source\RecordField;
-use Mabolek\Highlevel\Value\Source\RestRequest;
 use Mabolek\Highlevel\Value\Source\Setting;
+use Mabolek\Highlevel\Value\Source\XmlRequest;
 use Mabolek\Highlevel\Value\Transform\Base64Encode;
 use Mabolek\Highlevel\Value\Transform\ChangeCase;
 use Mabolek\Highlevel\Value\Transform\Crop;
@@ -59,7 +61,9 @@ abstract class YamlPassTestCase extends UnitTestCase
         'PageOffset' => PageOffset::class,
         'Previous' => Previous::class,
         'RecordField' => RecordField::class,
-        'RestRequest' => RestRequest::class,
+        'HttpRequest' => HttpRequest::class,
+        'JsonRequest' => JsonRequest::class,
+        'XmlRequest' => XmlRequest::class,
         'ResizeImage' => ResizeImage::class,
         'SaveFile' => SaveFile::class,
         'Setting' => Setting::class,

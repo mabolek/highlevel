@@ -11,7 +11,7 @@ use Mabolek\Highlevel\Value\Flow\Previous;
 use Mabolek\Highlevel\Value\Flow\Steps;
 use Mabolek\Highlevel\Value\InvokableValue;
 use Mabolek\Highlevel\Value\Source\FileContent;
-use Mabolek\Highlevel\Value\Source\RestRequest;
+use Mabolek\Highlevel\Value\Source\Request;
 use Symfony\Component\DependencyInjection\Definition;
 use TYPO3\CMS\Core\Resource\File;
 
@@ -145,7 +145,7 @@ final class CacheDefinitionFactory
         }
 
         // Only the ones that come with Highlevel. Nobody knows what those of other extensions read.
-        if ($class === RestRequest::class || str_starts_with($class, self::TRANSFORM_NAMESPACE)) {
+        if (is_subclass_of($class, Request::class) || str_starts_with($class, self::TRANSFORM_NAMESPACE)) {
             return [];
         }
 

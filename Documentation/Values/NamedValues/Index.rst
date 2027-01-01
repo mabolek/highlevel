@@ -13,7 +13,7 @@ extensions:
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
     values:
-      EventsApi: !RestRequest
+      EventsApi: !JsonRequest
         url: 'https://api.example.com/{resource}'
         headers:
           X-API-Key: !Setting { extension: my_extension, name: apiKey }
@@ -32,7 +32,7 @@ extensions:
           urlVariables: { resource: venues }
           cache: { lifetime: 86400 }
 
-This is the same as writing the whole :yaml:`!RestRequest` twice. It works with every value, for example with a format
+This is the same as writing the whole :yaml:`!JsonRequest` twice. It works with every value, for example with a format
 that all your buttons share:
 
 ..  code-block:: yaml

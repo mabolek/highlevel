@@ -66,7 +66,7 @@ request needs more than one prepared value:
 
 ..  code-block:: yaml
 
-    value: !RestRequest
+    value: !JsonRequest
       method: POST
       url: 'https://api.example.com/search'
       headers:

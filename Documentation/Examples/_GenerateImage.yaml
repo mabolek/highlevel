@@ -13,7 +13,7 @@ integrations:
       metadata:
         title: !Input { name: prompt }
       value: !Steps
-        - !RestRequest
+        - !JsonRequest
           method: POST
           url: 'https://ai.example.com/images'
           headers:

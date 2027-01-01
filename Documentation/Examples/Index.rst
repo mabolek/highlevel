@@ -104,6 +104,19 @@ If there are too many for one request, the service has to split the list:
     :language: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
+An RSS Feed
+-----------
+
+See :ref:`read-xml` for an explanation:
+
+..  literalinclude:: /Examples/_Feed.yaml
+    :language: yaml
+    :caption: EXT:my_extension/Configuration/Highlevel.yaml
+
+..  literalinclude:: /Examples/_Feed.fluid.html
+    :language: html
+    :caption: EXT:my_extension/Resources/Private/ContentElements/Feed.fluid.html
+
 A Service That Needs an Access Token
 ------------------------------------
 

@@ -8,7 +8,7 @@ use Mabolek\Highlevel\Context\Context;
 use Mabolek\Highlevel\Value\YamlValue;
 
 /**
- * Encodes a text for use in an address. RestRequest already does this for "query" and "urlVariables".
+ * Encodes a text for use in an address. Requests already do this for "query" and "urlVariables".
  */
 #[YamlValue('UrlEncode')]
 final readonly class UrlEncode extends TextTransform

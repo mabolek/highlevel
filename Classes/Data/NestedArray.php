@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Mabolek\Highlevel\Http;
+namespace Mabolek\Highlevel\Data;
 
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 
-final readonly class JsonResult
+/**
+ * An array with any number of levels. Paths have dots between the levels, such as "data.events.0.name".
+ */
+final readonly class NestedArray
 {
     public function __construct(
         private array $data,
@@ -21,7 +24,7 @@ final readonly class JsonResult
     }
 
     /**
-     * Returns the value at a dot-delimited path, or the whole response if the path is empty.
+     * Returns the value at a dot-delimited path, or the whole array if the path is empty.
      *
      * @throws \RuntimeException
      */
@@ -42,7 +45,7 @@ final readonly class JsonResult
         $value = $this->find($path);
 
         if (!is_scalar($value)) {
-            throw new \RuntimeException('The response has no text at "' . $path . '".', 1767267809);
+            throw new \RuntimeException('There is no text at "' . $path . '".', 1767267809);
         }
 
         return (string)$value;

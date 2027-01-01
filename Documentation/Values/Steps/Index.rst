@@ -13,7 +13,7 @@ Steps
     value: !Steps
       - !FileContent
       - !Base64Encode
-      - !RestRequest
+      - !JsonRequest
         method: POST
         url: 'https://alttext.ai/api/v1/images'
         json:

@@ -33,8 +33,7 @@ final class ButtonTest extends AbstractHighlevelTestCase
     private const FLAT_MEDIA = 'highlevel-highlevel_test-describeflatmedia';
     private const SHORT_TITLES = 'highlevel-highlevel_test-shorttitles';
     private const TELL_TITLE = 'highlevel-highlevel_test-telltitle';
-    private const SMALL_COPY = 'highlevel-highlevel_test-smallcopy';
-    private const SAME_FORMAT = 'highlevel-highlevel_test-sameformat';
+    private const COPY = 'highlevel-highlevel_test-copy';
     private const GENERATE = 'highlevel-highlevel_test-generateinfolder';
     private const GREET = 'highlevel-highlevel_test-greetfolder';
     private const IMAGE_FOR_PAGE = 'highlevel-highlevel_test-imageforrecord';
@@ -302,7 +301,7 @@ final class ButtonTest extends AbstractHighlevelTestCase
                 1,
                 'sys_file',
                 '1:/sub/',
-                [self::MEDIA, self::FLAT_MEDIA, self::SMALL_COPY, self::SAME_FORMAT, self::GENERATE, self::GREET],
+                [self::MEDIA, self::FLAT_MEDIA, self::COPY, self::GENERATE, self::GREET],
             ],
             'editor in folder without access to metadata' => [7, 'sys_file', '1:/sub/', [self::GENERATE, self::GREET]],
             'editor in folder outside of file mount' => [6, 'sys_file', '1:/', []],

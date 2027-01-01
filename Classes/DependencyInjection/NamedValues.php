@@ -44,7 +44,7 @@ final class NamedValues
         }
 
         if (!$value instanceof TaggedValue) {
-            throw new \InvalidArgumentException('It must be a tag such as "!RestRequest".', 1767267874);
+            throw new \InvalidArgumentException('It must be a tag such as "!JsonRequest".', 1767267874);
         }
 
         $this->values[$name] = $value;

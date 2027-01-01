@@ -36,7 +36,7 @@ Highlevel has two building blocks:
     shows :ref:`one item <item-content-elements>` or :ref:`a list <list-content-elements>`.
 
 :ref:`Values <values>`
-    *What* appears there: the response of a REST service, an extension setting, or the content of a file, formatted,
+    *What* appears there: the response of a service, an extension setting, or the content of a file, formatted,
     combined, and cached as you need it. Most values work in all integrations.
 
 ..  toctree::

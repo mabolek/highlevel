@@ -15,7 +15,7 @@ integrations:
         label: 'Only Products in Stock'
         type: check
         renderType: checkboxToggle
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://shop.example.com/api/products/{category}'
       urlVariables:
         category: !Input { name: category }
@@ -24,7 +24,7 @@ integrations:
       headers:
         Authorization: !Wrap
           before: 'Bearer '
-          value: !RestRequest
+          value: !JsonRequest
             method: POST
             url: 'https://shop.example.com/oauth/token'
             json:

@@ -26,7 +26,7 @@ width and a height:
       - !FileContent
       - !ResizeImage { maxWidth: 1500, maxHeight: 1500 }
       - !Base64Encode
-      - !RestRequest
+      - !JsonRequest
         method: POST
         url: 'https://api.example.com/describe'
         json: { image: !Previous }
@@ -36,7 +36,8 @@ width and a height:
 *   The proportions stay the same. An image that already fits is sent as it is.
 *   Photos that a camera has marked as rotated are turned the right way.
 *   Set ``format`` if the service only accepts certain formats.
-*   This needs GraphicsMagick or ImageMagick, which TYPO3 also uses for its own images. SVG files cannot be resized.
+*   TYPO3 resizes the image, so its settings for image processing apply.
+*   SVG files have no fixed size. Set ``format``, for example to ``png``, to convert them.
 
 ..  _save-files:
 
@@ -49,17 +50,18 @@ Save a File
     :language: yaml
     :caption: EXT:my_extension/Configuration/Highlevel.yaml
 
-The service in this example returns the image as Base64 text. If it returns an address instead, use :yaml:`!Download`:
+The service in this example returns the image as Base64 text. If it returns an address instead, get the image with
+:yaml:`!HttpRequest`. If it answers with the image itself, you only need that one request:
 
 ..  code-block:: yaml
 
     value: !Steps
-      - !RestRequest
+      - !JsonRequest
         method: POST
         url: 'https://ai.example.com/images'
         json: { prompt: !Input { name: prompt } }
         responsePath: data.0.url
-      - !Download { url: !Previous }
+      - !HttpRequest { url: !Previous }
       - !SaveFile { name: !Input { name: prompt } }
 
 What happens with the file depends on the button:
@@ -118,5 +120,5 @@ Some image services do not allow it. For example, the
 `guidelines of the Unsplash API <https://help.unsplash.com/api-guidelines/guideline-hotlinking-images>`__ require that images are
 loaded directly from Unsplash, so a copy in TYPO3 needs a separate agreement with them.
 
-Never let editors enter the address for :yaml:`!Download`. The request comes from your server, so somebody could use it to
+Never let editors enter the address for a request. The request comes from your server, so somebody could use it to
 reach systems in your internal network. Let the address come from a service you trust.

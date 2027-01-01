@@ -15,11 +15,14 @@ Sources get something from outside your configuration.
     *   -   You need
         -   Use
         -   Available in
-    *   -   Data from a REST service
-        -   :yaml:`!RestRequest`
+    *   -   Data from a service that answers with JSON
+        -   :yaml:`!JsonRequest`
         -   Everywhere
-    *   -   An image or another file from an address
-        -   :yaml:`!Download`
+    *   -   Data from a service that answers with XML, or a feed
+        -   :yaml:`!XmlRequest`
+        -   Everywhere
+    *   -   A file or a text from an address
+        -   :yaml:`!HttpRequest`
         -   Everywhere
     *   -   An API key or another setting
         -   :yaml:`!Setting`
@@ -48,14 +51,14 @@ Sources get something from outside your configuration.
 
 If you use a source in the wrong place, :bash:`cache:flush` tells you.
 
-Ask a REST Service
-------------------
+Ask a Service for JSON
+----------------------
 
-:yaml:`!RestRequest` sends a GET request and returns the JSON response as an array:
+:yaml:`!JsonRequest` sends a GET request and returns the JSON response as an array:
 
 ..  code-block:: yaml
 
-    value: !RestRequest
+    value: !JsonRequest
       url: 'https://api.example.com/events/{country}'
       urlVariables:
         country: 'no'
@@ -71,4 +74,60 @@ Ask a REST Service
 *   To send data, set ``method`` and ``json``.
 *   Add ``cache`` so that the service is not asked every time. See :ref:`caching`.
 
-For anything that is not JSON over HTTP, such as a database, write :ref:`your own value <own-values>`.
+..  _read-xml:
+
+Read XML and Feeds
+------------------
+
+:yaml:`!XmlRequest` works the same way, but the service answers with XML. This content element shows an RSS feed:
+
+..  literalinclude:: /Examples/_Feed.yaml
+    :language: yaml
+    :caption: EXT:my_extension/Configuration/Highlevel.yaml
+
+..  literalinclude:: /Examples/_Feed.fluid.html
+    :language: html
+    :caption: EXT:my_extension/Resources/Private/ContentElements/Feed.fluid.html
+
+The XML becomes an array. All names also work in Fluid:
+
+..  list-table::
+    :header-rows: 1
+    :widths: 45 55
+
+    *   -   XML
+        -   In responsePath and Fluid
+    *   -   ``<title>News</title>``
+        -   ``title``
+    *   -   ``<enclosure url="…"/>``
+        -   ``enclosure._url``. Attributes start with an underscore.
+    *   -   ``<price currency="EUR">12</price>``
+        -   ``price._currency`` and ``price._text``
+    *   -   ``<dc:creator>Kari</dc:creator>``
+        -   ``dc_creator``
+    *   -   Several ``<item>`` elements
+        -   ``item`` is a list
+
+..  important::
+    Add all elements that can occur several times to ``lists``. Nobody can see in the XML whether a single ``<item>`` is the
+    only one that is possible. With :yaml:`lists: [item]`, you always get a list, also if there is one item or none.
+
+``responsePath`` starts with the outermost element, here ``rss``.
+
+..  _http-request:
+
+Get Everything Else
+-------------------
+
+:yaml:`!HttpRequest` returns the response as it is, for example an image, a CSV file, or a text. It can also send data:
+
+..  code-block:: yaml
+
+    value: !HttpRequest
+      method: POST
+      url: 'https://api.example.com/summary'
+      json: { text: !Input { name: city } }
+
+To save a file, see :ref:`save-files`.
+
+For anything that does not use HTTP, such as a database, write :ref:`your own value <own-values>`.

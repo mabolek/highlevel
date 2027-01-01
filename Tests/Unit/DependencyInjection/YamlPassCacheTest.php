@@ -12,8 +12,8 @@ use Mabolek\Highlevel\Value\Source\FieldValue;
 use Mabolek\Highlevel\Value\Source\FileContent;
 use Mabolek\Highlevel\Value\Source\Input;
 use Mabolek\Highlevel\Value\Source\ItemId;
+use Mabolek\Highlevel\Value\Source\JsonRequest;
 use Mabolek\Highlevel\Value\Source\PageOffset;
-use Mabolek\Highlevel\Value\Source\RestRequest;
 use Mabolek\Highlevel\Value\Source\Setting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -27,17 +27,18 @@ final class YamlPassCacheTest extends YamlPassTestCase
     public static function buttonDependenciesDataProvider(): array
     {
         return [
-            'nothing' => ["!RestRequest { url: 'https://example.com' }", []],
+            'nothing' => ["!JsonRequest { url: 'https://example.com' }", []],
+            'other request' => ["!XmlRequest { url: 'https://example.com', lists: [item] }", []],
             'field value' => ['!Base64Encode { value: !FieldValue }', [FieldValue::class]],
             'file' => ['!Base64Encode { value: !FileContent }', [FileContent::class]],
             'setting deep in a request' => [
-                "!RestRequest { url: 'https://example.com', method: POST, "
+                "!JsonRequest { url: 'https://example.com', method: POST, "
                     . 'json: { a: { b: !Setting { extension: a, name: b } } } }',
                 [Setting::class],
             ],
             'request in a request' => [
-                "!RestRequest { url: 'https://example.com', query: { a: "
-                    . "!RestRequest { url: 'https://example.org', query: { b: !FieldValue } } } }",
+                "!JsonRequest { url: 'https://example.com', query: { a: "
+                    . "!JsonRequest { url: 'https://example.org', query: { b: !FieldValue } } } }",
                 [FieldValue::class],
             ],
             'cache in a cache' => [
@@ -77,7 +78,7 @@ final class YamlPassCacheTest extends YamlPassTestCase
 
     public static function elementDependenciesDataProvider(): array
     {
-        $request = "!RestRequest { url: 'https://example.com', cache: { lifetime: 5 }, query: { a: %s } }";
+        $request = "!JsonRequest { url: 'https://example.com', cache: { lifetime: 5 }, query: { a: %s } }";
 
         return [
             'input' => [sprintf($request, '!Input { name: city }'), [Input::class]],
@@ -106,10 +107,10 @@ final class YamlPassCacheTest extends YamlPassTestCase
             integrations:
               test: !ListContentElement
                 label: 'Test'
-                value: !RestRequest { url: 'https://example.com', query: { a: !PageOffset }, cache: { lifetime: 5 } }
+                value: !JsonRequest { url: 'https://example.com', query: { a: !PageOffset }, cache: { lifetime: 5 } }
                 pagination: { items: data, total: total }
                 singleView:
-                  value: !RestRequest
+                  value: !JsonRequest
                     url: 'https://example.com/{id}'
                     urlVariables: { id: !ItemId }
                     cache: { lifetime: 5 }
@@ -140,11 +141,11 @@ final class YamlPassCacheTest extends YamlPassTestCase
         $configurations = array_map(
             fn(string $value): string => $this->getButtonCache($value)->getArgument('$configuration'),
             [
-                "!RestRequest { url: 'https://example.com' }",
-                "!RestRequest { url: 'https://example.org' }",
-                "!RestRequest { url: 'https://example.com', method: POST }",
-                "!RestRequest { url: 'https://example.com', query: { a: !FieldValue } }",
-                "!RestRequest { url: 'https://example.com', query: { b: !FieldValue } }",
+                "!JsonRequest { url: 'https://example.com' }",
+                "!JsonRequest { url: 'https://example.org' }",
+                "!JsonRequest { url: 'https://example.com', method: POST }",
+                "!JsonRequest { url: 'https://example.com', query: { a: !FieldValue } }",
+                "!JsonRequest { url: 'https://example.com', query: { b: !FieldValue } }",
                 '!UpperCase { value: !FieldValue }',
                 "!UpperCase { value: !FieldValue, suffix: '!' }",
             ]
@@ -170,10 +171,10 @@ final class YamlPassCacheTest extends YamlPassTestCase
     #[Test]
     public function cacheOfRequestWrapsRequest(): void
     {
-        $cache = $this->getAction("!RestRequest { url: 'https://example.com', cache: { lifetime: 5, stale: 6 } }");
+        $cache = $this->getAction("!JsonRequest { url: 'https://example.com', cache: { lifetime: 5, stale: 6 } }");
 
         self::assertSame(Cache::class, $cache->getClass());
-        self::assertSame(RestRequest::class, $cache->getArgument('$value')->getClass());
+        self::assertSame(JsonRequest::class, $cache->getArgument('$value')->getClass());
         self::assertArrayNotHasKey('$cache', $cache->getArgument('$value')->getArguments());
     }
 
